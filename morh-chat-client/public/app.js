@@ -265,6 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function canEnterChannel(ch) {
         if (!ch || !hasChannelAccessByHierarchy(ch)) return false;
         if (!ch.isPrivate) return true;
+        if (state.operator && state.operator.joinedChannelId === ch.id) return true;
         return state.unlockedChannels.has(ch.id);
     }
 
@@ -364,6 +365,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ch || !hasChannelAccessByHierarchy(ch)) return;
         if (!ch.isPrivate) {
             if (typeof onSuccess === "function") onSuccess("");
+            return;
+        }
+        if (state.operator && state.operator.joinedChannelId === ch.id) {
+            state.unlockedChannels.add(ch.id);
+            if (typeof onSuccess === "function") onSuccess(normalizePin(ch.pin, true));
             return;
         }
         if (!state.settings.requirePinOnEveryEntry && state.unlockedChannels.has(ch.id)) {
@@ -578,7 +584,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!state.directMessages[userId]) {
             state.directMessages[userId] = [];
         }
-        lockAllPrivateChannelsExcept(null);
+        lockAllPrivateChannelsExcept(state.operator.joinedChannelId || null);
         state.peekMainChannel = false;
         state.activeDmUserId = userId;
         state.unreadDms[userId] = 0;
@@ -631,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (mainCh) {
             mainCh.unread = 0;
         }
-        lockAllPrivateChannelsExcept(null);
+        lockAllPrivateChannelsExcept(state.operator.joinedChannelId || null);
         state.peekMainChannel = true;
         state.activeDmUserId = null;
         switchCenterView("channels");
@@ -644,36 +650,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function returnToJoinedChannelCenter() {
         state.peekMainChannel = false;
+        state.activeDmUserId = null;
         const joinedId = state.operator?.joinedChannelId || null;
         if (joinedId && state.channels[joinedId]) {
             const ch = state.channels[joinedId];
             if (!hasChannelAccessByHierarchy(ch)) return;
-            if (ch.isPrivate && state.settings.requirePinOnEveryEntry) {
-                state.unlockedChannels.delete(ch.id);
-                openChannelPinModal(ch, (enteredPin) => {
-                    state.activeChannelId = ch.id;
-                    state.targetChannelId = ch.id;
-                    ch.unread = 0;
-                    if (socket && socket.connected) {
-                        socket.emit("join-channel", {
-                            channelId: ch.id,
-                            pin: enteredPin,
-                            user: {
-                                id: state.operator.id,
-                                name: state.operator.name,
-                                rank: state.operator.rank,
-                                unit: state.operator.unit,
-                                joinedChannelId: ch.id
-                            }
-                        });
-                    }
-                    switchCenterView("channels");
-                    applyRolePermissionsToUI();
-                    renderChannelsSidebar();
-                    renderActiveChannel();
-                    renderInspectorRoster();
-                });
-                return;
+            if (ch.isPrivate) {
+                state.unlockedChannels.add(ch.id);
             }
             state.activeChannelId = joinedId;
             state.targetChannelId = joinedId;
@@ -1322,6 +1305,9 @@ document.addEventListener("DOMContentLoaded", () => {
         socket.on("session-resumed", (payload) => {
             if (state.operator && payload && payload.joinedChannelId !== undefined) {
                 state.operator.joinedChannelId = payload.joinedChannelId;
+                if (payload.joinedChannelId) {
+                    state.unlockedChannels.add(payload.joinedChannelId);
+                }
             }
             applyFullSyncSnapshot(payload, true);
         });
@@ -1403,12 +1389,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ch.pin = nextPin;
 
             const pinChanged = nextPrivate && prevPin !== nextPin;
-            if (!nextPrivate || pinChanged || state.settings.requirePinOnEveryEntry) {
+            const isCurrentlyJoinedHere = Boolean(state.operator && state.operator.joinedChannelId === ch.id);
+            if (!nextPrivate || pinChanged || (state.settings.requirePinOnEveryEntry && !isCurrentlyJoinedHere)) {
                 state.unlockedChannels.delete(ch.id);
             }
 
-            if (ch.isPrivate && (pinChanged || state.settings.requirePinOnEveryEntry)) {
-                if (state.operator && state.operator.joinedChannelId === ch.id && ch.createdBy !== state.operator.id) {
+            if (ch.isPrivate && pinChanged) {
+                if (isCurrentlyJoinedHere && ch.createdBy !== state.operator.id) {
                     state.operator.joinedChannelId = null;
                     if (state.activeChannelId === ch.id) state.activeChannelId = null;
                     if (state.targetChannelId === ch.id) state.targetChannelId = null;
@@ -1563,6 +1550,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const ch = state.channels[chId];
         if (!ch || !state.operator || !hasChannelAccessByHierarchy(ch)) return;
 
+        if (state.operator.joinedChannelId === ch.id) {
+            if (ch.isPrivate) state.unlockedChannels.add(ch.id);
+            state.peekMainChannel = false;
+            state.activeDmUserId = null;
+            state.activeChannelId = ch.id;
+            state.targetChannelId = ch.id;
+            ch.unread = 0;
+            switchCenterView("channels");
+            applyRolePermissionsToUI();
+            renderChannelsSidebar();
+            renderActiveChannel();
+            renderInspectorRoster();
+            document.getElementById("messageInput")?.focus();
+            return;
+        }
+
         if (ch.isPrivate) {
             if (state.settings.requirePinOnEveryEntry) {
                 state.unlockedChannels.delete(ch.id);
@@ -1640,6 +1643,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
                     row.addEventListener("click", () => {
                         if (!hasChannelAccessByHierarchy(ch)) return;
+
+                        const alreadyJoinedThisChannel = Boolean(
+                            state.operator && state.operator.joinedChannelId === ch.id
+                        );
+
+                        if (alreadyJoinedThisChannel) {
+                            if (ch.isPrivate) {
+                                state.unlockedChannels.add(ch.id);
+                            }
+                            state.peekMainChannel = false;
+                            state.activeDmUserId = null;
+                            state.activeChannelId = ch.id;
+                            state.targetChannelId = ch.id;
+                            ch.unread = 0;
+                            switchCenterView("channels");
+                            applyRolePermissionsToUI();
+                            renderChannelsSidebar();
+                            renderActiveChannel();
+                            renderInspectorRoster();
+                            document.getElementById("messageInput")?.focus();
+                            return;
+                        }
+
                         if (ch.isPrivate) {
                             if (state.settings.requirePinOnEveryEntry) {
                                 state.unlockedChannels.delete(ch.id);
@@ -1660,18 +1686,6 @@ document.addEventListener("DOMContentLoaded", () => {
                             renderInspectorRoster();
                             return;
                         }
-                        if (!state.operator || state.operator.joinedChannelId !== ch.id) {
-                            return;
-                        }
-                        state.activeDmUserId = null;
-                        state.activeChannelId = ch.id;
-                        state.targetChannelId = ch.id;
-                        ch.unread = 0;
-                        switchCenterView("channels");
-                        applyRolePermissionsToUI();
-                        renderChannelsSidebar();
-                        renderActiveChannel();
-                        renderInspectorRoster();
                     });
 
                     row.addEventListener("dblclick", (e) => {
