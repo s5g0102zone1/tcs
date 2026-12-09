@@ -843,6 +843,31 @@ body.is-maximized .tcc-shell {
     flex-shrink: 0;
 }
 
+.tcc-leave-ch-x-btn {
+    width: 18px;
+    height: 18px;
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: 4px;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    margin-left: 4px;
+}
+
+.tcc-leave-ch-x-btn:hover {
+    background: var(--tcc-danger);
+    border-color: var(--tcc-danger);
+    color: #ffffff;
+}
+
 .tcc-member-name {
     flex: 1;
     white-space: normal;
@@ -1046,6 +1071,32 @@ body.is-maximized .tcc-shell {
 
 .tcc-subtle-btn:hover {
     border-color: var(--tcc-accent);
+}
+
+.tcc-leave-ch-btn {
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.08);
+    align-items: center;
+    gap: 4px;
+}
+
+.tcc-leave-ch-btn:hover {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+body.tcc-dark .tcc-leave-ch-btn {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.5);
+}
+
+body.tcc-dark .tcc-leave-ch-btn:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
 }
 
 .tcc-msg-search {

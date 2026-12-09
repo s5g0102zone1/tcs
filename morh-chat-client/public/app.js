@@ -576,6 +576,31 @@ document.addEventListener("DOMContentLoaded", () => {
         renderInspectorRoster();
     }
 
+    function leaveCurrentChannel() {
+        if (!state.operator || !state.operator.joinedChannelId) return;
+        const prevChId = state.operator.joinedChannelId;
+        const prevChName = state.channels[prevChId]?.name || prevChId;
+
+        lockChannelOnLeave(prevChId);
+        state.operator.joinedChannelId = null;
+        state.operator.joinedChannelName = null;
+        if (state.activeChannelId === prevChId) state.activeChannelId = null;
+        if (state.targetChannelId === prevChId) state.targetChannelId = null;
+
+        state.onlineUsers = state.onlineUsers.map((u) =>
+            u.id === state.operator.id
+                ? { ...u, joinedChannelId: null, joinedChannelName: null }
+                : u
+        );
+
+        if (socket && socket.connected) {
+            socket.emit("leave-channel");
+        }
+
+        addSystemLog(`[TCS] Napustili ste kanal "${prevChName}".`);
+        renderAll();
+    }
+
     function showMainChannelCenter() {
         if (!state.operator) return;
         const mainCh = state.channels[MAIN_CHANNEL_ID];
@@ -1567,9 +1592,15 @@ document.addEventListener("DOMContentLoaded", () => {
                                     ? `<span class="tcc-dm-unread-pill">${unreadDm}</span>`
                                     : `<span class="tcc-member-rank">${escapeHtml(m.rank)}</span>`
                                 }
+                                ${isSelf ? `<button type="button" class="tcc-leave-ch-x-btn" title="Izađi iz kanala" aria-label="Izađi iz kanala">✕</button>` : ""}
                             `;
 
-                            if (!isSelf) {
+                            if (isSelf) {
+                                item.querySelector(".tcc-leave-ch-x-btn")?.addEventListener("click", (e) => {
+                                    e.stopPropagation();
+                                    leaveCurrentChannel();
+                                });
+                            } else {
                                 item.addEventListener("dblclick", (e) => {
                                     e.stopPropagation();
                                     openDirectMessage(m.id);
@@ -1604,6 +1635,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const targetBadge = document.getElementById("targetChannelBadge");
         const closeDmBtn = document.getElementById("closeDmBtn");
+        const leaveChannelBtn = document.getElementById("leaveChannelBtn");
         const returnMainBtn = document.getElementById("returnToMainChannelBtn");
         const composerForm = document.getElementById("composerForm");
         const container = document.getElementById("messagesContainer");
@@ -1613,6 +1645,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (closeDmBtn) {
             closeDmBtn.style.display = isDmMode && dmUser ? "inline-flex" : "none";
+        }
+
+        if (leaveChannelBtn) {
+            const hasJoinedChannel = Boolean(joinedId && state.channels[joinedId]);
+            leaveChannelBtn.style.display = !isDmMode && hasJoinedChannel ? "inline-flex" : "none";
         }
 
         if (returnMainBtn) {
@@ -1744,6 +1781,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("closeDmBtn")?.addEventListener("click", () => {
         closeDirectMessage();
+    });
+
+    document.getElementById("leaveChannelBtn")?.addEventListener("click", () => {
+        leaveCurrentChannel();
     });
 
     document.getElementById("returnToMainChannelBtn")?.addEventListener("click", () => {

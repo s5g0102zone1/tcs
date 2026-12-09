@@ -623,6 +623,36 @@ function startServer(onLog, port = 3000) {
             broadcastUsers();
         });
 
+        socket.on("leave-channel", () => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || !current.joinedChannelId) return;
+
+            const prevChId = current.joinedChannelId;
+            const prevChName =
+                current.joinedChannelName ||
+                (prevChId === "glavni-kanal"
+                    ? "Glavni operativni kanal"
+                    : customChannels.get(prevChId)?.name || prevChId);
+
+            current.joinedChannelId = null;
+            current.joinedChannelName = null;
+            connectedUsers.set(socket.id, current);
+
+            for (const [tok, sess] of sessionTokens.entries()) {
+                if (sess.id === current.id) {
+                    sessionTokens.set(tok, { ...sess, joinedChannelId: null, joinedChannelName: null });
+                }
+            }
+
+            emitLog(
+                "KANAL",
+                `${current.rank} ${current.name} napustio kanal "${prevChName}".`,
+                "channel",
+                "channel-leave"
+            );
+            broadcastUsers();
+        });
+
         socket.on("create-channel", (chData) => {
             if (!chData || !chData.id) return;
             const current = connectedUsers.get(socket.id);
