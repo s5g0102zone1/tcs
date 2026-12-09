@@ -49,3 +49,7 @@
 [00:34:19] [PRIJAVA] Stožerni narednik Igor Micovski (asdasd) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
 [00:34:33] [KANAL] Stožerni narednik Igor Micovski ušao u kanal "LS2".
 [00:35:10] [KANAL] Stožerni narednik Igor Micovski ušao u kanal "LS1".
+[00:35:50] [PORUKA] [PRIVATNO] Stožerni narednik Igor Micovski → korisnik
+[00:35:58] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[00:36:00] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: Mdr2Ylbn9ZiyNG1-AAAI)
+[00:36:00] [SIGURNOST] Neuspješna prijava za "silvio.gajdek" (IP: 127.0.0.1): Neispravna lokalna pristupna lozinka.

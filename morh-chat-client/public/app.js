@@ -134,6 +134,8 @@ document.addEventListener("DOMContentLoaded", () => {
         operator: null,
         activeUsername: "",
         activePassword: "",
+        sessionToken: "",
+        pendingUsersUpdate: null,
         activeChannelId: null,
         targetChannelId: null,
         pendingChannelId: null,
@@ -709,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
             state.activePassword = password;
 
             const op = {
-                id: "self-" + Date.now(),
+                id: "self-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
                 username,
                 name,
                 rank,
@@ -749,11 +751,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         socket = ioClient(SOCKET_URL, {
             forceNew: true,
-            reconnectionAttempts: 1,
-            timeout: 4000
+            transports: ["websocket", "polling"],
+            reconnection: true,
+            reconnectionAttempts: Infinity,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+            timeout: 4500
         });
 
         let settled = false;
+        let authenticated = false;
 
         const failLogin = (message) => {
             if (settled) return;
@@ -762,37 +769,55 @@ document.addEventListener("DOMContentLoaded", () => {
             setLoginSubmitting(false);
             if (errorEl) errorEl.textContent = message;
             try {
+                socket.removeAllListeners();
                 socket.disconnect();
             } catch (_) {}
         };
 
         const timer = setTimeout(() => {
             failLogin("Server na http://localhost:3000 ne odgovara (timeout).");
-        }, 4500);
+        }, 5000);
+
+        attachActiveSocketListeners();
 
         socket.on("connect", () => {
-            socket.emit("register", {
-                id: op.id,
-                username: state.activeUsername,
-                name: op.name,
-                rank: op.rank,
-                unit: op.unit,
-                password: state.activePassword,
-                joinedChannelId: null
-            });
+            if (!authenticated) {
+                socket.emit("register", {
+                    id: op.id,
+                    username: state.activeUsername,
+                    name: op.name,
+                    rank: op.rank,
+                    unit: op.unit,
+                    password: state.activePassword,
+                    joinedChannelId: null
+                });
+            } else if (state.operator && state.sessionToken) {
+                socket.emit("resume-session", {
+                    sessionToken: state.sessionToken,
+                    name: state.operator.name,
+                    rank: state.operator.rank,
+                    unit: state.operator.unit,
+                    joinedChannelId: state.operator.joinedChannelId || null
+                });
+            }
         });
 
         socket.on("connect_error", (err) => {
-            failLogin(`Greška spajanja na server: ${err?.message || "nedostupan"}`);
+            if (!authenticated) {
+                failLogin(`Greška spajanja na server: ${err?.message || "nedostupan"}`);
+            }
         });
 
         socket.on("auth-error", (payload) => {
-            failLogin(payload?.message || "Pogrešni podaci ili lozinka.");
+            if (!authenticated) {
+                failLogin(payload?.message || "Pogrešni podaci ili lozinka.");
+            }
         });
 
         socket.on("auth-success", (payload) => {
             if (settled) return;
             settled = true;
+            authenticated = true;
             clearTimeout(timer);
             setLoginSubmitting(false);
             if (errorEl) errorEl.textContent = "";
@@ -806,13 +831,196 @@ document.addEventListener("DOMContentLoaded", () => {
                 adAccount: payload?.adAccount || payload?.user?.username || op.username
             };
 
+            state.sessionToken = payload?.sessionToken || "";
             state.activePassword = "";
-            attachActiveSocketListeners();
-            enterWorkspace(verifiedOp);
+            enterWorkspace(verifiedOp, payload);
         });
     }
 
-    function enterWorkspace(op) {
+    function upsertServerChannel(rawData) {
+        const chData = extractChannelPayload(rawData);
+        if (!chData || !chData.id) return false;
+        const isPrivate = Boolean(chData.isPrivate);
+        const resolvedPin = normalizePin(chData.pin, isPrivate);
+
+        let changed = false;
+        if (!state.channels[chData.id]) {
+            state.channels[chData.id] = {
+                id: chData.id,
+                name: chData.name,
+                description: chData.description || "Operativni kanal • AES-256-GCM",
+                isPrivate,
+                pin: resolvedPin,
+                isDefault: false,
+                createdBy: chData.createdBy || null,
+                unread: 0,
+                messages: []
+            };
+            changed = true;
+        } else {
+            const existing = state.channels[chData.id];
+            const nextName = chData.name || existing.name;
+            const nextDesc = chData.description || existing.description;
+            if (
+                existing.name !== nextName ||
+                existing.description !== nextDesc ||
+                existing.isPrivate !== isPrivate ||
+                existing.pin !== resolvedPin
+            ) {
+                existing.name = nextName;
+                existing.description = nextDesc;
+                existing.isPrivate = isPrivate;
+                existing.pin = resolvedPin;
+                changed = true;
+            }
+        }
+
+        if (changed && isPrivate && state.settings.requirePinOnEveryEntry) {
+            state.unlockedChannels.delete(chData.id);
+        }
+        return changed;
+    }
+
+    function mergeChannelHistory(channelId, messages) {
+        if (!channelId || !Array.isArray(messages)) return false;
+        const ch = state.channels[channelId];
+        if (!ch) return false;
+
+        const existingKeys = new Set(
+            (ch.messages || []).map((m) => `${m.author}|${m.time}|${m.text}`)
+        );
+
+        const normalizedHistory = messages
+            .filter((m) => m && (m.text || m.file))
+            .map((m) => {
+                const author = m.author || "Operater";
+                const cleanName = author.split(" ").slice(1).join(" ") || author;
+                const isOwn = Boolean(
+                    state.operator &&
+                    author === `${state.operator.rank} ${state.operator.name}`.trim()
+                );
+                if (m.file) {
+                    registerSharedFile({
+                        ...m.file,
+                        sender: m.file.sender || author,
+                        time: m.file.time || m.time || nowTimeShort(),
+                        channelName: m.file.channelName || ch.name
+                    });
+                }
+                return {
+                    author,
+                    initials: computeInitials(cleanName),
+                    time: m.time || nowTimeShort(),
+                    own: isOwn,
+                    text: m.text || "",
+                    file: m.file || null
+                };
+            })
+            .filter((m) => !existingKeys.has(`${m.author}|${m.time}|${m.text}`));
+
+        if (normalizedHistory.length > 0) {
+            ch.messages = [...normalizedHistory, ...(ch.messages || [])];
+            return true;
+        }
+        return false;
+    }
+
+    function buildUsersSignature(usersList) {
+        return (usersList || [])
+            .map((u) => `${u.id}|${u.name}|${u.rank}|${u.unit}|${u.role}|${u.joinedChannelId || ""}`)
+            .sort()
+            .join(";");
+    }
+
+    function applyUsersUpdate(users, forceRender = false) {
+        if (!Array.isArray(users)) return false;
+        if (!state.operator) {
+            state.pendingUsersUpdate = users;
+            return false;
+        }
+
+        const existingById = new Map(state.onlineUsers.map((u) => [u.id, u]));
+        const mapped = users.map((u, idx) => {
+            const id = u.id || `usr-${idx}`;
+            const prev = existingById.get(id);
+            const role = normalizeRole(u.role || u.roleLabel || prev?.role);
+            const incomingChannelId =
+                u.joinedChannelId !== undefined ? u.joinedChannelId : u.channelId;
+
+            let joinedChannelId = null;
+            if (incomingChannelId !== undefined) {
+                joinedChannelId = incomingChannelId;
+            } else if (prev && prev.joinedChannelId !== undefined) {
+                joinedChannelId = prev.joinedChannelId;
+            }
+
+            if (id === state.operator.id && incomingChannelId !== undefined) {
+                state.operator.joinedChannelId = joinedChannelId;
+            }
+
+            return {
+                id,
+                name: u.name || "Operater",
+                rank: u.rank || "Vojnik",
+                unit: u.unit || "TCS",
+                role,
+                roleLabel: u.roleLabel || ROLE_LABELS[role],
+                initials: computeInitials(u.name || "OP"),
+                email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
+                online: true,
+                joinedChannelId
+            };
+        });
+
+        if (mapped.length === 0) return false;
+
+        const prevSig = buildUsersSignature(state.onlineUsers);
+        const nextSig = buildUsersSignature(mapped);
+        state.onlineUsers = mapped;
+
+        if (forceRender || prevSig !== nextSig) {
+            renderAll();
+            return true;
+        }
+        return false;
+    }
+
+    function applyFullSyncSnapshot(snapshot, forceRender = false) {
+        if (!snapshot || typeof snapshot !== "object") return;
+        let changed = false;
+
+        if (Array.isArray(snapshot.channels)) {
+            const incomingIds = new Set(snapshot.channels.map((c) => c?.id).filter(Boolean));
+            Object.keys(state.channels).forEach((chId) => {
+                if (chId !== MAIN_CHANNEL_ID && !incomingIds.has(chId)) {
+                    delete state.channels[chId];
+                    changed = true;
+                }
+            });
+            snapshot.channels.forEach((ch) => {
+                if (upsertServerChannel(ch)) changed = true;
+            });
+        }
+
+        if (Array.isArray(snapshot.mainMessages)) {
+            if (mergeChannelHistory(MAIN_CHANNEL_ID, snapshot.mainMessages)) {
+                changed = true;
+            }
+        }
+
+        if (Array.isArray(snapshot.users)) {
+            const usersRendered = applyUsersUpdate(snapshot.users, false);
+            if (usersRendered) {
+                changed = false; // applyUsersUpdate already called renderAll()
+            }
+        }
+
+        if (forceRender || changed) {
+            renderAll();
+        }
+    }
+
+    function enterWorkspace(op, initialPayload = null) {
         state.operator = { ...op, joinedChannelId: null };
         state.onlineUsers = [state.operator];
         state.activeChannelId = null;
@@ -823,6 +1031,23 @@ document.addEventListener("DOMContentLoaded", () => {
         state.peekMainChannel = false;
         state.unlockedChannels.clear();
         state.files = loadPersistedFiles();
+
+        if (initialPayload && typeof initialPayload === "object") {
+            if (Array.isArray(initialPayload.channels)) {
+                initialPayload.channels.forEach((ch) => upsertServerChannel(ch));
+            }
+            if (Array.isArray(initialPayload.mainMessages)) {
+                mergeChannelHistory(MAIN_CHANNEL_ID, initialPayload.mainMessages);
+            }
+            if (Array.isArray(initialPayload.users) && initialPayload.users.length > 0) {
+                applyUsersUpdate(initialPayload.users, false);
+            } else if (Array.isArray(state.pendingUsersUpdate) && state.pendingUsersUpdate.length > 0) {
+                applyUsersUpdate(state.pendingUsersUpdate, false);
+            }
+        } else if (Array.isArray(state.pendingUsersUpdate) && state.pendingUsersUpdate.length > 0) {
+            applyUsersUpdate(state.pendingUsersUpdate, false);
+        }
+        state.pendingUsersUpdate = null;
 
         try {
             sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.operator));
@@ -839,6 +1064,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         addSystemLog(`[TCS] Operater ${op.rank} ${op.name} (${op.unit}) prijavljen [${op.roleLabel}].`);
         renderAll();
+
+        if (socket && socket.connected) {
+            socket.emit("request-sync");
+        }
     }
 
     function performLogout(reasonMsg = "") {
@@ -857,6 +1086,8 @@ document.addEventListener("DOMContentLoaded", () => {
         state.operator = null;
         state.activeUsername = "";
         state.activePassword = "";
+        state.sessionToken = "";
+        state.pendingUsersUpdate = null;
         state.onlineUsers = [];
         state.activeChannelId = null;
         state.targetChannelId = null;
@@ -890,6 +1121,9 @@ document.addEventListener("DOMContentLoaded", () => {
         socket.off("permission-denied");
         socket.off("kicked");
         socket.off("users-update");
+        socket.off("sync-state");
+        socket.off("session-resumed");
+        socket.off("session-expired");
         socket.off("chat-message");
         socket.off("channel-member-joined");
         socket.off("channel-created");
@@ -928,45 +1162,22 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         socket.on("users-update", (users) => {
-            if (!Array.isArray(users) || !state.operator) return;
-            const existingById = new Map(state.onlineUsers.map((u) => [u.id, u]));
+            applyUsersUpdate(users, false);
+        });
 
-            const mapped = users.map((u, idx) => {
-                const id = u.id || `usr-${idx}`;
-                const prev = existingById.get(id);
-                const role = normalizeRole(u.role || u.roleLabel || prev?.role);
-                const incomingChannelId =
-                    u.joinedChannelId !== undefined ? u.joinedChannelId : u.channelId;
+        socket.on("sync-state", (snapshot) => {
+            applyFullSyncSnapshot(snapshot, false);
+        });
 
-                let joinedChannelId = null;
-                if (incomingChannelId !== undefined) {
-                    joinedChannelId = incomingChannelId;
-                } else if (prev && prev.joinedChannelId !== undefined) {
-                    joinedChannelId = prev.joinedChannelId;
-                }
-
-                if (id === state.operator.id && incomingChannelId !== undefined) {
-                    state.operator.joinedChannelId = joinedChannelId;
-                }
-
-                return {
-                    id,
-                    name: u.name || "Operater",
-                    rank: u.rank || "Vojnik",
-                    unit: u.unit || "TCS",
-                    role,
-                    roleLabel: u.roleLabel || ROLE_LABELS[role],
-                    initials: computeInitials(u.name || "OP"),
-                    email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
-                    online: true,
-                    joinedChannelId
-                };
-            });
-
-            if (mapped.length > 0) {
-                state.onlineUsers = mapped;
-                renderAll();
+        socket.on("session-resumed", (payload) => {
+            if (state.operator && payload && payload.joinedChannelId !== undefined) {
+                state.operator.joinedChannelId = payload.joinedChannelId;
             }
+            applyFullSyncSnapshot(payload, true);
+        });
+
+        socket.on("session-expired", (payload) => {
+            performLogout(payload?.message || "Sesija je istekla. Molimo ponovno se prijavite.");
         });
 
         socket.on("channel-member-joined", (payload) => {
@@ -1004,34 +1215,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         socket.on("channel-created", (rawData) => {
-            const chData = extractChannelPayload(rawData);
-            if (!chData || !chData.id) return;
-            const isPrivate = Boolean(chData.isPrivate);
-            const resolvedPin = normalizePin(chData.pin, isPrivate);
-
-            if (!state.channels[chData.id]) {
-                state.channels[chData.id] = {
-                    id: chData.id,
-                    name: chData.name,
-                    description: chData.description || "Operativni kanal • AES-256-GCM",
-                    isPrivate,
-                    pin: resolvedPin,
-                    isDefault: false,
-                    createdBy: chData.createdBy || null,
-                    unread: 0,
-                    messages: []
-                };
-            } else {
-                state.channels[chData.id].name = chData.name || state.channels[chData.id].name;
-                state.channels[chData.id].description = chData.description || state.channels[chData.id].description;
-                state.channels[chData.id].isPrivate = isPrivate;
-                state.channels[chData.id].pin = resolvedPin;
+            if (upsertServerChannel(rawData)) {
+                renderChannelsSidebar();
             }
-
-            if (isPrivate && state.settings.requirePinOnEveryEntry) {
-                state.unlockedChannels.delete(chData.id);
-            }
-            renderChannelsSidebar();
         });
 
         socket.on("channel-updated", (rawData) => {
@@ -1098,43 +1284,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         socket.on("history-sync", (payload) => {
             if (!payload || !payload.channelId || !Array.isArray(payload.messages)) return;
-            const ch = state.channels[payload.channelId];
-            if (!ch) return;
-
-            const existingKeys = new Set(
-                (ch.messages || []).map((m) => `${m.author}|${m.time}|${m.text}`)
-            );
-
-            const normalizedHistory = payload.messages
-                .filter((m) => m && (m.text || m.file))
-                .map((m) => {
-                    const author = m.author || "Operater";
-                    const cleanName = author.split(" ").slice(1).join(" ") || author;
-                    const isOwn = Boolean(
-                        state.operator &&
-                        author === `${state.operator.rank} ${state.operator.name}`.trim()
-                    );
-                    if (m.file) {
-                        registerSharedFile({
-                            ...m.file,
-                            sender: m.file.sender || author,
-                            time: m.file.time || m.time || nowTimeShort(),
-                            channelName: m.file.channelName || ch.name
-                        });
-                    }
-                    return {
-                        author,
-                        initials: computeInitials(cleanName),
-                        time: m.time || nowTimeShort(),
-                        own: isOwn,
-                        text: m.text || "",
-                        file: m.file || null
-                    };
-                })
-                .filter((m) => !existingKeys.has(`${m.author}|${m.time}|${m.text}`));
-
-            if (normalizedHistory.length > 0) {
-                ch.messages = [...normalizedHistory, ...(ch.messages || [])];
+            if (mergeChannelHistory(payload.channelId, payload.messages)) {
                 renderActiveChannel();
             }
         });
@@ -1996,6 +2146,10 @@ document.addEventListener("DOMContentLoaded", () => {
             u.id === state.operator.id ? { ...state.operator } : u
         );
 
+        if (socket && socket.connected) {
+            socket.emit("update-profile", { name, rank, unit });
+        }
+
         syncHeaderUserBadge();
         editProfileModal?.classList.remove("active");
         addSystemLog(`[TCS] Ažuriran profil operatera: ${rank} ${name} (${unit}).`);
@@ -2321,4 +2475,14 @@ document.addEventListener("DOMContentLoaded", () => {
         addSystemLog("[TCS] Spremljene postavke klijenta.");
         renderActiveChannel();
     });
+
+    function requestFreshSync() {
+        if (socket && socket.connected && state.operator) {
+            socket.emit("request-sync");
+        }
+    }
+
+    window.addEventListener("focus", requestFreshSync);
+    window.addEventListener("online", requestFreshSync);
+    setInterval(requestFreshSync, 10000);
 });
