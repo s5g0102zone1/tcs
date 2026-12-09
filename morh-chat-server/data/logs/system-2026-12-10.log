@@ -67,3 +67,11 @@
 [00:40:05] [KANAL] Nadnarednik Igor Micovski ušao u kanal "LS3".
 [00:42:18] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS7".
 [00:42:25] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
+[00:43:15] [ODJAVA] Nadnarednik Igor Micovski (adsdsas) odspojen iz mreže.
+[00:43:17] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[00:43:23] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[00:43:32] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 3h9GiuaMhL3EpEA4AAAA)
+[00:43:32] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[00:43:36] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
+[00:43:41] [KANAL] Pozornik Silvio Gajdek napustio kanal "LS3".
+[00:43:44] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
