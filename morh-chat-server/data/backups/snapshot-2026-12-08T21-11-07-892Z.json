@@ -1,0 +1,15 @@
+{
+  "savedAt": "2026-12-08T21:11:07.888Z",
+  "totalMessages": 0,
+  "mainChannelMessages": [],
+  "customChannels": [
+    {
+      "id": "ch-1796764099142",
+      "name": "ZS",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796764086708",
+      "messages": []
+    }
+  ]
+}

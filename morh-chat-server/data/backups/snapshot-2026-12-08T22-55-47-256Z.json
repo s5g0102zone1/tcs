@@ -1,0 +1,15 @@
+{
+  "savedAt": "2026-12-08T22:55:47.249Z",
+  "totalMessages": 4,
+  "mainChannelMessages": [],
+  "customChannels": [
+    {
+      "id": "ch-1796770136094",
+      "name": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770126133",
+      "messages": []
+    }
+  ]
+}

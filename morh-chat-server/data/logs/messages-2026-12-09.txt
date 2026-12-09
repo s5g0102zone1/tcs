@@ -1,0 +1,16 @@
+[2026-12-09 00:01] [#glavni-kanal] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: Snimka zaslona 2026-12-08 212900.png [DATOTEKA: Snimka zaslona 2026-12-08 212900.png]
+[2026-12-09 00:02] [#ch-1796770674996] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: Snimka zaslona 2026-12-08 212900.png [DATOTEKA: Snimka zaslona 2026-12-08 212900.png]
+[2026-12-09 00:03] [#ch-1796770677750] Pozornik Silvio Gajdek (127.0.0.1): test
+[2026-12-09 00:03] [#ch-1796770677750] Pozornik Silvio Gajdek (127.0.0.1): test
+[2026-12-09 00:03] [#ch-1796770677750] Pozornik Silvio Gajdek (127.0.0.1): test
+[2026-12-09 00:04] [DM -> self-1796770964024] Nadnarednik Igor Micovski (127.0.0.1): zreasdfsdf
+[2026-12-09 00:04] [DM -> self-1796771056174] Pozornik Silvio Gajdek (127.0.0.1): trasddasd
+[2026-12-09 00:06] [#ch-1796770689307] Nadnarednik Igor Micovski (127.0.0.1): trewasdasdas
+[2026-12-09 00:09] [#ch-1796770689307] Pozornik Silvio Gajdek (127.0.0.1): fasdfasdf
+[2026-12-09 00:12] [#ch-1796770674996] Pozornik Silvio Gajdek (127.0.0.1): dfsdfdsfdsffds
+[2026-12-09 00:32] [#ch-1796770136094] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: Snimka zaslona 2026-12-08 212900.png [DATOTEKA: Snimka zaslona 2026-12-08 212900.png]
+[2026-12-09 16:33] [#ch-1796770569795] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: icon.ico [DATOTEKA: icon.ico]
+[2026-12-09 17:52] [#ch-1796770569795] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: Code_Generated_Image.png [DATOTEKA: Code_Generated_Image.png]
+[2026-12-09 17:59] [#ch-1796770569795] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: icon (1).ico [DATOTEKA: icon (1).ico]
+[2026-12-09 22:02] [DM -> self-1796850094540] Nadnarednik Igor Micovski (127.0.0.1): tesadfsdfsad
+[2026-12-09 22:02] [DM -> self-1796850094540] Nadnarednik Igor Micovski (127.0.0.1): asdfasdf

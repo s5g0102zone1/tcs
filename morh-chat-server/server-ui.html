@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TACTICAL CHAT SYSTEM — Poslužitelj</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-canvas: #f3f6f4;
+            --bg-surface: #ffffff;
+            --bg-soft: #eaf0ec;
+            --border: #d8e2dc;
+            --text: #16201a;
+            --text-muted: #5d6e64;
+            --accent: #1f3327;
+            --accent-bright: #2d5a3f;
+            --accent-light: #1e7a48;
+            --gold: #b88933;
+            --log-bg: #f8faf9;
+            --log-row: #ffffff;
+            --danger: #dc2626;
+            --warn: #d97706;
+            --info: #2563eb;
+            --purple: #7c3aed;
+        }
+
+        body.srv-dark {
+            --bg-canvas: #0b0f0c;
+            --bg-surface: #121814;
+            --bg-soft: #19221c;
+            --border: #26352b;
+            --text: #edf2ee;
+            --text-muted: #93a49b;
+            --accent: #2d5a3f;
+            --accent-bright: #376e4d;
+            --accent-light: #68b884;
+            --gold: #c79a48;
+            --log-bg: #0e1410;
+            --log-row: rgba(25, 34, 28, 0.58);
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --info: #60a5fa;
+            --purple: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .srv-layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .srv-sidebar {
+            position: relative;
+            background-color: #090d0a;
+            background-image: url("assets/soldier-bg.jpg"), url("public/soldier-bg.jpg"), url("public/assets/soldier-bg.jpg"), url("soldier-bg.jpg");
+            background-size: cover;
+            background-position: center top;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .srv-sidebar-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 65% 25%, rgba(45, 90, 63, 0.22), transparent 60%),
+                linear-gradient(180deg, rgba(7, 10, 8, 0.72) 0%, rgba(8, 12, 9, 0.40) 45%, rgba(7, 10, 8, 0.88) 100%);
+        }
+
+        .srv-sidebar-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 22px;
+        }
+
+        .toc-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .tcs-logo-box {
+            width: 74px;
+            height: 74px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 16px;
+            background: rgba(11, 16, 12, 0.55);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(104, 184, 132, 0.35);
+            box-shadow: 0 0 22px rgba(45, 90, 63, 0.32);
+        }
+
+        .tcs-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+        }
+
+        .toc-brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toc-kicker {
+            font-size: 0.63rem;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            color: #c79a48;
+        }
+
+        .toc-title {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .srv-hero-copy {
+            margin-top: 22px;
+        }
+
+        .srv-hero-copy h1 {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .srv-hero-copy p {
+            font-size: 0.8rem;
+            line-height: 1.55;
+            color: rgba(235, 242, 237, 0.78);
+        }
+
+        .srv-node-box {
+            margin-top: 20px;
+            background: rgba(11, 16, 12, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .srv-node-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            gap: 8px;
+        }
+
+        .srv-node-row span {
+            color: rgba(235, 242, 237, 0.65);
+        }
+
+        .srv-node-row strong {
+            font-family: Consolas, monospace;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .srv-node-row strong.accent {
+            color: #68b884;
+        }
+
+        .srv-sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            padding-top: 14px;
+        }
+
+        .lan-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            align-self: flex-start;
+            background: rgba(45, 90, 63, 0.3);
+            border: 1px solid rgba(104, 184, 132, 0.42);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #a7f3d0;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+
+        .srv-version {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.56);
+        }
+
+        .srv-workspace {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .srv-topbar {
+            height: 60px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .srv-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .srv-topbar-left h2 {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .srv-topbar-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-soft);
+            color: var(--accent-light);
+            border: 1px solid var(--border);
+        }
+
+        .srv-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .srv-clock {
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .srv-theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--text);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .srv-theme-btn:hover {
+            border-color: var(--accent-light);
+        }
+
+        .srv-content {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 18px 22px 20px;
+            overflow: hidden;
+        }
+
+        .srv-cards {
+            display: grid;
+            grid-template-columns: 1.4fr 0.85fr 0.9fr 0.9fr;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .srv-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .srv-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .srv-card-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .srv-copy-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--accent-light);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.67rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .srv-copy-btn:hover,
+        .srv-copy-btn.copied {
+            background: var(--accent-bright);
+            color: #ffffff;
+            border-color: var(--accent-bright);
+        }
+
+        .srv-card-val {
+            font-family: Consolas, "Plus Jakarta Sans", monospace;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .srv-card-val.green { color: var(--accent-light); }
+        .srv-card-val.gold { color: var(--gold); }
+
+        .srv-card-sub {
+            font-size: 0.71rem;
+            color: var(--text-muted);
+        }
+
+        .srv-split {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 14px;
+            overflow: hidden;
+        }
+
+        .srv-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .srv-panel-header {
+            padding: 12px 16px;
+            background: var(--bg-soft);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .srv-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .srv-badge-gold {
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            color: var(--gold);
+            background: rgba(199, 154, 72, 0.14);
+            border: 1px solid rgba(199, 154, 72, 0.3);
+        }
+
+        .srv-filters {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .srv-filter-btn,
+        .srv-clear-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .srv-filter-btn.active {
+            background: var(--accent-bright);
+            color: #ffffff;
+            border-color: var(--accent-bright);
+        }
+
+        .srv-clear-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .srv-log-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px;
+            background: var(--log-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.81rem;
+        }
+
+        .log-row {
+            display: flex;
+            align-items: baseline;
+            gap: 9px;
+            padding: 8px 11px;
+            border-radius: 9px;
+            background: var(--log-row);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-light);
+            line-height: 1.4;
+        }
+
+        .log-row.level-system { border-left-color: var(--accent-light); }
+        .log-row.level-success { border-left-color: #22c55e; }
+        .log-row.level-info { border-left-color: var(--info); }
+        .log-row.level-channel { border-left-color: var(--gold); }
+        .log-row.level-message { border-left-color: var(--purple); }
+        .log-row.level-warn { border-left-color: var(--warn); }
+        .log-row.level-error { border-left-color: var(--danger); }
+
+        .log-time { color: var(--text-muted); font-size: 0.74rem; flex-shrink: 0; }
+        .log-tag { font-weight: 800; font-size: 0.74rem; min-width: 72px; flex-shrink: 0; }
+        .level-system .log-tag { color: var(--accent-light); }
+        .level-success .log-tag { color: #22c55e; }
+        .level-info .log-tag { color: var(--info); }
+        .level-channel .log-tag { color: var(--gold); }
+        .level-message .log-tag { color: var(--purple); }
+        .level-warn .log-tag { color: var(--warn); }
+        .level-error .log-tag { color: var(--danger); }
+        .log-msg { color: var(--text); word-break: break-word; }
+
+        .srv-users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .srv-empty-users {
+            margin: auto;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .srv-user-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .srv-user-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .srv-user-name {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .srv-user-ip {
+            font-family: Consolas, monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .srv-user-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .srv-toast-stack {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .srv-toast {
+            background: var(--bg-surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-left: 4px solid #22c55e;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            max-width: 340px;
+        }
+
+        .srv-toast.warn {
+            border-left-color: var(--warn);
+        }
+
+        @media (max-width: 1050px) {
+            .srv-layout { grid-template-columns: 260px 1fr; }
+            .srv-cards { grid-template-columns: repeat(2, 1fr); }
+            .srv-split { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="srv-dark">
+    <div class="srv-layout">
+        <aside class="srv-sidebar">
+            <div class="srv-sidebar-overlay"></div>
+            <div class="srv-sidebar-content">
+                <div>
+                    <div class="toc-brand">
+                        <div class="tcs-logo-box">
+                            <img src="./assets/tcs-logo-white.png" alt="TCS Logo" class="tcs-logo-img" />
+                        </div>
+                        <div class="toc-brand-text">
+                            <span class="toc-kicker">OPERATIVNI SUSTAV • SERVER</span>
+                            <span class="toc-title">TACTICAL CHAT SYSTEM</span>
+                        </div>
+                    </div>
+
+                    <div class="srv-hero-copy">
+                        <h1>TACTICAL<br>CHAT<br>SYSTEM</h1>
+                        <p>Centralni LAN poslužitelj za sigurnu taktičku komunikaciju u zatvorenoj mreži. Upravlja operativnim kanalima, šifriranom razmjenom poruka u stvarnom vremenu te nadzorom statusa svih spojenih klijenata.</p>
+                    </div>
+
+                    <div class="srv-node-box">
+                        <div class="srv-node-row">
+                            <span>Glavni poslužitelj</span>
+                            <strong id="nodeHostLabel">LOCALHOST</strong>
+                        </div>
+                        <div class="srv-node-row">
+                            <span>LAN adresa</span>
+                            <strong id="nodeAddressLabel" class="accent">127.0.0.1:3000</strong>
+                        </div>
+                        <div class="srv-node-row">
+                            <span>Vrijeme rada</span>
+                            <strong id="uptimeLabel">00:00:00</strong>
+                        </div>
+                        <div class="srv-node-row">
+                            <span>Protokol</span>
+                            <strong>Socket.IO / TCP</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="srv-sidebar-footer">
+                    <div class="lan-pill">
+                        <span class="pulse-dot"></span>
+                        <span>ZATVORENA LAN MREŽA • AES-256</span>
+                    </div>
+                    <div class="srv-version">TCS Poslužitelj v2.6</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="srv-workspace">
+            <header class="srv-topbar">
+                <div class="srv-topbar-left">
+                    <h2>Nadzorna ploča poslužitelja</h2>
+                    <span class="srv-topbar-badge">OPERATIVAN</span>
+                </div>
+
+                <div class="srv-topbar-right">
+                    <span id="liveClock" class="srv-clock">00:00:00</span>
+                    <button type="button" id="themeToggleBtn" class="srv-theme-btn" title="Promijeni temu">
+                        <span id="themeIcon">☀️</span>
+                        <span id="themeText">Svijetla tema</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="srv-content">
+                <section class="srv-cards">
+                    <div class="srv-card">
+                        <div class="srv-card-head">
+                            <span class="srv-card-label">LAN IP ADRESA</span>
+                            <button type="button" id="copyIpBtn" class="srv-copy-btn">KOPIRAJ</button>
+                        </div>
+                        <div id="lanIpValue" class="srv-card-val green">127.0.0.1</div>
+                        <div class="srv-card-sub">Adresa na koju se spajaju klijenti</div>
+                    </div>
+
+                    <div class="srv-card">
+                        <div class="srv-card-head">
+                            <span class="srv-card-label">PORT</span>
+                        </div>
+                        <div id="portValue" class="srv-card-val">3000</div>
+                        <div class="srv-card-sub">Sluša na 0.0.0.0</div>
+                    </div>
+
+                    <div class="srv-card">
+                        <div class="srv-card-head">
+                            <span class="srv-card-label">ONLINE OPERATERI</span>
+                        </div>
+                        <div id="statOnlineValue" class="srv-card-val green">0</div>
+                        <div class="srv-card-sub">Aktivnih u mreži</div>
+                    </div>
+
+                    <div class="srv-card">
+                        <div class="srv-card-head">
+                            <span class="srv-card-label">KANALI / PORUKE</span>
+                        </div>
+                        <div id="statChannelsValue" class="srv-card-val gold">1 / 0</div>
+                        <div class="srv-card-sub">Kanali / promet</div>
+                    </div>
+                </section>
+
+                <section class="srv-split">
+                    <div class="srv-panel">
+                        <div class="srv-panel-header">
+                            <div class="srv-panel-title">
+                                <span class="srv-badge-gold">LIVE LOG</span>
+                                <span>SISTEMSKI ZAPISNIK</span>
+                            </div>
+                            <div class="srv-filters">
+                                <button type="button" class="srv-filter-btn active" data-filter="all">Sve</button>
+                                <button type="button" class="srv-filter-btn" data-filter="network">Prijave</button>
+                                <button type="button" class="srv-filter-btn" data-filter="channel">Kanali</button>
+                                <button type="button" class="srv-filter-btn" data-filter="message">Poruke</button>
+                                <button type="button" id="clearLogBtn" class="srv-clear-btn">Očisti</button>
+                            </div>
+                        </div>
+                        <div id="logList" class="srv-log-list"></div>
+                    </div>
+
+                    <div class="srv-panel">
+                        <div class="srv-panel-header">
+                            <div class="srv-panel-title">
+                                <span>SPOJENI OPERATERI</span>
+                            </div>
+                            <span id="usersCountBadge" class="srv-badge-gold">0 ONLINE</span>
+                        </div>
+                        <div id="usersList" class="srv-users-list">
+                            <div class="srv-empty-users">Nema trenutno prijavljenih operatera u mreži.</div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toastStack" class="srv-toast-stack"></div>
+
+    <script>
+        (function () {
+            let ipcRenderer = null;
+            let osMod = null;
+
+            try { ipcRenderer = require("electron").ipcRenderer; } catch (_) {}
+            try { osMod = require("os"); } catch (_) {}
+
+            const lanIpEl = document.getElementById("lanIpValue");
+            const portEl = document.getElementById("portValue");
+            const nodeHostEl = document.getElementById("nodeHostLabel");
+            const nodeAddrEl = document.getElementById("nodeAddressLabel");
+            const uptimeEl = document.getElementById("uptimeLabel");
+            const clockEl = document.getElementById("liveClock");
+            const copyIpBtn = document.getElementById("copyIpBtn");
+            const logList = document.getElementById("logList");
+            const usersList = document.getElementById("usersList");
+            const usersCountBadge = document.getElementById("usersCountBadge");
+            const statOnlineEl = document.getElementById("statOnlineValue");
+            const statChannelsEl = document.getElementById("statChannelsValue");
+            const toastStack = document.getElementById("toastStack");
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+            const themeIcon = document.getElementById("themeIcon");
+            const themeText = document.getElementById("themeText");
+
+            let startedAt = Date.now();
+            let activeFilter = "all";
+            const allEntries = [];
+
+            function pad(n) {
+                return String(n).padStart(2, "0");
+            }
+
+            function nowStr() {
+                const d = new Date();
+                return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            }
+
+            function updateTimers() {
+                clockEl.textContent = nowStr();
+                const diffSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+                const h = Math.floor(diffSec / 3600);
+                const m = Math.floor((diffSec % 3600) / 60);
+                const s = diffSec % 60;
+                uptimeEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+            }
+            updateTimers();
+            setInterval(updateTimers, 1000);
+
+            function applyTheme(isDark) {
+                document.body.classList.toggle("srv-dark", isDark);
+                themeIcon.textContent = isDark ? "☀️" : "🌙";
+                themeText.textContent = isDark ? "Svijetla tema" : "Tamna tema";
+            }
+
+            const savedTheme = localStorage.getItem("tocServerTheme");
+            applyTheme(savedTheme !== "light");
+
+            themeToggleBtn.addEventListener("click", () => {
+                const nextDark = !document.body.classList.contains("srv-dark");
+                localStorage.setItem("tocServerTheme", nextDark ? "dark" : "light");
+                applyTheme(nextDark);
+            });
+
+            function showToast(text, isWarn = false) {
+                const el = document.createElement("div");
+                el.className = `srv-toast ${isWarn ? "warn" : ""}`;
+                el.textContent = text;
+                toastStack.appendChild(el);
+                setTimeout(() => {
+                    el.remove();
+                }, 4000);
+            }
+
+            function renderUsers(users) {
+                const list = Array.isArray(users) ? users : [];
+                statOnlineEl.textContent = String(list.length);
+                usersCountBadge.textContent = `${list.length} ONLINE`;
+                usersList.innerHTML = "";
+
+                if (list.length === 0) {
+                    usersList.innerHTML = `<div class="srv-empty-users">Nema trenutno prijavljenih operatera u mreži.</div>`;
+                    return;
+                }
+
+                list.forEach((u) => {
+                    const card = document.createElement("div");
+                    card.className = "srv-user-card";
+                    card.innerHTML = `
+                        <div class="srv-user-top">
+                            <span class="srv-user-name">
+                                <span class="pulse-dot"></span>
+                                <span>${u.rank || ""} ${u.name || "Operater"}</span>
+                            </span>
+                            <span class="srv-user-ip">${u.ip || "LAN"}</span>
+                        </div>
+                        <div class="srv-user-meta">
+                            <span>${u.unit || "TCS"}</span>
+                            <span>${u.joinedChannelName ? "Kanal: " + u.joinedChannelName : "U mreži"}</span>
+                        </div>
+                    `;
+                    usersList.appendChild(card);
+                });
+            }
+
+            function normalizeEntry(raw) {
+                if (typeof raw === "string") {
+                    return { time: nowStr(), tag: "SISTEM", level: "system", message: raw, stats: null };
+                }
+                if (raw && typeof raw === "object") {
+                    return {
+                        time: raw.time || nowStr(),
+                        tag: raw.tag || "SISTEM",
+                        level: raw.level || "system",
+                        eventType: raw.eventType || null,
+                        message: raw.message || raw.text || "",
+                        stats: raw.stats || null
+                    };
+                }
+                return null;
+            }
+
+            function matchesFilter(entry) {
+                if (activeFilter === "all") return true;
+                if (activeFilter === "network") return ["MREŽA", "PRIJAVA", "ODJAVA", "SISTEM"].includes(entry.tag);
+                if (activeFilter === "channel") return entry.tag === "KANAL";
+                if (activeFilter === "message") return entry.tag === "PORUKA";
+                return true;
+            }
+
+            function renderLogRow(entry) {
+                const row = document.createElement("div");
+                row.className = `log-row level-${entry.level}`;
+
+                const t = document.createElement("span");
+                t.className = "log-time";
+                t.textContent = entry.time;
+
+                const tag = document.createElement("span");
+                tag.className = "log-tag";
+                tag.textContent = `[${entry.tag}]`;
+
+                const msg = document.createElement("span");
+                msg.className = "log-msg";
+                msg.textContent = entry.message;
+
+                row.appendChild(t);
+                row.appendChild(tag);
+                row.appendChild(msg);
+                return row;
+            }
+
+            function redrawLogs() {
+                logList.innerHTML = "";
+                allEntries.filter(matchesFilter).forEach((entry) => {
+                    logList.appendChild(renderLogRow(entry));
+                });
+                logList.scrollTop = logList.scrollHeight;
+            }
+
+            function addEntry(raw, notify = false) {
+                const entry = normalizeEntry(raw);
+                if (!entry || !entry.message) return;
+
+                allEntries.push(entry);
+                if (allEntries.length > 300) allEntries.shift();
+
+                if (entry.stats) {
+                    statChannelsEl.textContent = `${entry.stats.channelsCount ?? 1} / ${entry.stats.messagesCount ?? 0}`;
+                    if (Array.isArray(entry.stats.users)) {
+                        renderUsers(entry.stats.users);
+                    }
+                }
+
+                if (notify) {
+                    if (entry.eventType === "user-join") showToast(`🟢 ${entry.message}`, false);
+                    if (entry.eventType === "user-leave") showToast(`🟠 ${entry.message}`, true);
+                }
+
+                if (matchesFilter(entry)) {
+                    logList.appendChild(renderLogRow(entry));
+                    logList.scrollTop = logList.scrollHeight;
+                }
+            }
+
+            document.querySelectorAll(".srv-filter-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".srv-filter-btn").forEach((b) => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    activeFilter = btn.dataset.filter || "all";
+                    redrawLogs();
+                });
+            });
+
+            document.getElementById("clearLogBtn").addEventListener("click", () => {
+                allEntries.length = 0;
+                logList.innerHTML = "";
+                addEntry({ tag: "SISTEM", level: "system", message: "Zapisnik poslužitelja očišćen." });
+            });
+
+            copyIpBtn.addEventListener("click", async () => {
+                const addr = `http://${lanIpEl.textContent.trim()}:${portEl.textContent.trim()}`;
+                try {
+                    await navigator.clipboard.writeText(addr);
+                    copyIpBtn.textContent = "KOPIRANO ✓";
+                    copyIpBtn.classList.add("copied");
+                    setTimeout(() => {
+                        copyIpBtn.textContent = "KOPIRAJ";
+                        copyIpBtn.classList.remove("copied");
+                    }, 1500);
+                } catch (_) {}
+            });
+
+            function applyServerInfo(info) {
+                const ip = info?.ip || "127.0.0.1";
+                const port = info?.port || 3000;
+                const host = info?.hostname || (osMod ? osMod.hostname() : "LOCALHOST");
+                if (info?.startedAt) startedAt = info.startedAt;
+
+                lanIpEl.textContent = ip;
+                portEl.textContent = String(port);
+                nodeHostEl.textContent = host;
+                nodeAddrEl.textContent = `${ip}:${port}`;
+            }
+
+            if (osMod) {
+                const ifaces = osMod.networkInterfaces();
+                let fallbackIp = "127.0.0.1";
+                for (const name of Object.keys(ifaces)) {
+                    for (const iface of ifaces[name]) {
+                        if (iface.family === "IPv4" && !iface.internal) {
+                            fallbackIp = iface.address;
+                            break;
+                        }
+                    }
+                }
+                applyServerInfo({ ip: fallbackIp, port: 3000, hostname: osMod.hostname() });
+            }
+
+            async function initIpc() {
+                if (!ipcRenderer) {
+                    addEntry({ tag: "SISTEM", level: "system", message: "Poslužitelj aktivan (lokalni pregled)." });
+                    return;
+                }
+
+                try {
+                    const info = await ipcRenderer.invoke("get-server-info");
+                    if (info) applyServerInfo(info);
+                } catch (_) {}
+
+                try {
+                    const history = await ipcRenderer.invoke("get-log-history");
+                    if (Array.isArray(history) && history.length > 0) {
+                        history.forEach((entry) => addEntry(entry, false));
+                    } else {
+                        addEntry({
+                            tag: "SISTEM",
+                            level: "system",
+                            message: `Poslužitelj aktivan na http://${lanIpEl.textContent}:${portEl.textContent}`
+                        });
+                    }
+                } catch (_) {}
+
+                ipcRenderer.on("server-log", (_event, entry) => {
+                    addEntry(entry, true);
+                });
+            }
+
+            initIpc();
+        })();
+    </script>
+</body>
+</html>

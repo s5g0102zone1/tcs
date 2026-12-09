@@ -1,0 +1,115 @@
+[22:01:07] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[22:02:01] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: SN01kAXPJV0YKlbuAAAA)
+[22:02:01] [PRIJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:02:03] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Glavni operativni kanal".
+[22:02:09] [ODJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) odspojen iz mreže.
+[22:04:46] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: NcAQADck_dhFP1VMAAAB)
+[22:04:47] [PRIJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:06:57] [ODJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) odspojen iz mreže.
+[22:08:07] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 4WrQmsxcm1nmcUV_AAAC)
+[22:08:07] [PRIJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:08:10] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Glavni operativni kanal".
+[22:08:19] [KANAL] Silvio Gajdek kreirao kanal: "ZS".
+[22:08:20] [KANAL] Pozornik Silvio Gajdek ušao u kanal "ZS".
+[22:08:55] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: _roZShfgAGjjjfNUAAAD)
+[22:08:56] [PRIJAVA] Časnički namjesnik Igor Micovski (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:09:01] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "ZS".
+[22:09:11] [ODJAVA] Časnički namjesnik Igor Micovski (1mbt) odspojen iz mreže.
+[22:09:17] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: kxGZQ_n7i_JPcRuZAAAE)
+[22:09:17] [PRIJAVA] Časnički namjesnik Igor Micovski (1mbt) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:09:18] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "ZS".
+[22:09:23] [KANAL] Silvio Gajdek ažurirao kanal "ZS" (PRIVATE).
+[22:09:28] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "Glavni operativni kanal".
+[22:10:11] [ODJAVA] Časnički namjesnik Igor Micovski (1mbt) odspojen iz mreže.
+[22:11:23] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 2O6LQPFBm2pFmojCAAAF)
+[22:11:23] [PRIJAVA] Brigadir Zeko Zeca (1mbt) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[22:11:27] [KANAL] Brigadir Zeko Zeca ušao u kanal "Glavni operativni kanal".
+[22:11:36] [PORUKA] [PRIVATNO] Brigadir Zeko Zeca → korisnik
+[22:11:54] [ODJAVA] Pozornik Silvio Gajdek (1.MB TIGROVI / ZS / Vod veze) odspojen iz mreže.
+[22:12:05] [ODJAVA] Brigadir Zeko Zeca (1mbt) odspojen iz mreže.
+[22:17:57] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[22:20:06] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[22:23:27] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[22:25:42] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:26:42] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:31:05] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:43:14] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[22:49:52] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:55:39] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:59:26] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[22:59:41] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:00:16] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:02:09] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:08:10] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:09:18] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:09:29] [SISTEM] Taktički Operativni Centar — poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE)
+[23:13:29] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[23:18:14] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[23:23:33] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: JBSSoeJn0W9qZv0rAAAA)
+[23:23:33] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:23:38] [KANAL] Silvio Gajdek obrisao kanal "ZS".
+[23:28:50] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[23:40:14] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: BgunFMF18OTDitdhAAAA)
+[23:40:14] [SIGURNOST] Neuspješna prijava za "Silvio Gajdek" (IP: 127.0.0.1): Neispravna lokalna pristupna lozinka.
+[23:40:33] [MREŽA] Klijent odspojen (ID: BgunFMF18OTDitdhAAAA)
+[23:40:47] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[23:41:52] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: dDXfdvV4AfSs4e-oAAAA)
+[23:41:52] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:41:54] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Glavni operativni kanal".
+[23:41:58] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
+[23:47:04] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: fpV65vPnfqEir4o_AAAB)
+[23:47:04] [SIGURNOST] Neuspješna prijava za "silvio.gajdek" (IP: 127.0.0.1): Neispravna lokalna pristupna lozinka.
+[23:47:04] [MREŽA] Klijent odspojen (ID: fpV65vPnfqEir4o_AAAB)
+[23:47:09] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: tRJ-nMouNqz5bHDwAAAC)
+[23:47:10] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:47:16] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
+[23:48:46] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: LG5twSbAC0s6vsMBAAAD)
+[23:48:46] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:48:53] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Glavni operativni kanal".
+[23:48:56] [KANAL] Silvio Gajdek kreirao kanal: "ZS".
+[23:49:28] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
+[23:51:29] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 5fgTAigyLZXw3rKRAAAE)
+[23:51:29] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:51:39] [KANAL] Silvio Gajdek ažurirao kanal "ZSasadgdsfghdflkgjdfsjhkgjhkldfskljgdjlkjlkgfsdjlkgd" (JAVNI).
+[23:52:04] [KANAL] Silvio Gajdek ažurirao kanal "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)" (JAVNI).
+[23:52:07] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)".
+[23:53:06] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: SJ6bMrwrZN-e02_LAAAF)
+[23:53:06] [PRIJAVA] Nadnarednik Igor Micovski (1mbt) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:53:14] [KANAL] Nadnarednik Igor Micovski ušao u kanal "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)".
+[23:53:26] [PORUKA] [PRIVATNO] Nadnarednik Igor Micovski → korisnik
+[23:53:37] [PORUKA] [PRIVATNO] Nadnarednik Igor Micovski → korisnik
+[23:54:14] [PORUKA] [PRIVATNO] Nadnarednik Igor Micovski → korisnik
+[23:54:29] [PORUKA] [PRIVATNO] Nadnarednik Igor Micovski → korisnik
+[23:55:51] [PORUKA] [PRIVATNO] Pozornik Silvio Gajdek → korisnik
+[23:56:09] [KANAL] Silvio Gajdek kreirao kanal: "LS1".
+[23:56:54] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
+[23:56:59] [ODJAVA] Nadnarednik Igor Micovski (1mbt) odspojen iz mreže.
+[23:57:41] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: JrPWkUfztfttAxRWAAAG)
+[23:57:41] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[23:57:43] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)".
+[23:57:55] [KANAL] Silvio Gajdek kreirao kanal: "LS2".
+[23:57:57] [KANAL] Silvio Gajdek kreirao kanal: "LS3".
+[23:57:59] [KANAL] Silvio Gajdek kreirao kanal: "LS4".
+[23:58:01] [KANAL] Silvio Gajdek kreirao kanal: "LS5".
+[23:58:07] [KANAL] Silvio Gajdek kreirao kanal: "LS6".
+[23:58:09] [KANAL] Silvio Gajdek kreirao kanal: "LS7".
+[23:58:13] [KANAL] Silvio Gajdek kreirao kanal: "LS8".
+[23:58:16] [KANAL] Silvio Gajdek kreirao kanal: "1MB".
+[23:58:19] [KANAL] Silvio Gajdek kreirao kanal: "2MB".
+[23:58:21] [KANAL] Silvio Gajdek kreirao kanal: "3MB".
+[23:58:23] [KANAL] Silvio Gajdek kreirao kanal: "4MB".
+[23:58:25] [KANAL] Silvio Gajdek kreirao kanal: "5MB".
+[23:58:27] [KANAL] Silvio Gajdek kreirao kanal: "6MB".
+[23:58:29] [KANAL] Silvio Gajdek kreirao kanal: "7MB".
+[23:58:31] [KANAL] Silvio Gajdek kreirao kanal: "8MB".
+[23:58:33] [KANAL] Silvio Gajdek kreirao kanal: "9MB".
+[23:58:36] [KANAL] Silvio Gajdek kreirao kanal: "10MB".
+[23:58:38] [KANAL] Silvio Gajdek kreirao kanal: "11MB".
+[23:58:40] [KANAL] Silvio Gajdek kreirao kanal: "12MB".
+[23:58:42] [KANAL] Silvio Gajdek kreirao kanal: "13MB".
+[23:58:44] [KANAL] Silvio Gajdek kreirao kanal: "14MB".
+[23:58:47] [KANAL] Silvio Gajdek kreirao kanal: "15MB".
+[23:58:59] [KANAL] Silvio Gajdek ažurirao kanal "LS1" (PRIVATE).
+[23:59:01] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS1".
+[23:59:02] [KANAL] Pozornik Silvio Gajdek ušao u kanal "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)".
+[23:59:23] [KANAL] Silvio Gajdek obrisao kanal "14MB".

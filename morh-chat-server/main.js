@@ -1,0 +1,127 @@
+const { app, BrowserWindow, ipcMain, Menu, dialog } = require("electron");
+const path = require("path");
+const fs = require("fs");
+
+const APP_TITLE = "TACTICAL CHAT SYSTEM — Poslužitelj";
+const ICON_PATH = path.join(__dirname, "build", "icon.ico");
+let mainWindow = null;
+let serverInfo = null;
+const logBuffer = [];
+
+app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-server"));
+
+function appendStartupError(prefix, err) {
+    const msg = `[${new Date().toISOString()}] ${prefix}: ${err && err.stack ? err.stack : String(err)}\n`;
+    try {
+        const logDir = app.isReady() ? app.getPath("userData") : path.join(app.getPath("appData"), "tactical-chat-system-server");
+        fs.mkdirSync(logDir, { recursive: true });
+        fs.appendFileSync(path.join(logDir, "server-startup-error.log"), msg, "utf8");
+    } catch (_) {}
+    console.error(msg);
+}
+
+process.on("uncaughtException", (err) => {
+    appendStartupError("uncaughtException", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+    appendStartupError("unhandledRejection", reason);
+});
+
+function loadEnvIfPresent() {
+    const candidates = [
+        path.join(app.getPath("userData"), "login.env"),
+        path.join(process.resourcesPath || __dirname, "login.env"),
+        path.join(__dirname, "login.env")
+    ];
+    for (const envPath of candidates) {
+        try {
+            if (!fs.existsSync(envPath)) continue;
+            const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith("#")) continue;
+                const eqIdx = trimmed.indexOf("=");
+                if (eqIdx === -1) continue;
+                const key = trimmed.slice(0, eqIdx).trim();
+                const val = trimmed.slice(eqIdx + 1).trim();
+                if (key && process.env[key] === undefined) {
+                    process.env[key] = val;
+                }
+            }
+            break;
+        } catch (_) {}
+    }
+}
+
+function createWindow() {
+    Menu.setApplicationMenu(null);
+
+    const winOpts = {
+        width: 1280,
+        height: 760,
+        minWidth: 980,
+        minHeight: 620,
+        title: APP_TITLE,
+        autoHideMenuBar: true,
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false
+        }
+    };
+
+    if (fs.existsSync(ICON_PATH)) {
+        winOpts.icon = ICON_PATH;
+    }
+
+    mainWindow = new BrowserWindow(winOpts);
+
+    mainWindow.setMenuBarVisibility(false);
+    mainWindow.loadFile(path.join(__dirname, "server-ui.html"));
+
+    mainWindow.webContents.on("did-fail-load", (_e, code, desc, url) => {
+        appendStartupError("did-fail-load", `${code} ${desc} (${url})`);
+    });
+
+    mainWindow.on("closed", () => {
+        mainWindow = null;
+    });
+}
+
+ipcMain.handle("get-server-info", () => serverInfo);
+ipcMain.handle("get-log-history", () => logBuffer);
+
+app.whenReady().then(() => {
+    loadEnvIfPresent();
+
+    try {
+        const { startServer } = require("./server/server");
+        serverInfo = startServer((entry) => {
+            logBuffer.push(entry);
+            if (logBuffer.length > 500) logBuffer.shift();
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send("server-log", entry);
+            }
+        }, 3000);
+    } catch (err) {
+        appendStartupError("startServer", err);
+        dialog.showErrorBox(
+            "TCS Poslužitelj — Greška pri pokretanju",
+            `Poslužitelj nije uspio pokrenuti pozadinski servis:\n${err && err.message ? err.message : String(err)}`
+        );
+    }
+
+    createWindow();
+
+    app.on("activate", () => {
+        if (BrowserWindow.getAllWindows().length === 0) {
+            createWindow();
+        }
+    });
+});
+
+app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
+        app.quit();
+    }
+});

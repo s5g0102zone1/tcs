@@ -1,0 +1,84 @@
+{
+  "name": "tactical-chat-system-server",
+  "productName": "Tactical Chat System - Server",
+  "version": "2.6.0",
+  "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
+  "author": "Tactical Chat System",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare:sidebar": "powershell -ExecutionPolicy Bypass -File scripts/make-nsis-sidebar.ps1 -Mode server",
+    "build": "electron-builder --win nsis --x64",
+    "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
+    "build:rpm": "electron-builder --linux rpm"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "ldapts": "^6.3.4",
+    "socket.io": "^4.8.0"
+  },
+  "build": {
+    "appId": "hr.tcs.tactical.chat.server",
+    "productName": "Tactical Chat System - Server",
+    "asar": true,
+    "files": [
+      "main.js",
+      "server-ui.html",
+      "server/**/*",
+      "assets/**/*",
+      "build/icon.ico",
+      "build/installerSidebar.bmp",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
+      "!dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "login.env",
+        "to": "login.env",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "artifactName": "TCS-Server-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tactical Chat System Server",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        "rpm"
+      ],
+      "category": "Network"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

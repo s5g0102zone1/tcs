@@ -1,0 +1,6 @@
+[2026-12-08 22:11] [DM -> self-1796764086708] Brigadir Zeko Zeca (127.0.0.1): test
+[2026-12-08 23:53] [DM -> self-1796770289735] Nadnarednik Igor Micovski (127.0.0.1): test 123
+[2026-12-08 23:53] [DM -> self-1796770289735] Nadnarednik Igor Micovski (127.0.0.1): test321
+[2026-12-08 23:54] [DM -> self-1796770289735] Nadnarednik Igor Micovski (127.0.0.1): asdasdasd
+[2026-12-08 23:54] [DM -> self-1796770289735] Nadnarednik Igor Micovski (127.0.0.1): asdasdasdasd
+[2026-12-08 23:55] [DM -> self-1796770386170] Pozornik Silvio Gajdek (127.0.0.1): Priložen dokument: Snimka zaslona 2026-12-08 212900.png [DATOTEKA: Snimka zaslona 2026-12-08 212900.png]
