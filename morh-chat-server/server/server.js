@@ -392,6 +392,8 @@ function startServer(onLog, port = 3000) {
     const mainChannelMessages = [];
     const directMessages = {};
     const sharedFiles = [];
+    const orders = [];
+    const boardTasks = [];
     let totalMessages = 0;
     const startupRecoveryNotices = [];
 
@@ -477,6 +479,21 @@ function startServer(onLog, port = 3000) {
         if (Array.isArray(parsed.sharedFiles)) {
             parsed.sharedFiles.slice(0, 200).forEach((f) => {
                 if (f && f.name) sharedFiles.push(f);
+            });
+        }
+        if (Array.isArray(parsed.orders)) {
+            parsed.orders.slice(0, 100).forEach((o) => {
+                if (o && o.id && o.title) {
+                    orders.push({
+                        ...o,
+                        acks: Array.isArray(o.acks) ? o.acks : []
+                    });
+                }
+            });
+        }
+        if (Array.isArray(parsed.boardTasks)) {
+            parsed.boardTasks.slice(0, 150).forEach((t) => {
+                if (t && t.id && t.title) boardTasks.push(t);
             });
         }
         if (typeof parsed.totalMessages === "number") {
@@ -633,7 +650,9 @@ function startServer(onLog, port = 3000) {
                 mainChannelMessages,
                 customChannels: Array.from(customChannels.values()),
                 directMessages,
-                sharedFiles
+                sharedFiles,
+                orders,
+                boardTasks
             };
             const jsonText = JSON.stringify(payload, null, 2);
             writeFileAtomic(STATE_FILE_PATH, jsonText, "utf8");
@@ -702,9 +721,27 @@ function startServer(onLog, port = 3000) {
     app.use(express.static(path.join(__dirname, "..", "public")));
 
     app.get("/api/health", (_req, res) => {
+        let snapshotsCount = 0;
+        let uploadsCount = 0;
+        try {
+            if (fs.existsSync(BACKUPS_DIR)) {
+                snapshotsCount = fs.readdirSync(BACKUPS_DIR).filter((f) => f.startsWith("snapshot-")).length;
+            }
+            if (fs.existsSync(UPLOADS_DIR)) {
+                uploadsCount = fs.readdirSync(UPLOADS_DIR).filter((f) => !f.endsWith(".tmp")).length;
+            }
+        } catch (_) {}
         res.json({
             ok: true,
             uptimeSec: Math.round((Date.now() - startedAt) / 1000),
+            lanIp,
+            port,
+            hostname,
+            authMode: AUTH_MODE,
+            snapshotsCount,
+            uploadsCount,
+            ordersCount: orders.length,
+            tasksCount: boardTasks.length,
             ...getStats()
         });
     });
@@ -782,6 +819,8 @@ function startServer(onLog, port = 3000) {
             channels: Array.from(customChannels.values()),
             mainMessages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT),
             sharedFiles: sharedFiles.slice(0, 200),
+            orders: orders.slice(0, 100),
+            boardTasks: boardTasks.slice(0, 150),
             directMessagesByPeerKey: forUser ? getDmHistoryForUser(forUser) : {}
         };
     }
@@ -814,6 +853,7 @@ function startServer(onLog, port = 3000) {
                     adAccount: authResult.upn,
                     role: authResult.role,
                     roleLabel: authResult.roleLabel,
+                    availability: "active",
                     ip: clientIp,
                     joinedChannelId: userData.joinedChannelId ?? null,
                     joinedChannelName: null
@@ -838,6 +878,8 @@ function startServer(onLog, port = 3000) {
                     channels: snapshot.channels,
                     mainMessages: snapshot.mainMessages,
                     sharedFiles: snapshot.sharedFiles,
+                    orders: snapshot.orders,
+                    boardTasks: snapshot.boardTasks,
                     directMessagesByPeerKey: snapshot.directMessagesByPeerKey
                 });
 
@@ -905,6 +947,7 @@ function startServer(onLog, port = 3000) {
                 adAccount: saved.adAccount,
                 role: saved.role,
                 roleLabel: saved.roleLabel,
+                availability: payload?.availability || saved.availability || "active",
                 ip: clientIp,
                 joinedChannelId: validCh,
                 joinedChannelName: validChName
@@ -922,6 +965,8 @@ function startServer(onLog, port = 3000) {
                 channels: snapshot.channels,
                 mainMessages: snapshot.mainMessages,
                 sharedFiles: snapshot.sharedFiles,
+                orders: snapshot.orders,
+                boardTasks: snapshot.boardTasks,
                 directMessagesByPeerKey: snapshot.directMessagesByPeerKey
             });
 
@@ -966,6 +1011,165 @@ function startServer(onLog, port = 3000) {
             }
             saveSessions();
             broadcastUsers();
+        });
+
+        socket.on("update-status", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || !payload) return;
+            const allowed = new Set(["active", "duty", "busy", "away"]);
+            const nextStatus = String(payload.availability || "active").toLowerCase();
+            if (!allowed.has(nextStatus)) return;
+            current.availability = nextStatus;
+            connectedUsers.set(socket.id, current);
+            for (const [tok, sess] of sessionTokens.entries()) {
+                if (sess.id === current.id) {
+                    sessionTokens.set(tok, { ...sess, availability: nextStatus });
+                }
+            }
+            saveSessions();
+            broadcastUsers();
+        });
+
+        socket.on("create-order", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Samo administrator ili zapovjednik može izdati zapovijed/obavijest." });
+                return;
+            }
+            const title = String(payload?.title || "").trim();
+            const text = String(payload?.text || "").trim();
+            if (!title || !text) return;
+            const priorityRaw = String(payload?.priority || "operativno").toLowerCase();
+            const priority = ["hitno", "operativno", "info"].includes(priorityRaw) ? priorityRaw : "operativno";
+
+            const order = {
+                id: `ord-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+                title: title.slice(0, 120),
+                priority,
+                text: text.slice(0, 1500),
+                author: `${current.rank} ${current.name}`.trim(),
+                authorKey: getUserKey(current),
+                authorRole: current.roleLabel,
+                time: nowTime(),
+                date: nowDateStamp(),
+                createdAt: new Date().toISOString(),
+                acks: [
+                    {
+                        userKey: getUserKey(current),
+                        name: current.name,
+                        rank: current.rank,
+                        unit: current.unit,
+                        time: nowTime()
+                    }
+                ]
+            };
+
+            orders.unshift(order);
+            if (orders.length > 100) orders.length = 100;
+            saveStateSnapshot(false);
+            io.emit("orders-update", orders);
+            emitLog("ZAPOVIJED", `[${priority.toUpperCase()}] ${order.author}: "${order.title}"`, priority === "hitno" ? "warn" : "info");
+        });
+
+        socket.on("ack-order", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const orderId = String(payload?.orderId || "").trim();
+            if (!current || !orderId) return;
+            const target = orders.find((o) => o.id === orderId);
+            if (!target) return;
+            const myKey = getUserKey(current);
+            if (!Array.isArray(target.acks)) target.acks = [];
+            if (!target.acks.some((a) => a.userKey === myKey)) {
+                target.acks.push({
+                    userKey: myKey,
+                    name: current.name,
+                    rank: current.rank,
+                    unit: current.unit,
+                    time: nowTime()
+                });
+                saveStateSnapshot(false);
+                io.emit("orders-update", orders);
+                emitLog("ACK", `${current.rank} ${current.name} potvrdio primitak: "${target.title}".`, "success");
+            }
+        });
+
+        socket.on("delete-order", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const orderId = String(payload?.orderId || "").trim();
+            if (!current || !orderId) return;
+            if (current.role !== "admin" && current.role !== "commander") {
+                socket.emit("permission-denied", { message: "Nemate ovlasti za brisanje zapovijedi." });
+                return;
+            }
+            const idx = orders.findIndex((o) => o.id === orderId);
+            if (idx === -1) return;
+            const removed = orders.splice(idx, 1)[0];
+            saveStateSnapshot(false);
+            io.emit("orders-update", orders);
+            emitLog("ZAPOVIJED", `${current.name} uklonio zapovijed "${removed.title}".`, "warn");
+        });
+
+        socket.on("create-task", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current) return;
+            const title = String(payload?.title || "").trim();
+            if (!title) return;
+            const priorityRaw = String(payload?.priority || "normal").toLowerCase();
+            const priority = ["high", "normal", "low"].includes(priorityRaw) ? priorityRaw : "normal";
+            const assignee = String(payload?.assignee || "").trim().slice(0, 80);
+
+            const task = {
+                id: `tsk-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+                title: title.slice(0, 200),
+                priority,
+                assignee,
+                author: `${current.rank} ${current.name}`.trim(),
+                authorKey: getUserKey(current),
+                createdAt: nowTime(),
+                done: false,
+                doneBy: "",
+                doneAt: ""
+            };
+            boardTasks.unshift(task);
+            if (boardTasks.length > 150) boardTasks.length = 150;
+            saveStateSnapshot(false);
+            io.emit("tasks-update", boardTasks);
+            emitLog("PLOČA", `${task.author} dodao zadaću: "${task.title}".`, "info");
+        });
+
+        socket.on("toggle-task", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const taskId = String(payload?.taskId || "").trim();
+            if (!current || !taskId) return;
+            const task = boardTasks.find((t) => t.id === taskId);
+            if (!task) return;
+            task.done = !task.done;
+            if (task.done) {
+                task.doneBy = `${current.rank} ${current.name}`.trim();
+                task.doneAt = nowTime();
+            } else {
+                task.doneBy = "";
+                task.doneAt = "";
+            }
+            saveStateSnapshot(false);
+            io.emit("tasks-update", boardTasks);
+        });
+
+        socket.on("delete-task", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const taskId = String(payload?.taskId || "").trim();
+            if (!current || !taskId) return;
+            const idx = boardTasks.findIndex((t) => t.id === taskId);
+            if (idx === -1) return;
+            const task = boardTasks[idx];
+            const canDel = current.role === "admin" || current.role === "commander" || task.authorKey === getUserKey(current);
+            if (!canDel) {
+                socket.emit("permission-denied", { message: "Možete obrisati samo vlastite zadaće." });
+                return;
+            }
+            boardTasks.splice(idx, 1);
+            saveStateSnapshot(false);
+            io.emit("tasks-update", boardTasks);
         });
 
         socket.on("join-channel", (payload) => {
