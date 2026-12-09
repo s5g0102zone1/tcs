@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-09T23:53:49.655Z",
+  "savedAt": "2026-12-09T23:58:21.705Z",
   "totalMessages": 27,
   "mainChannelMessages": [
     {
@@ -285,87 +285,6 @@
       "description": "Operativni kanal • AES-256-GCM",
       "isPrivate": false,
       "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770713654",
-      "name": "9MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770716129",
-      "name": "10MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770718145",
-      "name": "11MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770720408",
-      "name": "12MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770722549",
-      "name": "13MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770727167",
-      "name": "15MB",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770661296",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770933342",
-      "name": "LS16",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770926165",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770937857",
-      "name": "LS17",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770926165",
-      "messages": [],
-      "pin": ""
-    },
-    {
-      "id": "ch-1796770943349",
-      "name": "LS18",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770926165",
       "messages": [],
       "pin": ""
     }

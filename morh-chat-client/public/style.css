@@ -609,9 +609,15 @@ body.is-maximized .tcc-shell {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px 0;
-    gap: 8px;
+    padding: 8px 0;
+    gap: 6px;
     flex-shrink: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.tcc-rail::-webkit-scrollbar {
+    display: none;
 }
 
 .tcc-rail-item {
@@ -1593,5 +1599,312 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 
 .setting-tile-text span {
     font-size: 0.68rem;
+    color: var(--tcc-text-muted);
+}
+
+/* NOVE RAIL OPCIJE: STATUS, MUTE, DM INBOX, ZAPOVIJEDI (ACK), PLOČA, MREŽA */
+.tcc-rail-badge.warn {
+    background: #ef4444;
+}
+
+.tcc-rail-badge.info {
+    background: #2563eb;
+}
+
+.tcc-rail-item.is-muted {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+
+.tcc-status-indicator {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.tcc-status-indicator.active,
+.tcc-online-dot.status-active {
+    background: #22c55e;
+}
+
+.tcc-status-indicator.duty,
+.tcc-online-dot.status-duty {
+    background: #3b82f6;
+}
+
+.tcc-status-indicator.busy,
+.tcc-online-dot.status-busy {
+    background: #f59e0b;
+}
+
+.tcc-status-indicator.away,
+.tcc-online-dot.status-away {
+    background: #94a3b8;
+}
+
+.tcc-subview-form {
+    padding: 12px 18px;
+    background: var(--tcc-surface);
+    border-bottom: 1px solid var(--tcc-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tcc-subview-form-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tcc-sub-input,
+.tcc-sub-select,
+.tcc-sub-textarea {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    font-size: 0.78rem;
+    font-family: inherit;
+    outline: none;
+}
+
+.tcc-sub-input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.tcc-sub-input-sm {
+    flex: 0.55;
+    min-width: 140px;
+}
+
+.tcc-sub-textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 50px;
+}
+
+.tcc-sub-input:focus,
+.tcc-sub-select:focus,
+.tcc-sub-textarea:focus {
+    border-color: var(--tcc-accent);
+}
+
+.tcc-sub-primary-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: none;
+    background: var(--tcc-accent);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tcc-sub-primary-btn:hover {
+    filter: brightness(1.08);
+}
+
+.tcc-order-card {
+    background: var(--tcc-surface);
+    border: 1px solid var(--tcc-border);
+    border-left: 4px solid var(--tcc-accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tcc-order-card.priority-hitno {
+    border-left-color: #dc2626;
+}
+
+.tcc-order-card.priority-info {
+    border-left-color: #2563eb;
+}
+
+.tcc-order-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tcc-order-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tcc-order-pill {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    color: var(--tcc-accent);
+}
+
+.tcc-order-pill.hitno {
+    background: rgba(220, 38, 38, 0.16);
+    color: #dc2626;
+}
+
+.tcc-order-pill.info {
+    background: rgba(37, 99, 235, 0.16);
+    color: #2563eb;
+}
+
+.tcc-order-body {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.tcc-order-meta {
+    font-size: 0.7rem;
+    color: var(--tcc-text-muted);
+}
+
+.tcc-order-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px dashed var(--tcc-border);
+}
+
+.tcc-ack-btn {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--tcc-accent);
+    background: var(--tcc-accent);
+    color: #ffffff;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tcc-ack-btn.confirmed {
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--tcc-accent);
+    cursor: default;
+}
+
+.tcc-ack-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.tcc-ack-chip {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    color: var(--tcc-text-muted);
+}
+
+.tcc-task-card {
+    background: var(--tcc-surface);
+    border: 1px solid var(--tcc-border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tcc-task-card.is-done {
+    opacity: 0.68;
+}
+
+.tcc-task-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tcc-task-check {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--tcc-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.tcc-task-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.tcc-task-card.is-done .tcc-task-title {
+    text-decoration: line-through;
+}
+
+.tcc-task-meta {
+    font-size: 0.7rem;
+    color: var(--tcc-text-muted);
+    margin-top: 2px;
+}
+
+.tcc-dm-inbox-card {
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.tcc-dm-inbox-card:hover {
+    border-color: var(--tcc-accent);
+}
+
+.tcc-net-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+}
+
+.tcc-net-card {
+    background: var(--tcc-surface);
+    border: 1px solid var(--tcc-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tcc-net-card span {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tcc-text-muted);
+    text-transform: uppercase;
+}
+
+.tcc-net-card strong {
+    font-size: 1.08rem;
+    color: var(--tcc-text);
+}
+
+.tcc-net-card small {
+    font-size: 0.7rem;
     color: var(--tcc-text-muted);
 }
