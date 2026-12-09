@@ -83,6 +83,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const SOCKET_URL = "http://localhost:3000";
 
+    function resolveFileUrl(rawUrl) {
+        const val = String(rawUrl || "").trim();
+        if (!val) return "";
+        if (val.startsWith("/uploads/")) {
+            return `${SOCKET_URL}${val}`;
+        }
+        return val;
+    }
+
+    function normalizeIncomingFile(fileMeta) {
+        if (!fileMeta || typeof fileMeta !== "object") return null;
+        return {
+            ...fileMeta,
+            url: resolveFileUrl(fileMeta.url)
+        };
+    }
+
+    function getPeerKey(u) {
+        if (!u) return "";
+        return String(u.adAccount || u.username || u.name || u.id || "").trim().toLowerCase();
+    }
+
     function resolveIoClient() {
         if (typeof io === "function") return io;
         if (typeof window !== "undefined" && typeof window.io === "function") return window.io;
@@ -116,15 +138,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function registerSharedFile(fileMeta) {
         if (!fileMeta || !fileMeta.name) return;
+        const normalized = normalizeIncomingFile(fileMeta);
         const exists = state.files.some(
             (item) =>
-                item.name === fileMeta.name &&
-                item.sender === fileMeta.sender &&
-                item.time === fileMeta.time &&
-                (item.channelName || "") === (fileMeta.channelName || "")
+                item.name === normalized.name &&
+                item.sender === normalized.sender &&
+                item.time === normalized.time &&
+                (item.channelName || "") === (normalized.channelName || "")
         );
         if (!exists) {
-            state.files.unshift(fileMeta);
+            state.files.unshift(normalized);
             savePersistedFiles(state.files);
         }
         renderFilesView();
@@ -144,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
         peekMainChannel: false,
         unlockedChannels: new Set(),
         directMessages: {},
+        dmHistoryByPeerKey: {},
         unreadDms: {},
         channels: {
             [MAIN_CHANNEL_ID]: {
@@ -924,12 +948,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     state.operator &&
                     author === `${state.operator.rank} ${state.operator.name}`.trim()
                 );
-                if (m.file) {
+                const normalizedFile = normalizeIncomingFile(m.file);
+                if (normalizedFile) {
                     registerSharedFile({
-                        ...m.file,
-                        sender: m.file.sender || author,
-                        time: m.file.time || m.time || nowTimeShort(),
-                        channelName: m.file.channelName || ch.name
+                        ...normalizedFile,
+                        sender: normalizedFile.sender || author,
+                        time: normalizedFile.time || m.time || nowTimeShort(),
+                        channelName: normalizedFile.channelName || ch.name
                     });
                 }
                 return {
@@ -938,7 +963,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     time: m.time || nowTimeShort(),
                     own: isOwn,
                     text: m.text || "",
-                    file: m.file || null
+                    file: normalizedFile
                 };
             })
             .filter((m) => !existingKeys.has(`${m.author}|${m.time}|${m.text}`));
@@ -985,6 +1010,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return {
                 id,
+                username: u.username || prev?.username || "",
+                adAccount: u.adAccount || prev?.adAccount || "",
                 name: u.name || "Operater",
                 rank: u.rank || "Vojnik",
                 unit: u.unit || "TCS",
@@ -1003,12 +1030,85 @@ document.addEventListener("DOMContentLoaded", () => {
         const prevSig = buildUsersSignature(state.onlineUsers);
         const nextSig = buildUsersSignature(mapped);
         state.onlineUsers = mapped;
+        hydrateDmHistoryForPeers();
 
         if (forceRender || prevSig !== nextSig) {
             renderAll();
             return true;
         }
         return false;
+    }
+
+    function mergeSharedFilesFromServer(filesList) {
+        if (!Array.isArray(filesList) || filesList.length === 0) return false;
+        let added = false;
+        filesList.forEach((raw) => {
+            if (!raw || !raw.name) return;
+            const normalized = normalizeIncomingFile(raw);
+            const exists = state.files.some(
+                (item) =>
+                    item.name === normalized.name &&
+                    item.sender === normalized.sender &&
+                    item.time === normalized.time &&
+                    (item.channelName || "") === (normalized.channelName || "")
+            );
+            if (!exists) {
+                state.files.push(normalized);
+                added = true;
+            }
+        });
+        if (added) {
+            state.files = state.files.slice(0, 200);
+            savePersistedFiles(state.files);
+        }
+        return added;
+    }
+
+    function hydrateDmHistoryForPeers() {
+        if (!state.operator || !state.dmHistoryByPeerKey) return false;
+        let changed = false;
+        const myFullAuthor = `${state.operator.rank} ${state.operator.name}`.trim();
+
+        state.onlineUsers.forEach((peer) => {
+            if (!peer || peer.id === state.operator.id) return;
+            const candidateKeys = [
+                getPeerKey(peer),
+                String(peer.name || "").trim().toLowerCase(),
+                String(peer.username || "").trim().toLowerCase()
+            ].filter(Boolean);
+
+            const matchedKey = candidateKeys.find((k) => Array.isArray(state.dmHistoryByPeerKey[k]));
+            if (!matchedKey) return;
+
+            const serverList = state.dmHistoryByPeerKey[matchedKey] || [];
+            if (!state.directMessages[peer.id]) state.directMessages[peer.id] = [];
+            const existingKeys = new Set(
+                state.directMessages[peer.id].map((m) => `${m.author}|${m.time}|${m.text}`)
+            );
+
+            const missing = serverList
+                .filter((m) => m && (m.text || m.file))
+                .map((m) => {
+                    const author = m.author || "Operater";
+                    const cleanName = author.split(" ").slice(1).join(" ") || author;
+                    const normalizedFile = normalizeIncomingFile(m.file);
+                    return {
+                        author,
+                        initials: computeInitials(cleanName),
+                        time: m.time || nowTimeShort(),
+                        own: author === myFullAuthor,
+                        text: m.text || "",
+                        file: normalizedFile
+                    };
+                })
+                .filter((m) => !existingKeys.has(`${m.author}|${m.time}|${m.text}`));
+
+            if (missing.length > 0) {
+                state.directMessages[peer.id] = [...missing, ...state.directMessages[peer.id]];
+                changed = true;
+            }
+        });
+        return changed;
     }
 
     function applyFullSyncSnapshot(snapshot, forceRender = false) {
@@ -1030,6 +1130,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (Array.isArray(snapshot.mainMessages)) {
             if (mergeChannelHistory(MAIN_CHANNEL_ID, snapshot.mainMessages)) {
+                changed = true;
+            }
+        }
+
+        if (Array.isArray(snapshot.sharedFiles)) {
+            if (mergeSharedFilesFromServer(snapshot.sharedFiles)) {
+                changed = true;
+            }
+        }
+
+        if (snapshot.directMessagesByPeerKey && typeof snapshot.directMessagesByPeerKey === "object") {
+            state.dmHistoryByPeerKey = {
+                ...state.dmHistoryByPeerKey,
+                ...snapshot.directMessagesByPeerKey
+            };
+            if (hydrateDmHistoryForPeers()) {
                 changed = true;
             }
         }
@@ -1057,6 +1173,7 @@ document.addEventListener("DOMContentLoaded", () => {
         state.peekMainChannel = false;
         state.unlockedChannels.clear();
         state.files = loadPersistedFiles();
+        state.dmHistoryByPeerKey = {};
 
         if (initialPayload && typeof initialPayload === "object") {
             if (Array.isArray(initialPayload.channels)) {
@@ -1065,11 +1182,18 @@ document.addEventListener("DOMContentLoaded", () => {
             if (Array.isArray(initialPayload.mainMessages)) {
                 mergeChannelHistory(MAIN_CHANNEL_ID, initialPayload.mainMessages);
             }
+            if (Array.isArray(initialPayload.sharedFiles)) {
+                mergeSharedFilesFromServer(initialPayload.sharedFiles);
+            }
+            if (initialPayload.directMessagesByPeerKey && typeof initialPayload.directMessagesByPeerKey === "object") {
+                state.dmHistoryByPeerKey = { ...initialPayload.directMessagesByPeerKey };
+            }
             if (Array.isArray(initialPayload.users) && initialPayload.users.length > 0) {
                 applyUsersUpdate(initialPayload.users, false);
             } else if (Array.isArray(state.pendingUsersUpdate) && state.pendingUsersUpdate.length > 0) {
                 applyUsersUpdate(state.pendingUsersUpdate, false);
             }
+            hydrateDmHistoryForPeers();
         } else if (Array.isArray(state.pendingUsersUpdate) && state.pendingUsersUpdate.length > 0) {
             applyUsersUpdate(state.pendingUsersUpdate, false);
         }
@@ -1328,18 +1452,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     state.directMessages[peerId] = [];
                 }
 
+                const incomingFile = normalizeIncomingFile(msg.file);
                 state.directMessages[peerId].push({
                     author: `${msg.rank || ""} ${msg.name || "Operater"}`.trim(),
                     initials: computeInitials(msg.name || "OP"),
                     time: msg.time || nowTimeShort(),
                     own: false,
                     text: msg.text || "",
-                    file: msg.file || null
+                    file: incomingFile
                 });
 
-                if (msg.file) {
+                if (incomingFile) {
                     registerSharedFile({
-                        ...msg.file,
+                        ...incomingFile,
                         sender: `${msg.rank || ""} ${msg.name || "Operater"}`.trim(),
                         time: msg.time || nowTimeShort(),
                         channelName: `Privatno (${msg.name || "Operater"})`
@@ -1360,21 +1485,22 @@ document.addEventListener("DOMContentLoaded", () => {
             const chId = msg.channelId || MAIN_CHANNEL_ID;
             if (!state.channels[chId]) return;
 
+            const incomingChFile = normalizeIncomingFile(msg.file);
             state.channels[chId].messages.push({
                 author: `${msg.rank || ""} ${msg.name || "Operater"}`.trim(),
                 initials: computeInitials(msg.name || "OP"),
                 time: msg.time || nowTimeShort(),
                 own: false,
                 text: msg.text || "",
-                file: msg.file || null
+                file: incomingChFile
             });
 
-            if (msg.file) {
+            if (incomingChFile) {
                 registerSharedFile({
-                    ...msg.file,
+                    ...incomingChFile,
                     sender: `${msg.rank || ""} ${msg.name || "Operater"}`.trim(),
                     time: msg.time || nowTimeShort(),
-                    channelName: msg.file.channelName || state.channels[chId].name
+                    channelName: incomingChFile.channelName || state.channels[chId].name
                 });
             }
 
@@ -2222,6 +2348,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (state.activeDmUserId) {
             const peerId = state.activeDmUserId;
+            const dmUser = getDmUserById(peerId);
             if (!state.directMessages[peerId]) state.directMessages[peerId] = [];
             state.directMessages[peerId].push(msgObj);
 
@@ -2229,6 +2356,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 socket.emit("chat-message", {
                     isPrivateDm: true,
                     toUserId: peerId,
+                    toUserName: dmUser ? getPeerKey(dmUser) : "",
                     senderId: state.operator.id,
                     name: state.operator.name,
                     rank: state.operator.rank,
@@ -2293,21 +2421,58 @@ document.addEventListener("DOMContentLoaded", () => {
     function readFileAsDataUrl(file) {
         return new Promise((resolve) => {
             if (!file || file.size > 5 * 1024 * 1024) {
-                resolve(file ? URL.createObjectURL(file) : "");
+                resolve("");
                 return;
             }
             const reader = new FileReader();
-            reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : URL.createObjectURL(file));
-            reader.onerror = () => resolve(URL.createObjectURL(file));
+            reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+            reader.onerror = () => resolve("");
             reader.readAsDataURL(file);
         });
+    }
+
+    async function uploadFileToServer(file) {
+        const MAX_SIZE = 50 * 1024 * 1024;
+        if (!file) return "";
+        if (file.size > MAX_SIZE) {
+            alert("Datoteka je prevelika (maksimalno 50 MB).");
+            return "";
+        }
+        try {
+            const resp = await fetch(`${SOCKET_URL}/api/upload`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": file.type || "application/octet-stream",
+                    "x-file-name": encodeURIComponent(file.name)
+                },
+                body: file
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.ok && data.url) {
+                    return resolveFileUrl(data.url);
+                }
+            }
+        } catch (err) {
+            console.warn("[TCS] Server /api/upload nije dostupan, fallback na base64:", err);
+        }
+
+        if (file.size <= 5 * 1024 * 1024) {
+            return await readFileAsDataUrl(file);
+        }
+        alert("Slanje datoteke veće od 5 MB nije uspjelo. Provjerite je li poslužitelj ažuriran i aktivan.");
+        return "";
     }
 
     hiddenFileInput?.addEventListener("change", async () => {
         const file = hiddenFileInput.files?.[0];
         if (!file || !state.operator) return;
 
-        const url = await readFileAsDataUrl(file);
+        const url = await uploadFileToServer(file);
+        if (!url) {
+            hiddenFileInput.value = "";
+            return;
+        }
         const sizeKb = Math.max(1, Math.round(file.size / 1024));
         const sizeLabel = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
         const sender = `${state.operator.rank} ${state.operator.name}`.trim();
@@ -2318,7 +2483,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const dmUser = getDmUserById(peerId);
             const fileMeta = {
                 name: file.name,
-                sizeLabel: `${sizeLabel} • Kriptirano`,
+                sizeLabel: `${sizeLabel} • Pohranjeno na serveru`,
                 url,
                 sender,
                 time,
@@ -2341,6 +2506,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 socket.emit("chat-message", {
                     isPrivateDm: true,
                     toUserId: peerId,
+                    toUserName: dmUser ? getPeerKey(dmUser) : "",
                     senderId: state.operator.id,
                     name: state.operator.name,
                     rank: state.operator.rank,
@@ -2363,7 +2529,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const fileMeta = {
                 name: file.name,
-                sizeLabel: `${sizeLabel} • Kriptirano`,
+                sizeLabel: `${sizeLabel} • Pohranjeno na serveru`,
                 url,
                 sender,
                 time,
