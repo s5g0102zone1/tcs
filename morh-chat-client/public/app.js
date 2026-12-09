@@ -430,8 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
             createBtn.style.display = isCommanderOrAdmin() ? "inline-flex" : "none";
         }
         if (clearBtn) {
-            const hideForMainPeek = state.peekMainChannel && state.operator?.joinedChannelId !== MAIN_CHANNEL_ID;
-            clearBtn.style.display = !hideForMainPeek && (isCommanderOrAdmin() || Boolean(state.activeDmUserId))
+            clearBtn.style.display = (isCommanderOrAdmin() || Boolean(state.activeDmUserId))
                 ? "inline-flex"
                 : "none";
         }
@@ -589,6 +588,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
+        document.getElementById("messageInput")?.focus();
     }
 
     function returnToJoinedChannelCenter() {
@@ -633,6 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
+        document.getElementById("messageInput")?.focus();
     }
 
     setInterval(() => {
@@ -1474,7 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (composerForm) {
-            composerForm.style.display = isPeekingMain ? "none" : "flex";
+            composerForm.style.display = "flex";
         }
 
         if (isDmMode && dmUser) {
@@ -1487,13 +1488,13 @@ document.addEventListener("DOMContentLoaded", () => {
             messagesSource = state.directMessages[dmUser.id] || [];
         } else if (isPeekingMain && ch) {
             const currentCh = joinedId && state.channels[joinedId] ? state.channels[joinedId] : null;
-            document.getElementById("channelHeading").textContent = `${ch.name.toUpperCase()} • PREGLED`;
+            document.getElementById("channelHeading").textContent = ch.name.toUpperCase();
             document.getElementById("channelSubheading").textContent = currentCh
-                ? `Pregled glavnog chata (ostajete u kanalu "${currentCh.name}")`
-                : "Pregled glavnog chata (bez ulaska u kanal)";
+                ? `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL (ostajete u kanalu "${currentCh.name}")`
+                : `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL • ${ch.description}`;
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill";
-                targetBadge.textContent = "TCS • PREGLED GLAVNOG OPERATIVNOG KANALA";
+                targetBadge.textContent = "TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL";
             }
             messagesSource = ch.messages || [];
         } else if (ch) {
@@ -2037,6 +2038,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     time: msgObj.time
                 });
             }
+        } else if (state.peekMainChannel) {
+            const mainCh = state.channels[MAIN_CHANNEL_ID];
+            if (!mainCh) return;
+            mainCh.messages.push(msgObj);
+
+            if (socket && socket.connected) {
+                socket.emit("chat-message", {
+                    channelId: MAIN_CHANNEL_ID,
+                    senderId: state.operator.id,
+                    name: state.operator.name,
+                    rank: state.operator.rank,
+                    text,
+                    time: msgObj.time
+                });
+            }
         } else {
             const joinedId = state.operator.joinedChannelId;
             const ch = joinedId ? state.channels[joinedId] : null;
@@ -2069,8 +2085,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const hiddenFileInput = document.getElementById("hiddenFileInput");
     document.getElementById("attachFileBtn")?.addEventListener("click", () => {
-        if (!state.activeDmUserId && !state.operator?.joinedChannelId) {
-            alert("Prvo dvoklikom uđite u kanal da biste priložili datoteku.");
+        if (!state.activeDmUserId && !state.peekMainChannel && !state.operator?.joinedChannelId) {
+            alert("Prvo kliknite Glavni operativni kanal ili dvoklikom uđite u kanal da biste priložili datoteku.");
             return;
         }
         hiddenFileInput?.click();
@@ -2138,12 +2154,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             addSystemLog(`[TCS] Priložena datoteka "${file.name}" (${sizeLabel}) u privatni razgovor.`);
         } else {
-            const joinedId = state.operator.joinedChannelId;
-            const ch = joinedId ? state.channels[joinedId] : null;
+            const targetId = state.peekMainChannel ? MAIN_CHANNEL_ID : state.operator.joinedChannelId;
+            const ch = targetId ? state.channels[targetId] : null;
             if (!ch) return;
 
-            state.activeChannelId = ch.id;
-            state.targetChannelId = ch.id;
+            if (!state.peekMainChannel) {
+                state.activeChannelId = ch.id;
+                state.targetChannelId = ch.id;
+            }
 
             const fileMeta = {
                 name: file.name,
@@ -2211,8 +2229,8 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Nemate ovlasti za čišćenje poruka kanala.");
             return;
         }
-        const joinedId = state.operator?.joinedChannelId;
-        const ch = joinedId ? state.channels[joinedId] : null;
+        const targetId = state.peekMainChannel ? MAIN_CHANNEL_ID : state.operator?.joinedChannelId;
+        const ch = targetId ? state.channels[targetId] : null;
         if (!ch) return;
         ch.messages = [];
         addSystemLog(`[TCS] Očišćena povijest poruka kanala "${ch.name}".`);
