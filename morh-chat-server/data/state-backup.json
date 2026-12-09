@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-09T23:43:23.587Z",
-  "totalMessages": 23,
+  "savedAt": "2026-12-09T23:48:00.423Z",
+  "totalMessages": 26,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -141,6 +141,12 @@
           "author": "Pozornik Silvio Gajdek",
           "time": "00:03",
           "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:48",
+          "text": "asdasdas",
           "file": null
         }
       ],

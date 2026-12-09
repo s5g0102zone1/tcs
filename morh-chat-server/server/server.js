@@ -807,6 +807,7 @@ function startServer(onLog, port = 3000) {
                 const sessionToken = crypto.randomBytes(24).toString("hex");
                 const user = {
                     id: userData.id,
+                    username: userData.username || authResult.samAccountName || String(userData.name || "").toLowerCase().replace(/\s+/g, "."),
                     name: userData.name || authResult.adDisplayName || authResult.samAccountName || "Operater",
                     rank: userData.rank || "Vojnik",
                     unit: userData.unit || authResult.adDepartment || "MORH",
@@ -822,10 +823,12 @@ function startServer(onLog, port = 3000) {
                 connectedUsers.set(socket.id, user);
                 sessionTokens.set(sessionToken, {
                     ...user,
-                    token: sessionToken
+                    token: sessionToken,
+                    expiresAt: Date.now() + SESSION_TTL_MS
                 });
+                saveSessions();
 
-                const snapshot = buildSyncSnapshot();
+                const snapshot = buildSyncSnapshot(user);
                 socket.emit("auth-success", {
                     role: user.role,
                     roleLabel: user.roleLabel,
@@ -833,7 +836,9 @@ function startServer(onLog, port = 3000) {
                     sessionToken,
                     users: snapshot.users,
                     channels: snapshot.channels,
-                    mainMessages: snapshot.mainMessages
+                    mainMessages: snapshot.mainMessages,
+                    sharedFiles: snapshot.sharedFiles,
+                    directMessagesByPeerKey: snapshot.directMessagesByPeerKey
                 });
 
                 emitLog(
@@ -850,7 +855,7 @@ function startServer(onLog, port = 3000) {
                 if (mainChannelMessages.length > 0) {
                     socket.emit("history-sync", {
                         channelId: "glavni-kanal",
-                        messages: mainChannelMessages.slice(-100)
+                        messages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT)
                     });
                 }
 
@@ -872,7 +877,11 @@ function startServer(onLog, port = 3000) {
         socket.on("resume-session", (payload) => {
             const token = String(payload?.sessionToken || "").trim();
             const saved = token ? sessionTokens.get(token) : null;
-            if (!saved) {
+            if (!saved || (saved.expiresAt && saved.expiresAt <= Date.now())) {
+                if (token) {
+                    sessionTokens.delete(token);
+                    saveSessions();
+                }
                 socket.emit("session-expired", { message: "Sesija je istekla. Molimo ponovno se prijavite." });
                 return;
             }
@@ -889,6 +898,7 @@ function startServer(onLog, port = 3000) {
 
             const resumedUser = {
                 id: saved.id,
+                username: saved.username || String(saved.name || "").toLowerCase().replace(/\s+/g, "."),
                 name: payload?.name || saved.name,
                 rank: payload?.rank || saved.rank,
                 unit: payload?.unit || saved.unit,
@@ -902,22 +912,36 @@ function startServer(onLog, port = 3000) {
 
             removeDuplicateUserSockets(resumedUser.id, socket.id);
             connectedUsers.set(socket.id, resumedUser);
-            sessionTokens.set(token, { ...resumedUser, token });
+            sessionTokens.set(token, { ...resumedUser, token, expiresAt: Date.now() + SESSION_TTL_MS });
+            saveSessions();
 
-            const snapshot = buildSyncSnapshot();
+            const snapshot = buildSyncSnapshot(resumedUser);
             socket.emit("session-resumed", {
                 joinedChannelId: validCh,
                 users: snapshot.users,
                 channels: snapshot.channels,
-                mainMessages: snapshot.mainMessages
+                mainMessages: snapshot.mainMessages,
+                sharedFiles: snapshot.sharedFiles,
+                directMessagesByPeerKey: snapshot.directMessagesByPeerKey
             });
+
+            if (validCh && validCh !== "glavni-kanal") {
+                const targetCh = customChannels.get(validCh);
+                if (targetCh && Array.isArray(targetCh.messages) && targetCh.messages.length > 0) {
+                    socket.emit("history-sync", {
+                        channelId: targetCh.id,
+                        messages: targetCh.messages.slice(-HISTORY_SYNC_LIMIT)
+                    });
+                }
+            }
 
             broadcastUsers();
         });
 
         socket.on("request-sync", () => {
-            if (!connectedUsers.has(socket.id)) return;
-            const snapshot = buildSyncSnapshot();
+            const current = connectedUsers.get(socket.id);
+            if (!current) return;
+            const snapshot = buildSyncSnapshot(current);
             socket.emit("sync-state", snapshot);
             socket.emit("users-update", snapshot.users);
         });
@@ -940,6 +964,7 @@ function startServer(onLog, port = 3000) {
                     sessionTokens.set(tok, { ...sess, name: current.name, rank: current.rank, unit: current.unit });
                 }
             }
+            saveSessions();
             broadcastUsers();
         });
 
@@ -972,6 +997,7 @@ function startServer(onLog, port = 3000) {
                     sessionTokens.set(tok, { ...sess, joinedChannelId: payload.channelId, joinedChannelName: chName });
                 }
             }
+            saveSessions();
 
             io.emit("channel-member-joined", {
                 channelId: payload.channelId,
@@ -984,7 +1010,7 @@ function startServer(onLog, port = 3000) {
             if (payload.channelId !== "glavni-kanal" && targetCh && Array.isArray(targetCh.messages) && targetCh.messages.length > 0) {
                 socket.emit("history-sync", {
                     channelId: targetCh.id,
-                    messages: targetCh.messages.slice(-100)
+                    messages: targetCh.messages.slice(-HISTORY_SYNC_LIMIT)
                 });
             }
 
@@ -1017,6 +1043,7 @@ function startServer(onLog, port = 3000) {
                     sessionTokens.set(tok, { ...sess, joinedChannelId: null, joinedChannelName: null });
                 }
             }
+            saveSessions();
 
             emitLog(
                 "KANAL",
@@ -1167,20 +1194,61 @@ function startServer(onLog, port = 3000) {
             if (!current) return;
 
             totalMessages += 1;
-            socket.broadcast.emit("chat-message", msg);
+
+            const normalizedFile = externalizeFileAttachment(msg.file);
+            const outboundMsg = normalizedFile ? { ...msg, file: normalizedFile } : msg;
+            socket.broadcast.emit("chat-message", outboundMsg);
 
             const storedMsg = {
                 author: `${current.rank} ${current.name}`.trim(),
                 time: msg.time || nowTime(),
                 text: msg.text || "",
-                file: msg.file || null
+                file: normalizedFile
             };
 
+            let dmPairKey = null;
+            if (msg.isPrivateDm) {
+                let peerUser = null;
+                for (const u of connectedUsers.values()) {
+                    if (u.id === msg.toUserId) {
+                        peerUser = u;
+                        break;
+                    }
+                }
+                const senderKey = getUserKey(current);
+                const peerKey = peerUser ? getUserKey(peerUser) : getUserKey(msg.toUserName || msg.toUserId);
+                if (senderKey && peerKey) {
+                    dmPairKey = makeDmPairKey(senderKey, peerKey);
+                    if (!directMessages[dmPairKey]) directMessages[dmPairKey] = [];
+                    directMessages[dmPairKey].push(storedMsg);
+                    if (directMessages[dmPairKey].length > 250) {
+                        directMessages[dmPairKey] = directMessages[dmPairKey].slice(-250);
+                    }
+                }
+            }
+
+            if (normalizedFile) {
+                registerServerSharedFile({
+                    ...normalizedFile,
+                    sender: normalizedFile.sender || storedMsg.author,
+                    time: normalizedFile.time || storedMsg.time,
+                    channelName:
+                        normalizedFile.channelName ||
+                        (msg.isPrivateDm
+                            ? "Privatno"
+                            : (msg.channelId === "glavni-kanal"
+                                ? "Glavni operativni kanal"
+                                : customChannels.get(msg.channelId)?.name || "Operativni kanal"))
+                });
+            }
+
             appendChatMessageLog({
+                savedAt: new Date().toISOString(),
                 date: nowDateStamp(),
                 time: storedMsg.time,
                 isPrivateDm: Boolean(msg.isPrivateDm),
                 toUserId: msg.toUserId || null,
+                dmPairKey,
                 channelId: msg.channelId || "glavni-kanal",
                 senderName: current.name,
                 senderRank: current.rank,
@@ -1190,6 +1258,7 @@ function startServer(onLog, port = 3000) {
             });
 
             if (msg.isPrivateDm) {
+                saveStateSnapshot(false);
                 emitLog("PORUKA", `[PRIVATNO] ${current.rank} ${current.name} → korisnik`, "message", "chat");
             } else {
                 const targetChId = msg.channelId || "glavni-kanal";
@@ -1230,8 +1299,38 @@ function startServer(onLog, port = 3000) {
 
     const backupInterval = setInterval(() => {
         saveStateSnapshot(true);
+        saveSessions();
     }, 5 * 60 * 1000);
     backupInterval.unref();
+
+    let isShuttingDown = false;
+
+    activeEmergencySaveFn = () => {
+        try {
+            saveStateSnapshot(true);
+            saveSessions();
+        } catch (_) {}
+    };
+
+    activeShutdownFn = () => {
+        if (isShuttingDown) return;
+        isShuttingDown = true;
+        clearInterval(backupInterval);
+        try {
+            saveStateSnapshot(true);
+            saveSessions();
+            emitLog("SISTEM", "Sigurno zaustavljanje poslužitelja — završni backup spremljen.", "system");
+        } catch (_) {}
+        try {
+            io.close();
+        } catch (_) {}
+        try {
+            server.close();
+        } catch (_) {}
+        activeServerInfo = null;
+        activeShutdownFn = null;
+        activeEmergencySaveFn = null;
+    };
 
     server.on("error", (err) => {
         if (err.code === "EADDRINUSE") {
@@ -1247,6 +1346,9 @@ function startServer(onLog, port = 3000) {
             `Glavni poslužitelj aktivan na http://${lanIp}:${port} (${hostname}) [AUTH_MODE=${AUTH_MODE}]`,
             "system"
         );
+        startupRecoveryNotices.forEach((notice) => {
+            emitLog("OPORAVAK", notice, "warn");
+        });
         saveStateSnapshot(false);
     });
 
@@ -1254,4 +1356,16 @@ function startServer(onLog, port = 3000) {
     return activeServerInfo;
 }
 
-module.exports = { startServer, getLocalLanIp };
+function shutdownServer() {
+    if (typeof activeShutdownFn === "function") {
+        activeShutdownFn();
+    }
+}
+
+function emergencySave() {
+    if (typeof activeEmergencySaveFn === "function") {
+        activeEmergencySaveFn();
+    }
+}
+
+module.exports = { startServer, shutdownServer, emergencySave, getLocalLanIp };

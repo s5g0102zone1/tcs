@@ -6,6 +6,7 @@ const APP_TITLE = "TACTICAL CHAT SYSTEM — Poslužitelj";
 const ICON_PATH = path.join(__dirname, "build", "icon.ico");
 let mainWindow = null;
 let serverInfo = null;
+let serverModule = null;
 const logBuffer = [];
 
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-server"));
@@ -22,10 +23,40 @@ function appendStartupError(prefix, err) {
 
 process.on("uncaughtException", (err) => {
     appendStartupError("uncaughtException", err);
+    try {
+        if (serverModule && typeof serverModule.emergencySave === "function") {
+            serverModule.emergencySave();
+        }
+    } catch (_) {}
 });
 
 process.on("unhandledRejection", (reason) => {
     appendStartupError("unhandledRejection", reason);
+    try {
+        if (serverModule && typeof serverModule.emergencySave === "function") {
+            serverModule.emergencySave();
+        }
+    } catch (_) {}
+});
+
+function handleGracefulShutdown() {
+    try {
+        if (serverModule && typeof serverModule.shutdownServer === "function") {
+            serverModule.shutdownServer();
+        }
+    } catch (err) {
+        appendStartupError("shutdownServer", err);
+    }
+}
+
+process.on("SIGINT", () => {
+    handleGracefulShutdown();
+    app.quit();
+});
+
+process.on("SIGTERM", () => {
+    handleGracefulShutdown();
+    app.quit();
 });
 
 function loadEnvIfPresent() {
@@ -66,7 +97,8 @@ function createWindow() {
         autoHideMenuBar: true,
         webPreferences: {
             nodeIntegration: true,
-            contextIsolation: false
+            contextIsolation: false,
+            backgroundThrottling: false
         }
     };
 
@@ -83,6 +115,22 @@ function createWindow() {
         appendStartupError("did-fail-load", `${code} ${desc} (${url})`);
     });
 
+    mainWindow.webContents.on("render-process-gone", (_e, details) => {
+        appendStartupError("render-process-gone", JSON.stringify(details || {}));
+        try {
+            if (serverModule && typeof serverModule.emergencySave === "function") {
+                serverModule.emergencySave();
+            }
+        } catch (_) {}
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            setTimeout(() => {
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.loadFile(path.join(__dirname, "server-ui.html"));
+                }
+            }, 1000);
+        }
+    });
+
     mainWindow.on("closed", () => {
         mainWindow = null;
     });
@@ -95,8 +143,8 @@ app.whenReady().then(() => {
     loadEnvIfPresent();
 
     try {
-        const { startServer } = require("./server/server");
-        serverInfo = startServer((entry) => {
+        serverModule = require("./server/server");
+        serverInfo = serverModule.startServer((entry) => {
             logBuffer.push(entry);
             if (logBuffer.length > 500) logBuffer.shift();
             if (mainWindow && !mainWindow.isDestroyed()) {
@@ -120,7 +168,12 @@ app.whenReady().then(() => {
     });
 });
 
+app.on("before-quit", () => {
+    handleGracefulShutdown();
+});
+
 app.on("window-all-closed", () => {
+    handleGracefulShutdown();
     if (process.platform !== "darwin") {
         app.quit();
     }
