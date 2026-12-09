@@ -248,6 +248,28 @@
                                 <span id="unreadTotalBadge" class="tcc-rail-badge" style="display:none;">0</span>
                             </button>
 
+                            <button type="button" id="railDmsBtn" class="tcc-rail-item" data-rail-view="dms" title="Privatni razgovori (DM Inbox)">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                <span id="unreadDmTotalBadge" class="tcc-rail-badge" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" id="railOrdersBtn" class="tcc-rail-item" data-rail-view="orders" title="Zapovijedi i hitne obavijesti (ACK)">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                </svg>
+                                <span id="unreadOrdersBadge" class="tcc-rail-badge warn" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" id="railBoardBtn" class="tcc-rail-item" data-rail-view="board" title="Operativna ploča i zadaće">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 11l3 3L22 4"/>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                                </svg>
+                                <span id="openTasksBadge" class="tcc-rail-badge info" style="display:none;">0</span>
+                            </button>
+
                             <button type="button" class="tcc-rail-item" data-rail-view="files" title="Razmjenjene datoteke">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -263,7 +285,32 @@
                                 </svg>
                             </button>
 
+                            <button type="button" id="railNetworkBtn" class="tcc-rail-item" data-rail-view="network" title="Status mreže, backup i izvoz zapisnika">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="2" y1="12" x2="22" y2="12"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </button>
+
                             <div class="tcc-rail-spacer"></div>
+
+                            <button type="button" id="quickStatusBtn" class="tcc-rail-item tcc-rail-status-btn" title="Status dostupnosti: Aktivan (klik za promjenu)">
+                                <span id="quickStatusDot" class="tcc-status-indicator active"></span>
+                            </button>
+
+                            <button type="button" id="quickMuteBtn" class="tcc-rail-item" title="Zvučne obavijesti: Uključene (klik za utišavanje)">
+                                <svg id="muteIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                </svg>
+                                <svg id="muteIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <line x1="23" y1="9" x2="17" y2="15"/>
+                                    <line x1="17" y1="9" x2="23" y2="15"/>
+                                </svg>
+                            </button>
 
                             <button type="button" id="chatThemeBtn" class="tcc-rail-item" title="Promijeni Dark / Light temu">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -394,6 +441,63 @@
                             </form>
                         </section>
 
+                        <section id="viewDms" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1>PRIVATNI RAZGOVORI (DM INBOX)</h1>
+                                    <p>Brzi pristup svim privatnim razgovorima i nepročitanim porukama</p>
+                                </div>
+                            </div>
+                            <div id="dmInboxList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewOrders" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1>ZAPOVIJEDI I HITNE OBAVIJESTI (ACK)</h1>
+                                    <p>Službene obavijesti s evidencijom potvrde primitka po operaterima</p>
+                                </div>
+                            </div>
+                            <form id="createOrderForm" class="tcc-subview-form" style="display:none;">
+                                <div class="tcc-subview-form-row">
+                                    <input type="text" id="orderTitleInput" class="tcc-sub-input" placeholder="Naslov zapovijedi / obavijesti..." maxlength="120" required>
+                                    <select id="orderPrioritySelect" class="tcc-sub-select">
+                                        <option value="hitno">⚡ HITNO</option>
+                                        <option value="operativno" selected>● OPERATIVNO</option>
+                                        <option value="info">ℹ INFO</option>
+                                    </select>
+                                    <button type="submit" class="tcc-sub-primary-btn">Objavi zapovijed</button>
+                                </div>
+                                <textarea id="orderTextInput" class="tcc-sub-textarea" rows="2" placeholder="Tekst zapovijedi ili upute za sve stanice..." maxlength="1500" required></textarea>
+                            </form>
+                            <div id="ordersList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewBoard" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1>OPERATIVNA PLOČA I ZADAĆE</h1>
+                                    <p>Zajednički popis aktivnih zadaća, dežurstava i brzih SITREP izvješća</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="openSitrepFromBoardBtn" class="tcc-subtle-btn" title="Otvori strukturirani SITREP obrazac">📋 Novi SITREP</button>
+                                </div>
+                            </div>
+                            <form id="createTaskForm" class="tcc-subview-form">
+                                <div class="tcc-subview-form-row">
+                                    <input type="text" id="taskTitleInput" class="tcc-sub-input" placeholder="Nova operativna zadaća ili bilješka..." maxlength="200" required>
+                                    <input type="text" id="taskAssigneeInput" class="tcc-sub-input tcc-sub-input-sm" placeholder="Nositelj / postrojba (opcionalno)" maxlength="80">
+                                    <select id="taskPrioritySelect" class="tcc-sub-select">
+                                        <option value="high">Visok prioritet</option>
+                                        <option value="normal" selected>Redovno</option>
+                                        <option value="low">Informativno</option>
+                                    </select>
+                                    <button type="submit" class="tcc-sub-primary-btn">+ Dodaj</button>
+                                </div>
+                            </form>
+                            <div id="boardTasksList" class="tcc-subview-scroll"></div>
+                        </section>
+
                         <section id="viewFiles" class="tcc-view">
                             <div class="tcc-channel-card-header">
                                 <div>
@@ -410,8 +514,26 @@
                                     <h1>TCS ZAPISNIK SUSTAVA</h1>
                                     <p>Kronološki zapis mrežnih i operativnih događaja u Tactical Chat Systemu</p>
                                 </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="exportLogTxtBtn" class="tcc-subtle-btn" title="Izvezi zapisnik u TXT">⬇ Izvezi TXT</button>
+                                </div>
                             </div>
                             <div id="tacticalLogList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewNetwork" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1>STATUS MREŽE, BACKUP I IZVOZ</h1>
+                                    <p>Nadzor veze prema poslužitelju, stanje pričuvnih kopija i izvoz izvješća</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="refreshNetworkStatusBtn" class="tcc-subtle-btn">↻ Osvježi</button>
+                                    <button type="button" id="exportChatCsvBtn" class="tcc-subtle-btn" title="Izvezi poruke kanala u CSV">⬇ Poruke CSV</button>
+                                    <button type="button" id="exportChatTxtBtn" class="tcc-subtle-btn" title="Izvezi poruke kanala u TXT">⬇ Poruke TXT</button>
+                                </div>
+                            </div>
+                            <div id="networkStatusContainer" class="tcc-subview-scroll"></div>
                         </section>
                     </main>
 
@@ -515,6 +637,37 @@
                 <div class="modal-actions-row">
                     <button type="button" id="cancelEditProfileBtn" class="modal-btn-secondary">Odustani</button>
                     <button type="submit" class="modal-btn">Spremi profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SITREP OBRAZAC -->
+    <div id="sitrepModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TACTICAL CHAT SYSTEM • OBRAZAC</span>
+                    <h3>Strukturirano SITREP izvješće</h3>
+                </div>
+                <button type="button" id="closeSitrepModal" class="modal-close">✕</button>
+            </div>
+            <form id="sitrepForm" class="modal-form">
+                <label class="modal-field-label" for="sitrepComms">Stanje veze</label>
+                <input type="text" id="sitrepComms" value="Veza stabilna (LAN / AES-256)" maxlength="120" required>
+
+                <label class="modal-field-label" for="sitrepPersonnel">Ljudstvo i pozicija</label>
+                <input type="text" id="sitrepPersonnel" value="Ljudstvo na poziciji, u punom sastavu" maxlength="160" required>
+
+                <label class="modal-field-label" for="sitrepGear">Tehnika i oprema</label>
+                <input type="text" id="sitrepGear" value="Ispravno, spremno za uporabu" maxlength="160">
+
+                <label class="modal-field-label" for="sitrepNotes">Izvanredni događaji / Napomena</label>
+                <input type="text" id="sitrepNotes" value="Bez izvanrednih događaja" maxlength="250">
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelSitrepBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" class="modal-btn">Umetni u poruku</button>
                 </div>
             </form>
         </div>
