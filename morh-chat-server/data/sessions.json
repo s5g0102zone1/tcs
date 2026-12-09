@@ -13,5 +13,20 @@
     "joinedChannelName": "LS3",
     "token": "2d3798e915bd6ab3304caf22656cb821c2039ffb3c0f333f",
     "expiresAt": 1796946838535
+  },
+  {
+    "id": "self-1796860474903-x46t9q",
+    "username": "igor.micovski",
+    "name": "Igor Micovski",
+    "rank": "Narednik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "operator",
+    "roleLabel": "OPERATER",
+    "ip": "127.0.0.1",
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "LS3",
+    "token": "059a5f33d033c4f1b305251a425446cb6c72cfe2784d7f79",
+    "expiresAt": 1796946875222
   }
 ]
