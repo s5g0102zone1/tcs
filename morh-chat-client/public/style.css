@@ -1362,6 +1362,10 @@ body.is-maximized .tcc-shell {
     font-size: 0.66rem;
     color: var(--tcc-text-muted);
     white-space: nowrap;
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
 }
 
 .tcc-roster-status.in-channel {

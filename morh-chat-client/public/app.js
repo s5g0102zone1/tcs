@@ -968,7 +968,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 initials: computeInitials(u.name || "OP"),
                 email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
                 online: true,
-                joinedChannelId
+                joinedChannelId,
+                joinedChannelName: u.joinedChannelName || (joinedChannelId ? state.channels[joinedChannelId]?.name || prev?.joinedChannelName || null : null)
             };
         });
 
@@ -1754,8 +1755,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function renderInspectorRoster() {
-        const joinedId = state.operator?.joinedChannelId || null;
-        const ch = joinedId ? state.channels[joinedId] : null;
         const networkUsers = getAllNetworkUsers();
         const sorted = sortUsersByRankDesc(networkUsers);
 
@@ -1770,18 +1769,22 @@ document.addEventListener("DOMContentLoaded", () => {
             const isSelf = state.operator && u.id === state.operator.id;
             const isDmActive = !isSelf && state.activeDmUserId === u.id;
             const unreadDmCount = !isSelf ? (state.unreadDms[u.id] || 0) : 0;
-            const isInCurrentChannel = ch && u.joinedChannelId === ch.id;
-            const statusLabel = isInCurrentChannel ? "U kanalu" : "Online";
-            const statusClass = isInCurrentChannel ? "tcc-roster-status in-channel" : "tcc-roster-status";
+            const userChannel = u.joinedChannelId ? state.channels[u.joinedChannelId] : null;
+            const userChannelName = userChannel?.name || (u.joinedChannelId ? u.joinedChannelName : null);
+            const isInChannel = Boolean(u.joinedChannelId && (userChannel || userChannelName));
+            const statusLabel = isInChannel
+                ? (userChannelName ? `U kanalu • ${userChannelName}` : "U kanalu")
+                : "Nije u kanalu";
+            const statusClass = isInChannel ? "tcc-roster-status in-channel" : "tcc-roster-status";
             const roleShort = u.role === "admin" ? "ADM" : (u.role === "commander" ? "ZAP" : "");
 
             const row = document.createElement("div");
             row.className = `tcc-roster-row ${isSelf ? "is-self" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
             row.title = isSelf
-                ? "Desni klik za uređivanje vlastitog profila"
+                ? `Desni klik za uređivanje vlastitog profila • ${statusLabel}`
                 : (isAdmin()
-                    ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name})`
-                    : `Dvoklik za privatni razgovor (${u.rank} ${u.name})`);
+                    ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name}) • ${statusLabel}`
+                    : `Dvoklik za privatni razgovor (${u.rank} ${u.name}) • ${statusLabel}`);
 
             row.innerHTML = `
                 <i class="tcc-online-dot"></i>
@@ -1789,7 +1792,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="tcc-roster-name">${escapeHtml(u.name)}${isSelf ? " (vi)" : ""}${roleShort ? ` [${roleShort}]` : ""}</span>
                     <span class="tcc-roster-rank">${escapeHtml(u.rank)} • ${escapeHtml(u.unit)}</span>
                 </div>
-                ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}">${statusLabel}</span>`}
+                ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
             `;
 
             if (isSelf) {
