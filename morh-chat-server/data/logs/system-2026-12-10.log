@@ -1,0 +1,15 @@
+[00:03:58] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[00:04:06] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: hHnOwjOKfh9Vgd19AAAA)
+[00:04:06] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[00:04:11] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
+[00:04:33] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 5bWGf7-l23szuFxJAAAB)
+[00:04:34] [PRIJAVA] Narednik Igor Micovski (asdasd) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[00:04:47] [KANAL] Narednik Igor Micovski ušao u kanal "LS3".
+[00:04:55] [KANAL] Silvio Gajdek ažurirao kanal "LS2" (PRIVATE).
+[00:05:03] [KANAL] Narednik Igor Micovski ušao u kanal "LS2".
+[00:05:13] [ODJAVA] Narednik Igor Micovski (asdasd) odspojen iz mreže.
+[00:05:14] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[00:16:45] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[00:17:18] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: bELhpaCNw6286vZtAAAA)
+[00:17:19] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[00:17:24] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".

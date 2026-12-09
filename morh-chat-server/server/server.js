@@ -533,7 +533,7 @@ function startServer(onLog, port = 3000) {
             io.emit("channel-created", channelRecord);
             emitLog(
                 "KANAL",
-                `${current.name} kreirao kanal: "${chData.name}"${chData.isPrivate ? " (PRIVATE)" : ""}.`,
+                `${current.name} kreirao kanal: "${chData.name}"${isPrivate ? " (PRIVATE)" : ""}.`,
                 "channel",
                 "channel-create"
             );
