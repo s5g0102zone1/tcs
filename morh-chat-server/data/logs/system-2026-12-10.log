@@ -28,3 +28,14 @@
 [00:30:09] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: sm2M8ckuLaiOnK03AAAC)
 [00:30:09] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [00:30:18] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS2".
+[00:30:56] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: aPSJ2k0BkShKMDymAAAD)
+[00:30:56] [PRIJAVA] Časnički namjesnik Igor Micovski (1mbt) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[00:31:08] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "LS2".
+[00:31:19] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "LS4".
+[00:31:23] [KANAL] Časnički namjesnik Igor Micovski ušao u kanal "LS2".
+[00:31:36] [ODJAVA] Časnički namjesnik Igor Micovski (1mbt) odspojen iz mreže.
+[00:31:37] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 3XUM7m9y7CIppiu1AAAE)
+[00:31:37] [SIGURNOST] Neuspješna prijava za "igor.micovski" (IP: 127.0.0.1): Neispravna lokalna pristupna lozinka.
+[00:32:00] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[00:32:15] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: GG5WiBXgR6ia4JslAAAF)
+[00:32:15] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
