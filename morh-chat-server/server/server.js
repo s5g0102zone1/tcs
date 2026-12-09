@@ -102,11 +102,108 @@ const ROLE_LABELS = {
 const STORAGE_ROOT = resolveWritableStorageRoot();
 const LOGS_DIR = path.join(STORAGE_ROOT, "logs");
 const BACKUPS_DIR = path.join(STORAGE_ROOT, "backups");
+const UPLOADS_DIR = path.join(STORAGE_ROOT, "uploads");
 const STATE_FILE_PATH = path.join(STORAGE_ROOT, "state-backup.json");
+const SESSIONS_FILE_PATH = path.join(STORAGE_ROOT, "sessions.json");
+const MAX_SNAPSHOTS = 200;
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const HISTORY_SYNC_LIMIT = 250;
+
+let activeShutdownFn = null;
+let activeEmergencySaveFn = null;
 
 function ensureStorageDirs() {
     fs.mkdirSync(LOGS_DIR, { recursive: true });
     fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+function writeFileAtomic(filePath, content, encoding = "utf8") {
+    const tempPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tempPath, content, encoding);
+    fs.renameSync(tempPath, filePath);
+}
+
+function sanitizeUploadFileName(rawName) {
+    const base = path.basename(String(rawName || "datoteka.bin")).trim();
+    const cleaned = base.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").replace(/\s+/g, " ");
+    return (cleaned || "datoteka.bin").slice(0, 140);
+}
+
+function saveBufferToUploads(buffer, originalName) {
+    ensureStorageDirs();
+    const safeName = sanitizeUploadFileName(originalName);
+    const uniquePrefix = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+    const storedName = `${uniquePrefix}-${safeName}`;
+    const fullPath = path.join(UPLOADS_DIR, storedName);
+    writeFileAtomic(fullPath, buffer, null);
+    return {
+        name: safeName,
+        storedName,
+        size: buffer.length,
+        url: `/uploads/${encodeURIComponent(storedName)}`
+    };
+}
+
+function externalizeFileAttachment(fileMeta) {
+    if (!fileMeta || typeof fileMeta !== "object") return null;
+    const clone = { ...fileMeta };
+    if (typeof clone.url === "string") {
+        if (clone.url.startsWith("data:")) {
+            const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(clone.url);
+            if (match) {
+                try {
+                    const isB64 = Boolean(match[2]);
+                    const buf = isB64
+                        ? Buffer.from(match[3], "base64")
+                        : Buffer.from(decodeURIComponent(match[3]), "utf8");
+                    if (buf.length <= MAX_UPLOAD_BYTES) {
+                        const saved = saveBufferToUploads(buf, clone.name || "privitak.bin");
+                        clone.url = saved.url;
+                        clone.storedName = saved.storedName;
+                        clone.sizeBytes = saved.size;
+                    }
+                } catch (err) {
+                    console.error("[UPLOAD-CONVERT] Neuspjela konverzija base64 privitka:", err.message);
+                }
+            }
+        } else if (clone.url.startsWith("blob:")) {
+            clone.url = "";
+        }
+    }
+    return clone;
+}
+
+function getUserKey(u) {
+    if (!u) return "";
+    if (typeof u === "string") return u.trim().toLowerCase();
+    return String(u.adAccount || u.username || u.name || u.id || "").trim().toLowerCase();
+}
+
+function makeDmPairKey(keyA, keyB) {
+    return [String(keyA || "").trim().toLowerCase(), String(keyB || "").trim().toLowerCase()]
+        .sort()
+        .join("::");
+}
+
+function pruneOldSnapshots() {
+    try {
+        if (!fs.existsSync(BACKUPS_DIR)) return;
+        const files = fs
+            .readdirSync(BACKUPS_DIR)
+            .filter((f) => f.startsWith("snapshot-") && f.endsWith(".json"))
+            .sort();
+        if (files.length <= MAX_SNAPSHOTS) return;
+        const toDelete = files.slice(0, files.length - MAX_SNAPSHOTS);
+        for (const f of toDelete) {
+            try {
+                fs.unlinkSync(path.join(BACKUPS_DIR, f));
+            } catch (_) {}
+        }
+    } catch (err) {
+        console.error("[BACKUP-PRUNE] Greška pri čišćenju starih snapshotova:", err.message);
+    }
 }
 
 function getLocalLanIp() {
@@ -293,39 +390,237 @@ function startServer(onLog, port = 3000) {
     const sessionTokens = new Map();
     const customChannels = new Map();
     const mainChannelMessages = [];
+    const directMessages = {};
+    const sharedFiles = [];
     let totalMessages = 0;
+    const startupRecoveryNotices = [];
 
-    function loadSavedState() {
-        if (!fs.existsSync(STATE_FILE_PATH)) return;
+    function registerServerSharedFile(fileMeta) {
+        if (!fileMeta || !fileMeta.name) return;
+        const exists = sharedFiles.some(
+            (item) =>
+                item.name === fileMeta.name &&
+                item.sender === fileMeta.sender &&
+                item.time === fileMeta.time &&
+                (item.channelName || "") === (fileMeta.channelName || "")
+        );
+        if (!exists) {
+            sharedFiles.unshift(fileMeta);
+            if (sharedFiles.length > 200) {
+                sharedFiles.length = 200;
+            }
+        }
+    }
+
+    function loadSavedSessions() {
+        if (!fs.existsSync(SESSIONS_FILE_PATH)) return;
         try {
-            const raw = fs.readFileSync(STATE_FILE_PATH, "utf8").replace(/^\uFEFF/, "").trim();
+            const raw = fs.readFileSync(SESSIONS_FILE_PATH, "utf8").replace(/^\uFEFF/, "").trim();
             if (!raw) return;
             const parsed = JSON.parse(raw);
-
-            if (Array.isArray(parsed.mainChannelMessages)) {
-                mainChannelMessages.push(...parsed.mainChannelMessages);
-            }
-            if (Array.isArray(parsed.customChannels)) {
-                parsed.customChannels.forEach((ch) => {
-                    if (ch && ch.id && ch.id !== "glavni-kanal") {
-                        const isPriv = Boolean(ch.isPrivate);
-                        customChannels.set(ch.id, {
-                            ...ch,
-                            isPrivate: isPriv,
-                            pin: normalizeServerPin(ch.pin, isPriv),
-                            messages: Array.isArray(ch.messages) ? ch.messages : []
-                        });
+            const now = Date.now();
+            if (Array.isArray(parsed)) {
+                parsed.forEach((sess) => {
+                    if (sess && sess.token && (!sess.expiresAt || sess.expiresAt > now)) {
+                        sessionTokens.set(sess.token, sess);
                     }
                 });
             }
-            if (typeof parsed.totalMessages === "number") {
-                totalMessages = parsed.totalMessages;
-            }
         } catch (err) {
-            console.error("[BACKUP-LOAD] Neispravan state-backup.json, preimenovanje u .corrupt:", err.message);
+            console.error("[SESSIONS-LOAD] Greška pri učitavanju sessions.json:", err.message);
+        }
+    }
+
+    function saveSessions() {
+        try {
+            ensureStorageDirs();
+            const now = Date.now();
+            const valid = [];
+            for (const [tok, sess] of sessionTokens.entries()) {
+                if (sess.expiresAt && sess.expiresAt <= now) {
+                    sessionTokens.delete(tok);
+                    continue;
+                }
+                valid.push(sess);
+            }
+            writeFileAtomic(SESSIONS_FILE_PATH, JSON.stringify(valid, null, 2), "utf8");
+        } catch (err) {
+            console.error("[SESSIONS-SAVE] Greška pri spremanju sessions.json:", err.message);
+        }
+    }
+
+    function applyParsedState(parsed) {
+        if (!parsed || typeof parsed !== "object") return false;
+        if (Array.isArray(parsed.mainChannelMessages)) {
+            mainChannelMessages.push(...parsed.mainChannelMessages);
+        }
+        if (Array.isArray(parsed.customChannels)) {
+            parsed.customChannels.forEach((ch) => {
+                if (ch && ch.id && ch.id !== "glavni-kanal") {
+                    const isPriv = Boolean(ch.isPrivate);
+                    customChannels.set(ch.id, {
+                        ...ch,
+                        isPrivate: isPriv,
+                        pin: normalizeServerPin(ch.pin, isPriv),
+                        messages: Array.isArray(ch.messages) ? ch.messages : []
+                    });
+                }
+            });
+        }
+        if (parsed.directMessages && typeof parsed.directMessages === "object") {
+            Object.entries(parsed.directMessages).forEach(([pairKey, list]) => {
+                if (pairKey && Array.isArray(list)) {
+                    directMessages[pairKey] = list.slice(-200);
+                }
+            });
+        }
+        if (Array.isArray(parsed.sharedFiles)) {
+            parsed.sharedFiles.slice(0, 200).forEach((f) => {
+                if (f && f.name) sharedFiles.push(f);
+            });
+        }
+        if (typeof parsed.totalMessages === "number") {
+            totalMessages = parsed.totalMessages;
+        }
+        return true;
+    }
+
+    function replayRecentMessageLogs(savedAtIso) {
+        let replayedCount = 0;
+        const savedAtMs = savedAtIso ? Date.parse(savedAtIso) : 0;
+        const today = new Date();
+        const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+        const dateStamps = [yesterday, today].map((d) =>
+            [
+                d.getFullYear(),
+                String(d.getMonth() + 1).padStart(2, "0"),
+                String(d.getDate()).padStart(2, "0")
+            ].join("-")
+        );
+
+        for (const stamp of dateStamps) {
+            const jsonlPath = path.join(LOGS_DIR, `messages-${stamp}.jsonl`);
+            if (!fs.existsSync(jsonlPath)) continue;
             try {
-                fs.renameSync(STATE_FILE_PATH, `${STATE_FILE_PATH}.${Date.now()}.corrupt`);
-            } catch (_) {}
+                const lines = fs.readFileSync(jsonlPath, "utf8").split(/\r?\n/);
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed) continue;
+                    let rec;
+                    try {
+                        rec = JSON.parse(trimmed);
+                    } catch (_) {
+                        continue;
+                    }
+                    if (!rec || (!rec.text && !rec.file)) continue;
+                    const recMs = rec.savedAt ? Date.parse(rec.savedAt) : 0;
+                    if (savedAtMs && recMs && recMs <= savedAtMs) continue;
+
+                    const storedMsg = {
+                        author: `${rec.senderRank || ""} ${rec.senderName || "Operater"}`.trim(),
+                        time: rec.time || "00:00",
+                        text: rec.text || "",
+                        file: rec.file || null
+                    };
+                    const key = `${storedMsg.author}|${storedMsg.time}|${storedMsg.text}`;
+
+                    if (rec.isPrivateDm && rec.dmPairKey) {
+                        if (!directMessages[rec.dmPairKey]) directMessages[rec.dmPairKey] = [];
+                        const exists = directMessages[rec.dmPairKey].some(
+                            (m) => `${m.author}|${m.time}|${m.text}` === key
+                        );
+                        if (!exists) {
+                            directMessages[rec.dmPairKey].push(storedMsg);
+                            replayedCount += 1;
+                        }
+                    } else if (!rec.isPrivateDm) {
+                        const targetChId = rec.channelId || "glavni-kanal";
+                        const targetList =
+                            targetChId === "glavni-kanal"
+                                ? mainChannelMessages
+                                : customChannels.get(targetChId)?.messages;
+                        if (Array.isArray(targetList)) {
+                            const exists = targetList.some(
+                                (m) => `${m.author}|${m.time}|${m.text}` === key
+                            );
+                            if (!exists) {
+                                targetList.push(storedMsg);
+                                replayedCount += 1;
+                            }
+                        }
+                    }
+                    if (storedMsg.file) {
+                        registerServerSharedFile({
+                            ...storedMsg.file,
+                            sender: storedMsg.file.sender || storedMsg.author,
+                            time: storedMsg.file.time || storedMsg.time
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error("[BACKUP-WAL] Greška pri čitanju dnevnika:", err.message);
+            }
+        }
+        return replayedCount;
+    }
+
+    function loadSavedState() {
+        let loaded = false;
+        let lastSavedAt = null;
+        let recoveredFromCorrupt = false;
+
+        if (fs.existsSync(STATE_FILE_PATH)) {
+            try {
+                const raw = fs.readFileSync(STATE_FILE_PATH, "utf8").replace(/^\uFEFF/, "").trim();
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    loaded = applyParsedState(parsed);
+                    lastSavedAt = parsed.savedAt || null;
+                }
+            } catch (err) {
+                recoveredFromCorrupt = true;
+                console.error("[BACKUP-LOAD] Neispravan state-backup.json, preimenovanje u .corrupt:", err.message);
+                try {
+                    fs.renameSync(STATE_FILE_PATH, `${STATE_FILE_PATH}.${Date.now()}.corrupt`);
+                } catch (_) {}
+            }
+        }
+
+        if (!loaded && fs.existsSync(BACKUPS_DIR)) {
+            const snapshots = fs
+                .readdirSync(BACKUPS_DIR)
+                .filter((f) => f.startsWith("snapshot-") && f.endsWith(".json"))
+                .sort()
+                .reverse();
+
+            for (const snapName of snapshots) {
+                try {
+                    const snapPath = path.join(BACKUPS_DIR, snapName);
+                    const raw = fs.readFileSync(snapPath, "utf8").replace(/^\uFEFF/, "").trim();
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    if (applyParsedState(parsed)) {
+                        loaded = true;
+                        lastSavedAt = parsed.savedAt || null;
+                        startupRecoveryNotices.push(
+                            `Automatski oporavak stanja iz pričuvnog snapshota "${snapName}".`
+                        );
+                        break;
+                    }
+                } catch (_) {}
+            }
+        }
+
+        const replayed = replayRecentMessageLogs(lastSavedAt);
+        if (replayed > 0) {
+            totalMessages = Math.max(totalMessages, totalMessages + replayed);
+            startupRecoveryNotices.push(
+                `Oporavljeno dodatnih ${replayed} poruka iz dnevnog JSONL zapisa (WAL replay).`
+            );
+        }
+
+        if (recoveredFromCorrupt || replayed > 0) {
+            saveStateSnapshot(false);
         }
     }
 
@@ -336,18 +631,18 @@ function startServer(onLog, port = 3000) {
                 savedAt: new Date().toISOString(),
                 totalMessages,
                 mainChannelMessages,
-                customChannels: Array.from(customChannels.values())
+                customChannels: Array.from(customChannels.values()),
+                directMessages,
+                sharedFiles
             };
             const jsonText = JSON.stringify(payload, null, 2);
-            const tempPath = STATE_FILE_PATH + ".tmp";
-
-            fs.writeFileSync(tempPath, jsonText, "utf8");
-            fs.renameSync(tempPath, STATE_FILE_PATH);
+            writeFileAtomic(STATE_FILE_PATH, jsonText, "utf8");
 
             if (createArchiveCopy) {
                 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
                 const copyPath = path.join(BACKUPS_DIR, `snapshot-${stamp}.json`);
-                fs.writeFileSync(copyPath, jsonText, "utf8");
+                writeFileAtomic(copyPath, jsonText, "utf8");
+                pruneOldSnapshots();
             }
         } catch (err) {
             console.error("[BACKUP-SAVE] Greška pri spremanju stanja:", err.message);
@@ -355,6 +650,7 @@ function startServer(onLog, port = 3000) {
     }
 
     loadSavedState();
+    loadSavedSessions();
 
     const getStats = () => ({
         onlineCount: connectedUsers.size,
@@ -393,7 +689,66 @@ function startServer(onLog, port = 3000) {
         pingTimeout: 5000
     });
 
+    app.use((req, res, next) => {
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-file-name");
+        if (req.method === "OPTIONS") {
+            return res.sendStatus(204);
+        }
+        next();
+    });
+
     app.use(express.static(path.join(__dirname, "..", "public")));
+
+    app.get("/api/health", (_req, res) => {
+        res.json({
+            ok: true,
+            uptimeSec: Math.round((Date.now() - startedAt) / 1000),
+            ...getStats()
+        });
+    });
+
+    app.post(
+        "/api/upload",
+        express.raw({ type: "*/*", limit: MAX_UPLOAD_BYTES }),
+        (req, res) => {
+            try {
+                const rawBuf = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || "");
+                if (!rawBuf || rawBuf.length === 0) {
+                    return res.status(400).json({ ok: false, error: "Prazna datoteka." });
+                }
+                const headerName = req.headers["x-file-name"] || "datoteka.bin";
+                let decodedName = String(headerName);
+                try {
+                    decodedName = decodeURIComponent(decodedName);
+                } catch (_) {}
+
+                const saved = saveBufferToUploads(rawBuf, decodedName);
+                emitLog(
+                    "DATOTEKA",
+                    `Pohranjena datoteka "${saved.name}" (${Math.max(1, Math.round(saved.size / 1024))} KB) u data/uploads.`,
+                    "info"
+                );
+                return res.json({ ok: true, ...saved });
+            } catch (err) {
+                emitLog("GREŠKA", `Upload datoteke neuspješan: ${err.message}`, "error");
+                return res.status(500).json({ ok: false, error: err.message });
+            }
+        }
+    );
+
+    app.get("/uploads/:fileName", (req, res) => {
+        const safeBase = path.basename(String(req.params.fileName || ""));
+        if (!safeBase || safeBase === "." || safeBase === "..") {
+            return res.status(400).send("Neispravan naziv datoteke.");
+        }
+        const fullPath = path.join(UPLOADS_DIR, safeBase);
+        if (!fs.existsSync(fullPath)) {
+            return res.status(404).send("Datoteka nije pronađena.");
+        }
+        return res.sendFile(fullPath);
+    });
 
     function removeDuplicateUserSockets(userId, keepSocketId) {
         if (!userId) return;
@@ -404,11 +759,30 @@ function startServer(onLog, port = 3000) {
         }
     }
 
-    function buildSyncSnapshot() {
+    function getDmHistoryForUser(user) {
+        const myKey = getUserKey(user);
+        if (!myKey) return {};
+        const result = {};
+        for (const [pairKey, list] of Object.entries(directMessages)) {
+            const parts = pairKey.split("::");
+            if (parts.length !== 2) continue;
+            if (parts[0] === myKey || parts[1] === myKey) {
+                const peerKey = parts[0] === myKey ? parts[1] : parts[0];
+                if (peerKey && Array.isArray(list) && list.length > 0) {
+                    result[peerKey] = list.slice(-150);
+                }
+            }
+        }
+        return result;
+    }
+
+    function buildSyncSnapshot(forUser = null) {
         return {
             users: Array.from(connectedUsers.values()),
             channels: Array.from(customChannels.values()),
-            mainMessages: mainChannelMessages.slice(-100)
+            mainMessages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT),
+            sharedFiles: sharedFiles.slice(0, 200),
+            directMessagesByPeerKey: forUser ? getDmHistoryForUser(forUser) : {}
         };
     }
 
