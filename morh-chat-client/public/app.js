@@ -11,6 +11,14 @@ document.addEventListener("DOMContentLoaded", () => {
         operator: "OPERATER"
     };
 
+    const AVAILABILITY_META = {
+        active: { label: "Aktivan", dotClass: "active" },
+        duty: { label: "Dežurstvo", dotClass: "duty" },
+        busy: { label: "Zauzet", dotClass: "busy" },
+        away: { label: "Odsutan", dotClass: "away" }
+    };
+    const AVAILABILITY_ORDER = ["active", "duty", "busy", "away"];
+
     const RANK_ORDER = [
         "General zbora",
         "General pukovnik",
@@ -183,6 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         },
         onlineUsers: [],
+        orders: [],
+        boardTasks: [],
+        availability: "active",
+        lastPingMs: null,
+        serverHealth: null,
         logs: [],
         files: loadPersistedFiles(),
         settings: {
@@ -829,6 +842,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     name: state.operator.name,
                     rank: state.operator.rank,
                     unit: state.operator.unit,
+                    availability: state.availability || "active",
                     joinedChannelId: state.operator.joinedChannelId || null
                 });
             }
@@ -960,7 +974,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function buildUsersSignature(usersList) {
         return (usersList || [])
-            .map((u) => `${u.id}|${u.name}|${u.rank}|${u.unit}|${u.role}|${u.joinedChannelId || ""}`)
+            .map((u) => `${u.id}|${u.name}|${u.rank}|${u.unit}|${u.role}|${u.availability || "active"}|${u.joinedChannelId || ""}`)
             .sort()
             .join(";");
     }
@@ -1000,6 +1014,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
+                availability: u.availability || prev?.availability || "active",
                 initials: computeInitials(u.name || "OP"),
                 email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
                 online: true,
@@ -1123,6 +1138,24 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        if (Array.isArray(snapshot.orders)) {
+            const prevOrdSig = JSON.stringify(state.orders);
+            const nextOrdSig = JSON.stringify(snapshot.orders);
+            if (prevOrdSig !== nextOrdSig) {
+                state.orders = snapshot.orders;
+                changed = true;
+            }
+        }
+
+        if (Array.isArray(snapshot.boardTasks)) {
+            const prevTaskSig = JSON.stringify(state.boardTasks);
+            const nextTaskSig = JSON.stringify(snapshot.boardTasks);
+            if (prevTaskSig !== nextTaskSig) {
+                state.boardTasks = snapshot.boardTasks;
+                changed = true;
+            }
+        }
+
         if (snapshot.directMessagesByPeerKey && typeof snapshot.directMessagesByPeerKey === "object") {
             state.dmHistoryByPeerKey = {
                 ...state.dmHistoryByPeerKey,
@@ -1157,6 +1190,9 @@ document.addEventListener("DOMContentLoaded", () => {
         state.unlockedChannels.clear();
         state.files = loadPersistedFiles();
         state.dmHistoryByPeerKey = {};
+        state.orders = [];
+        state.boardTasks = [];
+        state.availability = "active";
 
         if (initialPayload && typeof initialPayload === "object") {
             if (Array.isArray(initialPayload.channels)) {
@@ -1167,6 +1203,12 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (Array.isArray(initialPayload.sharedFiles)) {
                 mergeSharedFilesFromServer(initialPayload.sharedFiles);
+            }
+            if (Array.isArray(initialPayload.orders)) {
+                state.orders = initialPayload.orders;
+            }
+            if (Array.isArray(initialPayload.boardTasks)) {
+                state.boardTasks = initialPayload.boardTasks;
             }
             if (initialPayload.directMessagesByPeerKey && typeof initialPayload.directMessagesByPeerKey === "object") {
                 state.dmHistoryByPeerKey = { ...initialPayload.directMessagesByPeerKey };
@@ -1257,6 +1299,8 @@ document.addEventListener("DOMContentLoaded", () => {
         socket.off("sync-state");
         socket.off("session-resumed");
         socket.off("session-expired");
+        socket.off("orders-update");
+        socket.off("tasks-update");
         socket.off("chat-message");
         socket.off("channel-member-joined");
         socket.off("channel-created");
@@ -1316,6 +1360,22 @@ document.addEventListener("DOMContentLoaded", () => {
             performLogout(payload?.message || "Sesija je istekla. Molimo ponovno se prijavite.");
         });
 
+        socket.on("orders-update", (list) => {
+            const prevLen = state.orders.length;
+            state.orders = Array.isArray(list) ? list : [];
+            if (state.orders.length > prevLen) {
+                playBeepIfEnabled();
+            }
+            updateRailBadges();
+            renderOrdersView();
+        });
+
+        socket.on("tasks-update", (list) => {
+            state.boardTasks = Array.isArray(list) ? list : [];
+            updateRailBadges();
+            renderBoardView();
+        });
+
         socket.on("channel-member-joined", (payload) => {
             const targetChannelId = payload?.channelId || payload?.joinedChannelId;
             if (!payload || !targetChannelId || !payload.user?.id) return;
@@ -1331,6 +1391,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
+                availability: u.availability || prev?.availability || "active",
                 initials: computeInitials(u.name || "OP"),
                 email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
                 online: true,
@@ -1958,20 +2019,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 : "Nije u kanalu";
             const statusClass = isInChannel ? "tcc-roster-status in-channel" : "tcc-roster-status";
             const roleShort = u.role === "admin" ? "ADM" : (u.role === "commander" ? "ZAP" : "");
+            const availKey = AVAILABILITY_META[u.availability] ? u.availability : "active";
+            const availInfo = AVAILABILITY_META[availKey];
+            const availSuffix = availKey !== "active" ? ` • ${availInfo.label}` : "";
 
             const row = document.createElement("div");
             row.className = `tcc-roster-row ${isSelf ? "is-self" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
             row.title = isSelf
-                ? `Desni klik za uređivanje vlastitog profila • ${statusLabel}`
+                ? `Desni klik za uređivanje vlastitog profila • ${availInfo.label} • ${statusLabel}`
                 : (isAdmin()
-                    ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name}) • ${statusLabel}`
-                    : `Dvoklik za privatni razgovor (${u.rank} ${u.name}) • ${statusLabel}`);
+                    ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`
+                    : `Dvoklik za privatni razgovor (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`);
 
             row.innerHTML = `
-                <i class="tcc-online-dot"></i>
+                <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availInfo.label)}"></i>
                 <div class="tcc-roster-info">
                     <span class="tcc-roster-name">${escapeHtml(u.name)}${isSelf ? " (vi)" : ""}${roleShort ? ` [${roleShort}]` : ""}</span>
-                    <span class="tcc-roster-rank">${escapeHtml(u.rank)} • ${escapeHtml(u.unit)}</span>
+                    <span class="tcc-roster-rank">${escapeHtml(u.rank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
                 </div>
                 ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
             `;
@@ -2043,13 +2107,326 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("");
     }
 
+    function updateRailBadges() {
+        const dmTotal = Object.values(state.unreadDms || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+        const dmBadge = document.getElementById("unreadDmTotalBadge");
+        if (dmBadge) {
+            dmBadge.style.display = dmTotal > 0 ? "inline-block" : "none";
+            dmBadge.textContent = String(dmTotal);
+        }
+
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
+        const unackedCount = (state.orders || []).filter(
+            (o) => myKey && !(o.acks || []).some((a) => a.userKey === myKey)
+        ).length;
+        const ordersBadge = document.getElementById("unreadOrdersBadge");
+        if (ordersBadge) {
+            ordersBadge.style.display = unackedCount > 0 ? "inline-block" : "none";
+            ordersBadge.textContent = String(unackedCount);
+        }
+
+        const openTasksCount = (state.boardTasks || []).filter((t) => !t.done).length;
+        const tasksBadge = document.getElementById("openTasksBadge");
+        if (tasksBadge) {
+            tasksBadge.style.display = openTasksCount > 0 ? "inline-block" : "none";
+            tasksBadge.textContent = String(openTasksCount);
+        }
+
+        syncQuickRailControls();
+    }
+
+    function syncQuickRailControls() {
+        const dot = document.getElementById("quickStatusDot");
+        const statusBtn = document.getElementById("quickStatusBtn");
+        const availInfo = AVAILABILITY_META[state.availability] || AVAILABILITY_META.active;
+        if (dot) {
+            dot.className = `tcc-status-indicator ${availInfo.dotClass}`;
+        }
+        if (statusBtn) {
+            statusBtn.title = `Status dostupnosti: ${availInfo.label} (klik za promjenu)`;
+        }
+
+        const muteBtn = document.getElementById("quickMuteBtn");
+        const iconOn = document.getElementById("muteIconOn");
+        const iconOff = document.getElementById("muteIconOff");
+        const isMuted = !state.settings.soundNotif;
+        if (muteBtn) {
+            muteBtn.classList.toggle("is-muted", isMuted);
+            muteBtn.title = isMuted
+                ? "Zvučne obavijesti: Utišane (klik za uključivanje)"
+                : "Zvučne obavijesti: Uključene (klik za utišavanje)";
+        }
+        if (iconOn) iconOn.style.display = isMuted ? "none" : "block";
+        if (iconOff) iconOff.style.display = isMuted ? "block" : "none";
+    }
+
+    function renderDmInboxView() {
+        const el = document.getElementById("dmInboxList");
+        if (!el) return;
+        const peers = sortUsersByRankDesc(
+            getAllNetworkUsers().filter((u) => !state.operator || u.id !== state.operator.id)
+        );
+        if (peers.length === 0) {
+            el.innerHTML = `<div class="tcc-empty-state">Trenutno nema drugih online operatera za privatni razgovor.</div>`;
+            return;
+        }
+
+        peers.sort((a, b) => {
+            const ua = state.unreadDms[a.id] || 0;
+            const ub = state.unreadDms[b.id] || 0;
+            if (ub !== ua) return ub - ua;
+            const ma = (state.directMessages[a.id] || []).length;
+            const mb = (state.directMessages[b.id] || []).length;
+            if (mb !== ma) return mb - ma;
+            return getRankScore(a.rank) - getRankScore(b.rank);
+        });
+
+        el.innerHTML = "";
+        peers.forEach((peer) => {
+            const msgs = state.directMessages[peer.id] || [];
+            const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+            const unread = state.unreadDms[peer.id] || 0;
+            const availInfo = AVAILABILITY_META[peer.availability] || AVAILABILITY_META.active;
+
+            const card = document.createElement("div");
+            card.className = "tcc-list-card tcc-dm-inbox-card";
+            card.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                    <i class="tcc-online-dot status-${availInfo.dotClass}"></i>
+                    <div style="min-width:0;flex:1;">
+                        <strong>${escapeHtml(peer.rank)} ${escapeHtml(peer.name)}</strong>
+                        <span style="font-size:0.7rem;color:var(--tcc-text-muted);"> • ${escapeHtml(peer.unit)} • ${escapeHtml(availInfo.label)}</span>
+                        <div style="font-size:0.74rem;color:var(--tcc-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">
+                            ${lastMsg ? `${escapeHtml(lastMsg.author)}: ${escapeHtml(lastMsg.text)}` : "Kliknite za početak privatnog razgovora"}
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    ${lastMsg ? `<small style="font-family:Consolas,monospace;color:var(--tcc-text-muted);">${escapeHtml(lastMsg.time)}</small>` : ""}
+                    ${unread > 0 ? `<span class="tcc-dm-unread-pill">${unread}</span>` : `<span class="tcc-subtle-btn">Otvori →</span>`}
+                </div>
+            `;
+            card.addEventListener("click", () => {
+                openDirectMessage(peer.id);
+            });
+            el.appendChild(card);
+        });
+    }
+
+    function renderOrdersView() {
+        const formEl = document.getElementById("createOrderForm");
+        if (formEl) {
+            formEl.style.display = isCommanderOrAdmin() ? "flex" : "none";
+        }
+        const el = document.getElementById("ordersList");
+        if (!el) return;
+
+        if (!Array.isArray(state.orders) || state.orders.length === 0) {
+            el.innerHTML = `<div class="tcc-empty-state">Nema aktivnih zapovijedi ni hitnih obavijesti.${isCommanderOrAdmin() ? " Koristite gornji obrazac za objavu nove zapovijedi." : ""}</div>`;
+            return;
+        }
+
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
+        const totalOnline = Math.max(1, getAllNetworkUsers().length);
+
+        el.innerHTML = "";
+        state.orders.forEach((order) => {
+            const acks = Array.isArray(order.acks) ? order.acks : [];
+            const iAcked = myKey && acks.some((a) => a.userKey === myKey);
+            const prio = order.priority || "operativno";
+            const prioLabel = prio === "hitno" ? "⚡ HITNO" : (prio === "info" ? "ℹ INFO" : "● OPERATIVNO");
+
+            const card = document.createElement("div");
+            card.className = `tcc-order-card priority-${prio}`;
+            card.innerHTML = `
+                <div class="tcc-order-head">
+                    <div class="tcc-order-title-wrap">
+                        <span class="tcc-order-pill ${prio}">${prioLabel}</span>
+                        <strong>${escapeHtml(order.title)}</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="tcc-order-meta">${escapeHtml(order.author)} • ${escapeHtml(order.time || "")}</span>
+                        ${isCommanderOrAdmin() ? `<button type="button" class="tcc-leave-ch-x-btn del-order-btn" title="Ukloni zapovijed">✕</button>` : ""}
+                    </div>
+                </div>
+                <div class="tcc-order-body">${escapeHtml(order.text)}</div>
+                <div class="tcc-order-footer">
+                    <div style="font-size:0.73rem;color:var(--tcc-text-muted);">
+                        Potvrdilo primitak: <strong>${acks.length}</strong> (trenutno online: ${totalOnline})
+                    </div>
+                    <button type="button" class="tcc-ack-btn ${iAcked ? "confirmed" : ""}" ${iAcked ? "disabled" : ""}>
+                        ${iAcked ? "✓ Potvrđeno (ACK)" : "✓ Potvrdi primitak (ACK)"}
+                    </button>
+                </div>
+                ${acks.length > 0
+                    ? `<div class="tcc-ack-chips">${acks
+                        .map((a) => `<span class="tcc-ack-chip">✓ ${escapeHtml(a.rank || "")} ${escapeHtml(a.name || "")} (${escapeHtml(a.time || "")})</span>`)
+                        .join("")}</div>`
+                    : ""}
+            `;
+
+            if (!iAcked) {
+                card.querySelector(".tcc-ack-btn")?.addEventListener("click", () => {
+                    if (socket && socket.connected) {
+                        socket.emit("ack-order", { orderId: order.id });
+                    }
+                });
+            }
+            if (isCommanderOrAdmin()) {
+                card.querySelector(".del-order-btn")?.addEventListener("click", () => {
+                    if (confirm(`Ukloniti zapovijed "${order.title}"?`) && socket && socket.connected) {
+                        socket.emit("delete-order", { orderId: order.id });
+                    }
+                });
+            }
+            el.appendChild(card);
+        });
+    }
+
+    function renderBoardView() {
+        const el = document.getElementById("boardTasksList");
+        if (!el) return;
+
+        if (!Array.isArray(state.boardTasks) || state.boardTasks.length === 0) {
+            el.innerHTML = `<div class="tcc-empty-state">Operativna ploča je prazna. Dodajte prvu zadaću, smjenu ili bilješku iznad.</div>`;
+            return;
+        }
+
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
+        el.innerHTML = "";
+
+        state.boardTasks.forEach((task) => {
+            const canDel = isCommanderOrAdmin() || (myKey && task.authorKey === myKey);
+            const prioTag = task.priority === "high"
+                ? `<span class="tcc-order-pill hitno">VISOK</span>`
+                : (task.priority === "low" ? `<span class="tcc-order-pill info">INFO</span>` : `<span class="tcc-order-pill">REDOVNO</span>`);
+
+            const card = document.createElement("div");
+            card.className = `tcc-task-card ${task.done ? "is-done" : ""}`;
+            card.innerHTML = `
+                <div class="tcc-task-left">
+                    <input type="checkbox" class="tcc-task-check" ${task.done ? "checked" : ""}>
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            ${prioTag}
+                            <span class="tcc-task-title">${escapeHtml(task.title)}</span>
+                        </div>
+                        <div class="tcc-task-meta">
+                            Dodao: ${escapeHtml(task.author || "")} (${escapeHtml(task.createdAt || "")})${task.assignee ? ` • Nositelj: <strong>${escapeHtml(task.assignee)}</strong>` : ""}${task.done && task.doneBy ? ` • ✓ Dovršio: ${escapeHtml(task.doneBy)} (${escapeHtml(task.doneAt || "")})` : ""}
+                        </div>
+                    </div>
+                </div>
+                ${canDel ? `<button type="button" class="tcc-leave-ch-x-btn del-task-btn" title="Obriši zadaću">✕</button>` : ""}
+            `;
+
+            card.querySelector(".tcc-task-check")?.addEventListener("change", () => {
+                if (socket && socket.connected) {
+                    socket.emit("toggle-task", { taskId: task.id });
+                }
+            });
+            if (canDel) {
+                card.querySelector(".del-task-btn")?.addEventListener("click", () => {
+                    if (socket && socket.connected) {
+                        socket.emit("delete-task", { taskId: task.id });
+                    }
+                });
+            }
+            el.appendChild(card);
+        });
+    }
+
+    async function refreshNetworkStatus() {
+        const started = performance.now();
+        try {
+            const resp = await fetch(`${SOCKET_URL}/api/health`, { cache: "no-store" });
+            const rtt = Math.max(1, Math.round(performance.now() - started));
+            if (resp.ok) {
+                state.serverHealth = await resp.json();
+                state.lastPingMs = rtt;
+            }
+        } catch (_) {
+            state.lastPingMs = null;
+        }
+        renderNetworkView();
+    }
+
+    function renderNetworkView() {
+        const el = document.getElementById("networkStatusContainer");
+        if (!el) return;
+        const h = state.serverHealth;
+        const isConn = Boolean(socket && socket.connected);
+        const uptimeMin = h && typeof h.uptimeSec === "number" ? `${Math.floor(h.uptimeSec / 60)} min ${h.uptimeSec % 60} s` : "—";
+
+        el.innerHTML = `
+            <div class="tcc-net-grid">
+                <div class="tcc-net-card">
+                    <span>Veza prema serveru</span>
+                    <strong style="color:${isConn ? "var(--tcc-accent)" : "#dc2626"};">${isConn ? "SPOJENO (WebSocket)" : "ODSPOJENO"}</strong>
+                    <small>${escapeHtml(SOCKET_URL)}</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Odziv (Ping)</span>
+                    <strong>${state.lastPingMs !== null ? `${state.lastPingMs} ms` : "—"}</strong>
+                    <small>Mjerenje preko /api/health</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Online stanice</span>
+                    <strong>${h ? h.onlineCount : getAllNetworkUsers().length}</strong>
+                    <small>Aktivnih korisnika u LAN mreži</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Kanali i poruke</span>
+                    <strong>${h ? `${h.channelsCount} / ${h.messagesCount}` : `${Object.keys(state.channels).length}`}</strong>
+                    <small>Ukupno kanala / razmijenjenih poruka</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Backup snapshotovi</span>
+                    <strong>${h && h.snapshotsCount !== undefined ? h.snapshotsCount : "—"}</strong>
+                    <small>Automatski svakih 5 min + WAL oporavak</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Pohranjene datoteke</span>
+                    <strong>${h && h.uploadsCount !== undefined ? h.uploadsCount : state.files.length}</strong>
+                    <small>Trajna pohrana u data/uploads (do 50 MB)</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Zapovijedi / Zadaće</span>
+                    <strong>${state.orders.length} / ${state.boardTasks.length}</strong>
+                    <small>Aktivnih ACK obavijesti i zadaća</small>
+                </div>
+                <div class="tcc-net-card">
+                    <span>Poslužitelj & Uptime</span>
+                    <strong>${h ? escapeHtml(`${h.lanIp || "LAN"}:${h.port || 3000}`) : "—"}</strong>
+                    <small>Uptime: ${escapeHtml(uptimeMin)} • Auth: ${h ? escapeHtml(String(h.authMode || "local").toUpperCase()) : "—"}</small>
+                </div>
+            </div>
+        `;
+    }
+
+    function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function renderAll() {
         applyRolePermissionsToUI();
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
+        renderDmInboxView();
+        renderOrdersView();
+        renderBoardView();
         renderFilesView();
         renderLogView();
+        renderNetworkView();
+        updateRailBadges();
     }
 
     function switchCenterView(viewKey) {
@@ -2065,16 +2442,29 @@ document.addEventListener("DOMContentLoaded", () => {
             renderChannelsSidebar();
             renderActiveChannel();
             renderInspectorRoster();
+        } else if (viewKey === "dms") {
+            renderDmInboxView();
+        } else if (viewKey === "orders") {
+            renderOrdersView();
+        } else if (viewKey === "board") {
+            renderBoardView();
         } else if (viewKey === "files") {
             renderFilesView();
         } else if (viewKey === "log") {
             renderLogView();
+        } else if (viewKey === "network") {
+            renderNetworkView();
+            refreshNetworkStatus();
         }
 
         const map = {
             channels: "viewChannels",
+            dms: "viewDms",
+            orders: "viewOrders",
+            board: "viewBoard",
             files: "viewFiles",
-            log: "viewLog"
+            log: "viewLog",
+            network: "viewNetwork"
         };
 
         document.querySelectorAll(".tcc-view").forEach((v) => v.classList.remove("active"));
@@ -2587,11 +2977,138 @@ document.addEventListener("DOMContentLoaded", () => {
         messageInput.focus();
     });
 
-    document.getElementById("insertSitrepBtn")?.addEventListener("click", () => {
-        if (!messageInput) return;
-        messageInput.value = "IZVJEŠĆE O STANJU: Veza stabilna • Ljudstvo na poziciji • Bez izvanrednih događaja.";
-        if (charCountLabel) charCountLabel.textContent = `${messageInput.value.length}/1000`;
-        messageInput.focus();
+    const sitrepModal = document.getElementById("sitrepModal");
+
+    function openSitrepModal() {
+        sitrepModal?.classList.add("active");
+        document.getElementById("sitrepComms")?.focus();
+    }
+
+    document.getElementById("insertSitrepBtn")?.addEventListener("click", openSitrepModal);
+    document.getElementById("openSitrepFromBoardBtn")?.addEventListener("click", openSitrepModal);
+    document.getElementById("closeSitrepModal")?.addEventListener("click", () => sitrepModal?.classList.remove("active"));
+    document.getElementById("cancelSitrepBtn")?.addEventListener("click", () => sitrepModal?.classList.remove("active"));
+
+    document.getElementById("sitrepForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const comms = (document.getElementById("sitrepComms")?.value || "").trim();
+        const personnel = (document.getElementById("sitrepPersonnel")?.value || "").trim();
+        const gear = (document.getElementById("sitrepGear")?.value || "").trim();
+        const notes = (document.getElementById("sitrepNotes")?.value || "").trim();
+
+        const parts = [`[SITREP ${nowTimeShort()}]`];
+        if (comms) parts.push(`Veza: ${comms}`);
+        if (personnel) parts.push(`Ljudstvo: ${personnel}`);
+        if (gear) parts.push(`Tehnika: ${gear}`);
+        if (notes) parts.push(`Napomena: ${notes}`);
+
+        if (messageInput) {
+            messageInput.value = parts.join(" • ").slice(0, 1000);
+            if (charCountLabel) charCountLabel.textContent = `${messageInput.value.length}/1000`;
+        }
+        sitrepModal?.classList.remove("active");
+        switchCenterView("channels");
+        messageInput?.focus();
+    });
+
+    document.getElementById("createOrderForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isCommanderOrAdmin()) return;
+        const titleEl = document.getElementById("orderTitleInput");
+        const prioEl = document.getElementById("orderPrioritySelect");
+        const textEl = document.getElementById("orderTextInput");
+        const title = (titleEl?.value || "").trim();
+        const text = (textEl?.value || "").trim();
+        if (!title || !text) return;
+
+        if (socket && socket.connected) {
+            socket.emit("create-order", {
+                title,
+                priority: prioEl?.value || "operativno",
+                text
+            });
+        }
+        if (titleEl) titleEl.value = "";
+        if (textEl) textEl.value = "";
+    });
+
+    document.getElementById("createTaskForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById("taskTitleInput");
+        const assigneeEl = document.getElementById("taskAssigneeInput");
+        const prioEl = document.getElementById("taskPrioritySelect");
+        const title = (titleEl?.value || "").trim();
+        if (!title) return;
+
+        if (socket && socket.connected) {
+            socket.emit("create-task", {
+                title,
+                assignee: (assigneeEl?.value || "").trim(),
+                priority: prioEl?.value || "normal"
+            });
+        }
+        if (titleEl) titleEl.value = "";
+        if (assigneeEl) assigneeEl.value = "";
+    });
+
+    document.getElementById("quickStatusBtn")?.addEventListener("click", () => {
+        if (!state.operator) return;
+        const idx = AVAILABILITY_ORDER.indexOf(state.availability);
+        const nextStatus = AVAILABILITY_ORDER[(idx + 1) % AVAILABILITY_ORDER.length];
+        state.availability = nextStatus;
+        state.operator.availability = nextStatus;
+        state.onlineUsers = state.onlineUsers.map((u) =>
+            u.id === state.operator.id ? { ...u, availability: nextStatus } : u
+        );
+        syncQuickRailControls();
+        renderInspectorRoster();
+        renderDmInboxView();
+        if (socket && socket.connected) {
+            socket.emit("update-status", { availability: nextStatus });
+        }
+        addSystemLog(`[TCS] Promijenjen status dostupnosti u: ${AVAILABILITY_META[nextStatus].label}.`);
+    });
+
+    document.getElementById("quickMuteBtn")?.addEventListener("click", () => {
+        state.settings.soundNotif = !state.settings.soundNotif;
+        syncQuickRailControls();
+        const optSound = document.getElementById("optSoundNotif");
+        if (optSound) optSound.checked = Boolean(state.settings.soundNotif);
+        addSystemLog(`[TCS] Zvučne obavijesti: ${state.settings.soundNotif ? "uključene" : "utišane"}.`);
+    });
+
+    document.getElementById("refreshNetworkStatusBtn")?.addEventListener("click", refreshNetworkStatus);
+
+    document.getElementById("exportLogTxtBtn")?.addEventListener("click", () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const lines = state.logs.map((l) => `[${l.time}] ${l.text}`);
+        downloadTextFile(`tcs-zapisnik-${stamp}.txt`, lines.join("\r\n") || "Zapisnik je prazan.");
+    });
+
+    document.getElementById("exportChatTxtBtn")?.addEventListener("click", () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const out = [];
+        Object.values(state.channels).forEach((ch) => {
+            out.push(`=== ${ch.name} (${(ch.messages || []).length} poruka) ===`);
+            (ch.messages || []).forEach((m) => {
+                const fileNote = m.file?.name ? ` [DATOTEKA: ${m.file.name}]` : "";
+                out.push(`[${m.time}] ${m.author}: ${m.text}${fileNote}`);
+            });
+            out.push("");
+        });
+        downloadTextFile(`tcs-poruke-${stamp}.txt`, out.join("\r\n"));
+    });
+
+    document.getElementById("exportChatCsvBtn")?.addEventListener("click", () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = [["Kanal", "Vrijeme", "Autor", "Poruka", "Datoteka"].map(csvEscape).join(",")];
+        Object.values(state.channels).forEach((ch) => {
+            (ch.messages || []).forEach((m) => {
+                rows.push([ch.name, m.time, m.author, m.text, m.file?.name || ""].map(csvEscape).join(","));
+            });
+        });
+        downloadTextFile(`tcs-poruke-${stamp}.csv`, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8");
     });
 
     document.getElementById("messageSearchInput")?.addEventListener("input", renderActiveChannel);
@@ -2696,6 +3213,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.classList.toggle("tcc-dark", wantsDark);
 
         settingsModal?.classList.remove("active");
+        syncQuickRailControls();
         addSystemLog("[TCS] Spremljene postavke klijenta.");
         renderActiveChannel();
     });
