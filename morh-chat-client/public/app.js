@@ -607,6 +607,8 @@ document.addEventListener("DOMContentLoaded", () => {
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
+        renderDmInboxView();
+        updateRailBadges();
         document.getElementById("messageInput")?.focus();
     }
 
@@ -1384,6 +1386,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const u = payload.user;
             const role = normalizeRole(u.role || u.roleLabel);
             const idx = state.onlineUsers.findIndex((item) => item.id === u.id);
+            const existingUser = idx !== -1 ? state.onlineUsers[idx] : null;
             const normalized = {
                 id: u.id,
                 name: u.name || "Operater",
@@ -1391,7 +1394,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
-                availability: u.availability || prev?.availability || "active",
+                availability: u.availability || existingUser?.availability || "active",
                 initials: computeInitials(u.name || "OP"),
                 email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
                 online: true,
@@ -1526,6 +1529,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 playBeepIfEnabled();
                 renderChannelsSidebar();
                 renderInspectorRoster();
+                renderDmInboxView();
+                updateRailBadges();
                 renderActiveChannel();
                 return;
             }
