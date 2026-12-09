@@ -3,6 +3,7 @@ const http = require("http");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
+const crypto = require("crypto");
 const { Server } = require("socket.io");
 
 const DEFAULT_LOCKED_CHANNEL_PIN = "1234";
@@ -289,6 +290,7 @@ function startServer(onLog, port = 3000) {
     const hostname = os.hostname();
     const startedAt = Date.now();
     const connectedUsers = new Map();
+    const sessionTokens = new Map();
     const customChannels = new Map();
     const mainChannelMessages = [];
     let totalMessages = 0;
@@ -385,10 +387,30 @@ function startServer(onLog, port = 3000) {
         cors: {
             origin: "*",
             methods: ["GET", "POST"]
-        }
+        },
+        transports: ["websocket", "polling"],
+        pingInterval: 10000,
+        pingTimeout: 5000
     });
 
     app.use(express.static(path.join(__dirname, "..", "public")));
+
+    function removeDuplicateUserSockets(userId, keepSocketId) {
+        if (!userId) return;
+        for (const [sockId, existing] of connectedUsers.entries()) {
+            if (sockId !== keepSocketId && existing.id === userId) {
+                connectedUsers.delete(sockId);
+            }
+        }
+    }
+
+    function buildSyncSnapshot() {
+        return {
+            users: Array.from(connectedUsers.values()),
+            channels: Array.from(customChannels.values()),
+            mainMessages: mainChannelMessages.slice(-100)
+        };
+    }
 
     function broadcastUsers() {
         io.emit("users-update", Array.from(connectedUsers.values()));
@@ -408,6 +430,7 @@ function startServer(onLog, port = 3000) {
                     ? await authenticateAgainstSambaAd(loginIdentifier, userData.password)
                     : authenticateLocal(userData.password);
 
+                const sessionToken = crypto.randomBytes(24).toString("hex");
                 const user = {
                     id: userData.id,
                     name: userData.name || authResult.adDisplayName || authResult.samAccountName || "Operater",
@@ -421,11 +444,22 @@ function startServer(onLog, port = 3000) {
                     joinedChannelName: null
                 };
 
+                removeDuplicateUserSockets(user.id, socket.id);
                 connectedUsers.set(socket.id, user);
+                sessionTokens.set(sessionToken, {
+                    ...user,
+                    token: sessionToken
+                });
+
+                const snapshot = buildSyncSnapshot();
                 socket.emit("auth-success", {
                     role: user.role,
                     roleLabel: user.roleLabel,
-                    adAccount: user.adAccount
+                    adAccount: user.adAccount,
+                    sessionToken,
+                    users: snapshot.users,
+                    channels: snapshot.channels,
+                    mainMessages: snapshot.mainMessages
                 });
 
                 emitLog(
@@ -461,6 +495,80 @@ function startServer(onLog, port = 3000) {
             }
         });
 
+        socket.on("resume-session", (payload) => {
+            const token = String(payload?.sessionToken || "").trim();
+            const saved = token ? sessionTokens.get(token) : null;
+            if (!saved) {
+                socket.emit("session-expired", { message: "Sesija je istekla. Molimo ponovno se prijavite." });
+                return;
+            }
+
+            const requestedChId = payload?.joinedChannelId ?? saved.joinedChannelId ?? null;
+            const validCh =
+                requestedChId && (requestedChId === "glavni-kanal" || customChannels.has(requestedChId))
+                    ? requestedChId
+                    : null;
+            const validChName =
+                validCh === "glavni-kanal"
+                    ? "Glavni operativni kanal"
+                    : (validCh ? customChannels.get(validCh)?.name || validCh : null);
+
+            const resumedUser = {
+                id: saved.id,
+                name: payload?.name || saved.name,
+                rank: payload?.rank || saved.rank,
+                unit: payload?.unit || saved.unit,
+                adAccount: saved.adAccount,
+                role: saved.role,
+                roleLabel: saved.roleLabel,
+                ip: clientIp,
+                joinedChannelId: validCh,
+                joinedChannelName: validChName
+            };
+
+            removeDuplicateUserSockets(resumedUser.id, socket.id);
+            connectedUsers.set(socket.id, resumedUser);
+            sessionTokens.set(token, { ...resumedUser, token });
+
+            const snapshot = buildSyncSnapshot();
+            socket.emit("session-resumed", {
+                joinedChannelId: validCh,
+                users: snapshot.users,
+                channels: snapshot.channels,
+                mainMessages: snapshot.mainMessages
+            });
+
+            broadcastUsers();
+        });
+
+        socket.on("request-sync", () => {
+            if (!connectedUsers.has(socket.id)) return;
+            const snapshot = buildSyncSnapshot();
+            socket.emit("sync-state", snapshot);
+            socket.emit("users-update", snapshot.users);
+        });
+
+        socket.on("update-profile", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || !payload) return;
+            if (payload.name && String(payload.name).trim()) {
+                current.name = String(payload.name).trim();
+            }
+            if (payload.rank && String(payload.rank).trim()) {
+                current.rank = String(payload.rank).trim();
+            }
+            if (payload.unit && String(payload.unit).trim()) {
+                current.unit = String(payload.unit).trim();
+            }
+            connectedUsers.set(socket.id, current);
+            for (const [tok, sess] of sessionTokens.entries()) {
+                if (sess.id === current.id) {
+                    sessionTokens.set(tok, { ...sess, name: current.name, rank: current.rank, unit: current.unit });
+                }
+            }
+            broadcastUsers();
+        });
+
         socket.on("join-channel", (payload) => {
             if (!payload || !payload.channelId || !payload.user) return;
             const current = connectedUsers.get(socket.id);
@@ -485,6 +593,11 @@ function startServer(onLog, port = 3000) {
             current.joinedChannelId = payload.channelId;
             current.joinedChannelName = chName;
             connectedUsers.set(socket.id, current);
+            for (const [tok, sess] of sessionTokens.entries()) {
+                if (sess.id === current.id) {
+                    sessionTokens.set(tok, { ...sess, joinedChannelId: payload.channelId, joinedChannelName: chName });
+                }
+            }
 
             io.emit("channel-member-joined", {
                 channelId: payload.channelId,
