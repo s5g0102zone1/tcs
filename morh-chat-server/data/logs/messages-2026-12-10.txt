@@ -3,3 +3,4 @@
 [2026-12-10 00:46] [DM -> self-1796859812238-g6n8wv] Stožerni narednik Igor Micovski (127.0.0.1): asdasdads
 [2026-12-10 00:46] [DM -> self-1796859890983-tmjfie] Pozornik Silvio Gajdek (127.0.0.1): asdasdas
 [2026-12-10 00:48] [#ch-1796770677750] Pozornik Silvio Gajdek (127.0.0.1): asdasdas
+[2026-12-10 00:49] [#ch-1796770677750] Stožerni narednik Igor Micovski (127.0.0.1): asdasdads
