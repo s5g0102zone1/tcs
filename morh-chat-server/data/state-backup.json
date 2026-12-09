@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-09T23:49:36.830Z",
+  "savedAt": "2026-12-09T23:53:49.655Z",
   "totalMessages": 27,
   "mainChannelMessages": [
     {
@@ -368,6 +368,57 @@
       "createdBy": "self-1796770926165",
       "messages": [],
       "pin": ""
+    }
+  ],
+  "directMessages": {},
+  "sharedFiles": [
+    {
+      "name": "icon (1).ico",
+      "sizeLabel": "264 KB • Kriptirano",
+      "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:59",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Code_Generated_Image.png",
+      "sizeLabel": "70 KB • Kriptirano",
+      "url": "blob:file:///a7658b6a-834f-4ab5-8c1e-14a144bde919",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:52",
+      "channelName": "LS1"
+    },
+    {
+      "name": "icon.ico",
+      "sizeLabel": "522 KB • Kriptirano",
+      "url": "blob:file:///e9d7af71-f163-4b7e-a5b5-b4630eea2718",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "16:33",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///5f0c2cdb-ea5e-4046-b56f-28bce4a0983c",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:32",
+      "channelName": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///78a46290-2616-4747-b36e-4228a2a56db0",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:02",
+      "channelName": "LS2"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:01",
+      "channelName": "Glavni operativni kanal"
     }
   ]
 }
