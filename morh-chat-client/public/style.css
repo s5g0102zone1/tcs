@@ -1,25 +1,90 @@
 :root {
-    --tcc-bg: #f3f5f4;
+    --tcc-bg: #f2f5f3;
     --tcc-surface: #ffffff;
-    --tcc-surface-soft: #f8faf9;
-    --tcc-border: #dfe4e1;
+    --tcc-surface-soft: #f5f8f6;
+    --tcc-input-bg: #ffffff;
+    --tcc-input-border: #ccd6d0;
+    --tcc-border: #dce3df;
     --tcc-text: #111827;
-    --tcc-text-muted: #6b7280;
+    --tcc-text-secondary: #374151;
+    --tcc-text-muted: #5f6c65;
+    --tcc-placeholder: #8a9790;
     --tcc-accent: #16a34a;
-    --tcc-accent-soft: rgba(22, 163, 74, 0.14);
+    --tcc-accent-hover: #15803d;
+    --tcc-accent-soft: rgba(22, 163, 74, 0.12);
+    --tcc-accent-border: rgba(22, 163, 74, 0.42);
+    --tcc-accent-text: #15803d;
+    --tcc-info: #2563eb;
+    --tcc-info-soft: rgba(37, 99, 235, 0.12);
+    --tcc-info-text: #1d4ed8;
+    --tcc-purple: #7c3aed;
+    --tcc-purple-soft: rgba(124, 58, 237, 0.12);
+    --tcc-purple-text: #6d28d9;
     --tcc-gold: #c79a48;
     --tcc-danger: #dc2626;
+    --tcc-danger-hover: #b91c1c;
+    --tcc-danger-soft: rgba(220, 38, 38, 0.10);
+    --tcc-danger-border: rgba(220, 38, 38, 0.42);
+    --tcc-danger-text: #dc2626;
     --tcc-warn: #d97706;
+    --tcc-warn-soft: rgba(217, 119, 6, 0.14);
+    --tcc-warn-text: #b45309;
     --tcc-unread: #f97316;
+    --tcc-focus-ring: rgba(22, 163, 74, 0.22);
+    color-scheme: light;
 }
 
 body.tcc-dark {
-    --tcc-bg: #0f1311;
-    --tcc-surface: #161b18;
-    --tcc-surface-soft: #1d231f;
-    --tcc-border: #2a332d;
-    --tcc-text: #f3f4f6;
-    --tcc-text-muted: #9ca3af;
+    --tcc-bg: #0c100e;
+    --tcc-surface: #141a17;
+    --tcc-surface-soft: #1b231f;
+    --tcc-input-bg: #0f1512;
+    --tcc-input-border: #314038;
+    --tcc-border: #26312b;
+    --tcc-text: #f3f6f4;
+    --tcc-text-secondary: #d1dad4;
+    --tcc-text-muted: #93a39a;
+    --tcc-placeholder: #6b7d73;
+    --tcc-accent: #16a34a;
+    --tcc-accent-hover: #22c55e;
+    --tcc-accent-soft: rgba(34, 197, 94, 0.18);
+    --tcc-accent-border: rgba(74, 222, 128, 0.46);
+    --tcc-accent-text: #4ade80;
+    --tcc-info: #3b82f6;
+    --tcc-info-soft: rgba(59, 130, 246, 0.20);
+    --tcc-info-text: #93c5fd;
+    --tcc-purple: #a855f7;
+    --tcc-purple-soft: rgba(168, 85, 247, 0.20);
+    --tcc-purple-text: #d8b4fe;
+    --tcc-danger: #dc2626;
+    --tcc-danger-hover: #ef4444;
+    --tcc-danger-soft: rgba(239, 68, 68, 0.18);
+    --tcc-danger-border: rgba(248, 113, 113, 0.46);
+    --tcc-danger-text: #fca5a5;
+    --tcc-warn: #f59e0b;
+    --tcc-warn-soft: rgba(245, 158, 11, 0.20);
+    --tcc-warn-text: #fcd34d;
+    --tcc-focus-ring: rgba(74, 222, 128, 0.28);
+    color-scheme: dark;
+}
+
+/* Globalna konzistentnost polja, placeholdera i tamnih padajućih izbornika */
+input::placeholder,
+textarea::placeholder {
+    color: var(--tcc-placeholder);
+    opacity: 1;
+}
+
+select option,
+select optgroup {
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+}
+
+body.tcc-dark select option,
+body.tcc-dark select optgroup {
+    background: #141a17;
+    color: #f3f6f4;
 }
 
 * {
@@ -349,14 +414,16 @@ body.is-maximized .login-popup-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    border: 1px solid var(--tcc-border);
+    border: 1px solid var(--tcc-input-border);
     border-radius: 999px;
     padding: 3px 18px;
-    background: var(--tcc-surface);
+    background: var(--tcc-input-bg);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pill-field-group:focus-within {
     border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .pill-icon {
@@ -418,9 +485,9 @@ body.is-maximized .login-popup-card {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #161a18;
+    background: var(--tcc-accent);
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--tcc-accent);
     border-radius: 999px;
     padding: 11px 24px;
     font-family: "Plus Jakarta Sans", "Inter", sans-serif;
@@ -428,11 +495,14 @@ body.is-maximized .login-popup-card {
     font-weight: 800;
     letter-spacing: 0.06em;
     cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
-body.tcc-dark .modern-login-submit {
-    background: var(--tcc-accent);
-    color: #0b110d;
+.modern-login-submit:hover {
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
+    transform: translateY(-1px);
 }
 
 /* ===== GLAVNI RADNI PROSTOR ===== */
@@ -1115,35 +1185,30 @@ body.is-maximized .tcc-shell {
     font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .tcc-subtle-btn:hover {
     border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+}
+
+.tcc-subtle-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .tcc-leave-ch-btn {
-    border-color: rgba(239, 68, 68, 0.45);
-    color: #dc2626;
-    background: rgba(239, 68, 68, 0.08);
+    border-color: var(--tcc-danger-border);
+    color: var(--tcc-danger-text);
+    background: var(--tcc-danger-soft);
     align-items: center;
     gap: 4px;
 }
 
 .tcc-leave-ch-btn:hover {
-    border-color: #dc2626;
-    background: #dc2626;
-    color: #ffffff;
-}
-
-body.tcc-dark .tcc-leave-ch-btn {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.16);
-    border-color: rgba(239, 68, 68, 0.5);
-}
-
-body.tcc-dark .tcc-leave-ch-btn:hover {
-    background: #dc2626;
-    border-color: #dc2626;
+    border-color: var(--tcc-danger);
+    background: var(--tcc-danger);
     color: #ffffff;
 }
 
@@ -1151,11 +1216,17 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     width: 150px;
     padding: 5px 9px;
     border-radius: 7px;
-    border: 1px solid var(--tcc-border);
-    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
     color: var(--tcc-text);
     font-size: 0.75rem;
     outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.tcc-msg-search:focus {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .tcc-date-separator {
@@ -1290,13 +1361,19 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 /* COMPOSER */
 .tcc-composer-box {
     margin: 0 14px 14px;
-    background: var(--tcc-surface);
-    border: 1px solid var(--tcc-border);
+    background: var(--tcc-input-bg);
+    border: 1px solid var(--tcc-input-border);
     border-radius: 12px;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tcc-composer-box:focus-within {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .tcc-target-pill {
@@ -1307,17 +1384,17 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     padding: 2px 8px;
     border-radius: 5px;
     background: var(--tcc-accent-soft);
-    color: var(--tcc-accent);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-target-pill.custom-target {
-    background: rgba(59, 130, 246, 0.14);
-    color: #2563eb;
+    background: var(--tcc-info-soft);
+    color: var(--tcc-info-text);
 }
 
 .tcc-target-pill.dm-target {
-    background: rgba(168, 85, 247, 0.15);
-    color: #9333ea;
+    background: var(--tcc-purple-soft);
+    color: var(--tcc-purple-text);
 }
 
 .tcc-composer-top {
@@ -1362,21 +1439,33 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     background: var(--tcc-surface-soft);
     color: var(--tcc-text);
     cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.tcc-tool-icon:hover {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
 }
 
 .tcc-primary-send {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #161a18;
+    background: var(--tcc-accent);
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--tcc-accent);
     border-radius: 8px;
     padding: 7px 14px;
     font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.tcc-primary-send:hover {
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
 }
 
 /* DESNI INSPEKTOR */
@@ -1543,14 +1632,25 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 }
 
 .modal-body-form input[type="text"],
-.modal-body-form select {
+.modal-body-form input[type="password"],
+.modal-body-form select,
+.modal-body-form textarea {
     padding: 9px 11px;
     border-radius: 8px;
-    border: 1px solid var(--tcc-border);
-    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
     color: var(--tcc-text);
     font-size: 0.84rem;
     outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.modal-body-form input[type="text"]:focus,
+.modal-body-form input[type="password"]:focus,
+.modal-body-form select:focus,
+.modal-body-form textarea:focus {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .modal-checkbox-row {
@@ -1558,7 +1658,7 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     align-items: center;
     gap: 8px;
     font-size: 0.8rem;
-    color: var(--tcc-text-muted);
+    color: var(--tcc-text-secondary);
     cursor: pointer;
 }
 
@@ -1572,18 +1672,30 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 
 .modal-btn,
 .exit-confirm-btn {
-    padding: 8px 14px;
+    padding: 8px 15px;
     border-radius: 8px;
-    border: none;
-    background: #161a18;
+    border: 1px solid var(--tcc-accent);
+    background: var(--tcc-accent);
     color: #ffffff;
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.modal-btn:hover {
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
 }
 
 .exit-confirm-btn {
     background: var(--tcc-danger);
+    border-color: var(--tcc-danger);
+}
+
+.exit-confirm-btn:hover {
+    background: var(--tcc-danger-hover);
+    border-color: var(--tcc-danger-hover);
 }
 
 .modal-btn-secondary,
@@ -1596,6 +1708,13 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.modal-btn-secondary:hover,
+.exit-cancel-btn:hover {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
 }
 
 .settings-modern-body {
@@ -1707,12 +1826,13 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 .tcc-sub-textarea {
     padding: 7px 10px;
     border-radius: 7px;
-    border: 1px solid var(--tcc-border);
-    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
     color: var(--tcc-text);
     font-size: 0.78rem;
     font-family: inherit;
     outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .tcc-sub-input {
@@ -1735,22 +1855,25 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
 .tcc-sub-select:focus,
 .tcc-sub-textarea:focus {
     border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .tcc-sub-primary-btn {
     padding: 7px 13px;
     border-radius: 7px;
-    border: none;
+    border: 1px solid var(--tcc-accent);
     background: var(--tcc-accent);
     color: #ffffff;
     font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .tcc-sub-primary-btn:hover {
-    filter: brightness(1.08);
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
 }
 
 .tcc-order-card {
@@ -1792,18 +1915,18 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     letter-spacing: 0.05em;
     padding: 2px 7px;
     border-radius: 999px;
-    background: rgba(34, 197, 94, 0.16);
-    color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-order-pill.hitno {
-    background: rgba(220, 38, 38, 0.16);
-    color: #dc2626;
+    background: var(--tcc-danger-soft);
+    color: var(--tcc-danger-text);
 }
 
 .tcc-order-pill.info {
-    background: rgba(37, 99, 235, 0.16);
-    color: #2563eb;
+    background: var(--tcc-info-soft);
+    color: var(--tcc-info-text);
 }
 
 .tcc-order-body {
@@ -2455,11 +2578,21 @@ body.tcc-dark .tcc-map-3d-bar {
     width: 100%;
     padding: 6px 8px;
     border-radius: 7px;
-    border: 1px solid var(--tcc-border);
-    background: transparent;
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
     color: var(--tcc-text);
     font-size: 0.75rem;
     font-family: inherit;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.tcc-map-field input[type="text"]:focus,
+.tcc-map-field input[type="number"]:focus,
+.tcc-map-field select:focus,
+.tcc-map-field textarea:focus {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 body.tcc-dark .tcc-map-field select option {

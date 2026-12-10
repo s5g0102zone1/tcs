@@ -9,41 +9,51 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
         :root {
-            --bg-canvas: #f3f6f4;
+            --bg-canvas: #f2f5f3;
             --bg-surface: #ffffff;
-            --bg-soft: #eaf0ec;
-            --border: #d8e2dc;
-            --text: #16201a;
-            --text-muted: #5d6e64;
-            --accent: #1f3327;
-            --accent-bright: #2d5a3f;
-            --accent-light: #1e7a48;
+            --bg-soft: #f5f8f6;
+            --border: #dce3df;
+            --text: #111827;
+            --text-muted: #5f6c65;
+            --accent: #16a34a;
+            --accent-bright: #15803d;
+            --accent-light: #15803d;
+            --accent-soft: rgba(22, 163, 74, 0.12);
+            --accent-border: rgba(22, 163, 74, 0.42);
             --gold: #b88933;
             --log-bg: #f8faf9;
             --log-row: #ffffff;
             --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.10);
+            --danger-border: rgba(220, 38, 38, 0.42);
+            --danger-text: #dc2626;
             --warn: #d97706;
             --info: #2563eb;
             --purple: #7c3aed;
         }
 
         body.srv-dark {
-            --bg-canvas: #0b0f0c;
-            --bg-surface: #121814;
-            --bg-soft: #19221c;
-            --border: #26352b;
-            --text: #edf2ee;
-            --text-muted: #93a49b;
-            --accent: #2d5a3f;
-            --accent-bright: #376e4d;
-            --accent-light: #68b884;
-            --gold: #c79a48;
-            --log-bg: #0e1410;
-            --log-row: rgba(25, 34, 28, 0.58);
-            --danger: #ef4444;
-            --warn: #f59e0b;
+            --bg-canvas: #0c100e;
+            --bg-surface: #141a17;
+            --bg-soft: #1b231f;
+            --border: #26312b;
+            --text: #f3f6f4;
+            --text-muted: #93a39a;
+            --accent: #16a34a;
+            --accent-bright: #22c55e;
+            --accent-light: #4ade80;
+            --accent-soft: rgba(34, 197, 94, 0.18);
+            --accent-border: rgba(74, 222, 128, 0.46);
+            --gold: #d4a853;
+            --log-bg: #0f1512;
+            --log-row: rgba(27, 35, 31, 0.68);
+            --danger: #dc2626;
+            --danger-soft: rgba(239, 68, 68, 0.18);
+            --danger-border: rgba(248, 113, 113, 0.46);
+            --danger-text: #fca5a5;
+            --warn: #fbbf24;
             --info: #60a5fa;
-            --purple: #a78bfa;
+            --purple: #c084fc;
         }
 
         * {
@@ -318,11 +328,36 @@
             font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.15s ease, border-color 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .srv-theme-btn:hover {
             border-color: var(--accent-light);
+            background: var(--accent-soft);
+        }
+
+        .srv-btn-accent {
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+            color: var(--accent-light);
+        }
+
+        .srv-btn-accent:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .srv-btn-danger {
+            border-color: var(--danger-border);
+            background: var(--danger-soft);
+            color: var(--danger-text);
+        }
+
+        .srv-btn-danger:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
         }
 
         .srv-content {
@@ -673,11 +708,11 @@
 
                 <div class="srv-topbar-right">
                     <span id="liveClock" class="srv-clock">00:00:00</span>
-                    <button type="button" id="manualBackupBtn" class="srv-theme-btn" title="Spremi sigurnosni backup snapshot odmah">
+                    <button type="button" id="manualBackupBtn" class="srv-theme-btn srv-btn-accent" title="Spremi sigurnosni backup snapshot odmah">
                         <span>💾</span>
                         <span>Backup sada</span>
                     </button>
-                    <button type="button" id="resetDataBtn" class="srv-theme-btn" style="border-color:rgba(220,38,38,0.45);color:#ef4444;" title="Obriši sve stare poruke, kanale i backupove za potpuno čisti početak">
+                    <button type="button" id="resetDataBtn" class="srv-theme-btn srv-btn-danger" title="Obriši sve stare poruke, kanale i backupove za potpuno čisti početak">
                         <span>🗑</span>
                         <span>Friški start</span>
                     </button>
