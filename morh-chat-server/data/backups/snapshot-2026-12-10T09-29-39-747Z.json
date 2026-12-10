@@ -1,0 +1,357 @@
+{
+  "savedAt": "2026-12-10T09:29:39.740Z",
+  "totalMessages": 29,
+  "mainChannelMessages": [
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "00:01",
+      "text": "Priložen dokument: Snimka zaslona 2026-12-08 212900.png",
+      "file": {
+        "name": "Snimka zaslona 2026-12-08 212900.png",
+        "sizeLabel": "355 KB • Kriptirano",
+        "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "00:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "text": "Snimka taktičke karte RH (0 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-10-01-05.png",
+        "sizeLabel": "278 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "10:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    }
+  ],
+  "customChannels": [
+    {
+      "id": "ch-1796770569795",
+      "name": "S1",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770289735",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "16:33",
+          "text": "Priložen dokument: icon.ico",
+          "file": {
+            "name": "icon.ico",
+            "sizeLabel": "522 KB • Kriptirano",
+            "url": "blob:file:///e9d7af71-f163-4b7e-a5b5-b4630eea2718",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "16:33",
+            "channelName": "LS1"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "17:52",
+          "text": "Priložen dokument: Code_Generated_Image.png",
+          "file": {
+            "name": "Code_Generated_Image.png",
+            "sizeLabel": "70 KB • Kriptirano",
+            "url": "blob:file:///a7658b6a-834f-4ab5-8c1e-14a144bde919",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "17:52",
+            "channelName": "LS1"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "17:59",
+          "text": "Priložen dokument: icon (1).ico",
+          "file": {
+            "name": "icon (1).ico",
+            "sizeLabel": "264 KB • Kriptirano",
+            "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "17:59",
+            "channelName": "LS1"
+          }
+        }
+      ],
+      "pin": "1234"
+    },
+    {
+      "id": "ch-1796770674996",
+      "name": "S2",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:02",
+          "text": "Priložen dokument: Snimka zaslona 2026-12-08 212900.png",
+          "file": {
+            "name": "Snimka zaslona 2026-12-08 212900.png",
+            "sizeLabel": "355 KB • Kriptirano",
+            "url": "blob:file:///78a46290-2616-4747-b36e-4228a2a56db0",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "00:02",
+            "channelName": "LS2"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:12",
+          "text": "dfsdfdsfdsffds",
+          "file": null
+        }
+      ],
+      "pin": "3333"
+    },
+    {
+      "id": "ch-1796770677750",
+      "name": "S6",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:48",
+          "text": "asdasdas",
+          "file": null
+        },
+        {
+          "author": "Stožerni narednik Igor Micovski",
+          "time": "00:49",
+          "text": "asdasdads",
+          "file": null
+        }
+      ],
+      "pin": "5555"
+    },
+    {
+      "id": "ch-1796770679715",
+      "name": "LS4",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770681545",
+      "name": "LS5",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770687042",
+      "name": "LS6",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770689307",
+      "name": "LS7",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Nadnarednik Igor Micovski",
+          "time": "00:06",
+          "text": "trewasdasdas",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:09",
+          "text": "fasdfasdf",
+          "file": null
+        }
+      ],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770693589",
+      "name": "LS8",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770696980",
+      "name": "1MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770699040",
+      "name": "2MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770701290",
+      "name": "3MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770703408",
+      "name": "4MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770705250",
+      "name": "5MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770707204",
+      "name": "6MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770709075",
+      "name": "7MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    },
+    {
+      "id": "ch-1796770711395",
+      "name": "8MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": ""
+    }
+  ],
+  "directMessages": {
+    "igor.micovski::silvio.gajdek": [
+      {
+        "author": "Nadnarednik Igor Micovski",
+        "time": "01:04",
+        "text": "test1",
+        "file": null
+      }
+    ]
+  },
+  "sharedFiles": [
+    {
+      "name": "Takticka-Karta-RH-10-01-05.png",
+      "sizeLabel": "278 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "channelName": "Glavni operativni kanal"
+    },
+    {
+      "name": "icon (1).ico",
+      "sizeLabel": "264 KB • Kriptirano",
+      "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:59",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Code_Generated_Image.png",
+      "sizeLabel": "70 KB • Kriptirano",
+      "url": "blob:file:///a7658b6a-834f-4ab5-8c1e-14a144bde919",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:52",
+      "channelName": "LS1"
+    },
+    {
+      "name": "icon.ico",
+      "sizeLabel": "522 KB • Kriptirano",
+      "url": "blob:file:///e9d7af71-f163-4b7e-a5b5-b4630eea2718",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "16:33",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///5f0c2cdb-ea5e-4046-b56f-28bce4a0983c",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:32",
+      "channelName": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///78a46290-2616-4747-b36e-4228a2a56db0",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:02",
+      "channelName": "LS2"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:01",
+      "channelName": "Glavni operativni kanal"
+    }
+  ],
+  "orders": [],
+  "boardTasks": [],
+  "tacticalMap": {
+    "items": [],
+    "allowAllEdit": true,
+    "updatedAt": "2026-12-10T09:11:57.872Z"
+  }
+}
