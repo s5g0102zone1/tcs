@@ -75,6 +75,11 @@ textarea::placeholder {
     opacity: 1;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--tcc-accent);
+}
+
 select option,
 select optgroup {
     background: var(--tcc-surface);
