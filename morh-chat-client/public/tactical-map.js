@@ -1,15 +1,16 @@
-/* Tactical Chat System (TCS) — Offline Interactive Tactical Map of Croatia
- * 100% offline vector map (21 counties, islands, cities, military sites, highways, rivers)
- * with realtime Socket.IO collaboration for tactical units, arrows, frontlines, zones & ruler.
+/* Tactical Chat System (TCS) — Offline Interactive 2D/3D Tactical Map of Croatia
+ * Features: 250x tactical zoom (down to 50 m scale), true 3D perspective & tilt/rotation,
+ * offline Croatian topographic relief ridges, NATO symbols + echelons + 3D air altitude pins,
+ * vertex editing, circle radius dragging, undo stack, duplicate, measurement tool, and live LAN sync.
  */
 (function () {
     "use strict";
 
     const AFFILIATIONS = {
-        friendly: { label: "Prijateljske (Plavi)", stroke: "#2563eb", fill: "rgba(37, 99, 235, 0.22)", badge: "#1d4ed8", text: "#ffffff", darkStroke: "#60a5fa", darkFill: "rgba(59, 130, 246, 0.26)" },
-        hostile:  { label: "Protivničke (Crveni)", stroke: "#dc2626", fill: "rgba(220, 38, 38, 0.22)", badge: "#b91c1c", text: "#ffffff", darkStroke: "#f87171", darkFill: "rgba(239, 68, 68, 0.26)" },
-        neutral:  { label: "Neutralne (Zeleni)",   stroke: "#16a34a", fill: "rgba(22, 163, 74, 0.22)", badge: "#15803d", text: "#ffffff", darkStroke: "#4ade80", darkFill: "rgba(34, 197, 94, 0.24)" },
-        unknown:  { label: "Nepoznato (Žuti)",     stroke: "#d97706", fill: "rgba(217, 119, 6, 0.22)", badge: "#b45309", text: "#ffffff", darkStroke: "#fbbf24", darkFill: "rgba(245, 158, 11, 0.24)" }
+        friendly: { label: "Prijateljske (Plavi)", stroke: "#2563eb", fill: "rgba(37, 99, 235, 0.22)", badge: "#1d4ed8", darkStroke: "#60a5fa", darkFill: "rgba(59, 130, 246, 0.26)" },
+        hostile:  { label: "Protivničke (Crveni)", stroke: "#dc2626", fill: "rgba(220, 38, 38, 0.22)", badge: "#b91c1c", darkStroke: "#f87171", darkFill: "rgba(239, 68, 68, 0.26)" },
+        neutral:  { label: "Neutralne (Zeleni)",   stroke: "#16a34a", fill: "rgba(22, 163, 74, 0.22)", badge: "#15803d", darkStroke: "#4ade80", darkFill: "rgba(34, 197, 94, 0.24)" },
+        unknown:  { label: "Nepoznato (Žuti)",     stroke: "#d97706", fill: "rgba(217, 119, 6, 0.22)", badge: "#b45309", darkStroke: "#fbbf24", darkFill: "rgba(245, 158, 11, 0.24)" }
     };
 
     const SYMBOLS = [
@@ -27,7 +28,19 @@
         { id: "hazard",     label: "Zapreka / Mine",     short: "ZAP" }
     ];
 
+    const ECHELONS = [
+        { id: "",          label: "Bez oznake razine", mark: ""    },
+        { id: "squad",     label: "Desetina (••)",     mark: "••"  },
+        { id: "platoon",   label: "Vod (•••)",         mark: "•••" },
+        { id: "company",   label: "Satnija (|)",       mark: "|"   },
+        { id: "battalion", label: "Bojna (||)",        mark: "||"  },
+        { id: "regiment",  label: "Pukovnija (|||)",   mark: "|||" },
+        { id: "brigade",   label: "Brigada (X)",       mark: "X"   },
+        { id: "division",  label: "Divizija (XX)",     mark: "XX"  }
+    ];
+
     const SYMBOL_MAP = Object.fromEntries(SYMBOLS.map((s) => [s.id, s]));
+    const ECHELON_MAP = Object.fromEntries(ECHELONS.map((e) => [e.id, e]));
 
     const DEG2RAD = Math.PI / 180;
     const RAD2DEG = 180 / Math.PI;
@@ -49,6 +62,33 @@
             Math.cos(lat1 * DEG2RAD) * Math.sin(lat2 * DEG2RAD) -
             Math.sin(lat1 * DEG2RAD) * Math.cos(lat2 * DEG2RAD) * Math.cos((lon2 - lon1) * DEG2RAD);
         return (Math.atan2(y, x) * RAD2DEG + 360) % 360;
+    }
+
+    function cardinalFromDeg(deg) {
+        const dirs = ["S", "SI", "I", "JI", "J", "JZ", "Z", "SZ"];
+        return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+    }
+
+    function formatDist(km) {
+        if (km < 1) return `${Math.round(km * 1000)} m`;
+        if (km < 10) return `${km.toFixed(2)} km`;
+        return `${km.toFixed(1)} km`;
+    }
+
+    function polygonAreaKm2(points) {
+        if (!Array.isArray(points) || points.length < 3) return 0;
+        const avgLat = points.reduce((s, p) => s + p[1], 0) / points.length;
+        const kmPerLon = 111.32 * Math.cos(avgLat * DEG2RAD);
+        const kmPerLat = 111.32;
+        let area = 0;
+        for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+            const x1 = points[j][0] * kmPerLon;
+            const y1 = points[j][1] * kmPerLat;
+            const x2 = points[i][0] * kmPerLon;
+            const y2 = points[i][1] * kmPerLat;
+            area += x1 * y2 - x2 * y1;
+        }
+        return Math.abs(area) / 2;
     }
 
     function pointToSegmentDistSq(px, py, x1, y1, x2, y2) {
@@ -73,16 +113,19 @@
         return inside;
     }
 
+    function escapeHtml(text) {
+        return String(text || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
     function createTacticalMapController(opts) {
         const data = window.TCS_CROATIA_MAP_DATA;
         const canvas = document.getElementById("tacticalMapCanvas");
         if (!canvas || !data) {
-            return {
-                setServerState() {},
-                resize() {},
-                render() {},
-                onThemeChange() {}
-            };
+            return { setServerState() {}, resize() {}, render() {}, onThemeChange() {} };
         }
 
         const ctx = canvas.getContext("2d");
@@ -95,51 +138,88 @@
         const onConfirm = opts.onConfirm || ((msg) => Promise.resolve(window.confirm(msg)));
         const onAlert = opts.onAlert || ((msg) => Promise.resolve(window.alert(msg)));
 
-        // Projection anchor for Croatia (centered at ~16.45E, 44.55N)
         const REF_LAT = 44.65;
         const COS_LAT = Math.cos(REF_LAT * DEG2RAD);
         const BOUNDS = data.bounds;
         const WORLD_W = (BOUNDS.maxLon - BOUNDS.minLon) * COS_LAT;
         const WORLD_H = BOUNDS.maxLat - BOUNDS.minLat;
 
-        // Interactive state
         const mapState = {
             items: [],
             allowAllEdit: true,
             updatedAt: null,
-            tool: "select",          // select | unit | arrow | line | zone | circle | label | measure
+            tool: "select",
             activeSymbol: "infantry",
             activeAffiliation: "friendly",
             activeDashed: false,
             selectedId: null,
             hoverId: null,
-            draftPoints: [],         // For arrow, line, zone, measure
+            draftPoints: [],
+            lastMeasurePoints: [],
             cursorGeo: null,
             cursorCounty: "",
             layers: {
                 counties: true,
+                relief: true,
                 cities: true,
                 military: true,
                 highways: true,
                 rivers: true,
                 grid: true
             },
-            // Camera (center in geo coords + zoom multiplier relative to fit)
+            // Camera & 3D state
+            is3D: false,
+            pitchDeg: 48,     // 18..64 deg in 3D mode
+            yawDeg: 0,        // 0..359 deg camera heading
             centerLon: 16.38,
             centerLat: 44.52,
             zoom: 1.0,
             minZoom: 0.75,
-            maxZoom: 16.0,
+            maxZoom: 250.0,   // Full tactical max zoom down to 50m scale!
             cssW: 900,
             cssH: 560,
             dpr: window.devicePixelRatio || 1
         };
 
-        // Dragging state
+        // Undo stack: [{ type: 'create'|'update'|'delete', prevItem, nextItem }]
+        const undoStack = [];
+        function pushUndo(entry) {
+            undoStack.push(entry);
+            if (undoStack.length > 35) undoStack.shift();
+            syncUndoButton();
+        }
+        function syncUndoButton() {
+            const btn = document.getElementById("mapUndoBtn");
+            if (btn) btn.disabled = undoStack.length === 0 || !getPermissions().canEdit;
+        }
+        function performUndo() {
+            if (undoStack.length === 0 || !getPermissions().canEdit) return;
+            const action = undoStack.pop();
+            syncUndoButton();
+            if (!action) return;
+            if (action.type === "create" && action.nextItem) {
+                if (mapState.selectedId === action.nextItem.id) mapState.selectedId = null;
+                onDeleteItem(action.nextItem.id);
+            } else if (action.type === "delete" && action.prevItem) {
+                mapState.selectedId = action.prevItem.id;
+                onUpsertItem(action.prevItem);
+            } else if (action.type === "update" && action.prevItem) {
+                mapState.selectedId = action.prevItem.id;
+                onUpsertItem(action.prevItem);
+            }
+            syncInspectorPanel();
+            render();
+        }
+
+        // Interaction state
         let isPanning = false;
+        let isRotatingCam = false;
         let isDraggingItem = false;
+        let dragVertexIdx = -1;
+        let isDraggingCircleRadius = false;
         let dragStartScreen = null;
-        let dragStartCenter = null;
+        let dragStartCam = null;
+        let dragStartGeo = null;
         let dragItemOrig = null;
         let dragMoved = false;
 
@@ -150,23 +230,71 @@
             return Math.min(availW / WORLD_W, availH / WORLD_H);
         }
 
-        function geoToScreen(lon, lat) {
-            const pxPerDeg = getBaseScale() * mapState.zoom;
-            const x = mapState.cssW / 2 + (lon - mapState.centerLon) * COS_LAT * pxPerDeg;
-            const y = mapState.cssH / 2 - (lat - mapState.centerLat) * pxPerDeg;
-            return [x, y];
+        function getFocal() {
+            return Math.max(mapState.cssW, mapState.cssH) * 1.4;
         }
 
-        function screenToGeo(x, y) {
+        function geoToScreen(lon, lat, elevPx = 0) {
             const pxPerDeg = getBaseScale() * mapState.zoom;
-            const lon = mapState.centerLon + (x - mapState.cssW / 2) / (COS_LAT * pxPerDeg);
-            const lat = mapState.centerLat - (y - mapState.cssH / 2) / pxPerDeg;
+            const gx = (lon - mapState.centerLon) * COS_LAT * pxPerDeg;
+            const gy = -(lat - mapState.centerLat) * pxPerDeg;
+
+            const yawRad = -mapState.yawDeg * DEG2RAD;
+            const cosY = Math.cos(yawRad);
+            const sinY = Math.sin(yawRad);
+            const rx = gx * cosY - gy * sinY;
+            const ry = gx * sinY + gy * cosY;
+
+            if (!mapState.is3D) {
+                return [mapState.cssW / 2 + rx, mapState.cssH / 2 + ry, 1];
+            }
+
+            const F = getFocal();
+            const t = mapState.pitchDeg * DEG2RAD;
+            const cosT = Math.cos(t);
+            const sinT = Math.sin(t);
+            const depth = Math.max(F * 0.16, F - ry * sinT);
+            const p = F / depth;
+            const sx = mapState.cssW / 2 + rx * p;
+            const sy = mapState.cssH / 2 + (ry * cosT - elevPx * sinT) * p;
+            return [sx, sy, p];
+        }
+
+        function screenToGeo(sx, sy) {
+            const pxPerDeg = getBaseScale() * mapState.zoom;
+            const dx = sx - mapState.cssW / 2;
+            const dy = sy - mapState.cssH / 2;
+            let rx = dx;
+            let ry = dy;
+
+            if (mapState.is3D) {
+                const F = getFocal();
+                const t = mapState.pitchDeg * DEG2RAD;
+                const cosT = Math.cos(t);
+                const sinT = Math.sin(t);
+                const denom = cosT * F + dy * sinT;
+                const safeDenom = Math.max(F * 0.12, denom);
+                ry = (dy * F) / safeDenom;
+                const depth = Math.max(F * 0.16, F - ry * sinT);
+                const p = F / depth;
+                rx = dx / p;
+            }
+
+            const yawRad = -mapState.yawDeg * DEG2RAD;
+            const cosY = Math.cos(yawRad);
+            const sinY = Math.sin(yawRad);
+            const gx = rx * cosY + ry * sinY;
+            const gy = -rx * sinY + ry * cosY;
+
+            const lon = mapState.centerLon + gx / (COS_LAT * pxPerDeg);
+            const lat = mapState.centerLat - gy / pxPerDeg;
             return [lon, lat];
         }
 
-        function kmToPixels(km) {
+        function kmToPixelsAtCenter(km) {
             const degLat = km / 111.32;
-            return degLat * getBaseScale() * mapState.zoom;
+            const raw = degLat * getBaseScale() * mapState.zoom;
+            return raw;
         }
 
         function isDarkTheme() {
@@ -183,10 +311,56 @@
             };
         }
 
+        function syncZoomSliderUI() {
+            const slider = document.getElementById("mapZoomSlider");
+            if (slider) {
+                // Logarithmic mapping: 0..100 -> minZoom..maxZoom
+                const minL = Math.log(mapState.minZoom);
+                const maxL = Math.log(mapState.maxZoom);
+                const pct = ((Math.log(Math.max(mapState.minZoom, mapState.zoom)) - minL) / (maxL - minL)) * 100;
+                slider.value = String(Math.round(pct));
+            }
+            const zoomVal = document.getElementById("mapZoomLabel");
+            if (zoomVal) {
+                zoomVal.textContent = mapState.zoom >= 10 ? `${Math.round(mapState.zoom)}×` : `${mapState.zoom.toFixed(1)}×`;
+            }
+        }
+
+        function sync3DControlsUI() {
+            const btn3d = document.getElementById("map3DToggleBtn");
+            if (btn3d) {
+                btn3d.classList.toggle("active", mapState.is3D);
+                btn3d.textContent = mapState.is3D ? "🧊 3D Aktivno" : "🧊 3D Prikaz";
+            }
+            const panel3d = document.getElementById("map3DControlsBar");
+            if (panel3d) {
+                panel3d.style.display = mapState.is3D ? "flex" : "none";
+            }
+            const pitchEl = document.getElementById("mapPitchSlider");
+            const pitchVal = document.getElementById("mapPitchVal");
+            const yawEl = document.getElementById("mapYawSlider");
+            const yawVal = document.getElementById("mapYawVal");
+            if (pitchEl) pitchEl.value = String(Math.round(mapState.pitchDeg));
+            if (pitchVal) pitchVal.textContent = `${Math.round(mapState.pitchDeg)}°`;
+            if (yawEl) yawEl.value = String(Math.round(((mapState.yawDeg % 360) + 360) % 360));
+            if (yawVal) yawVal.textContent = `${Math.round(((mapState.yawDeg % 360) + 360) % 360)}°`;
+        }
+
         function fitCroatia() {
             mapState.centerLon = (BOUNDS.minLon + BOUNDS.maxLon) / 2 - 0.08;
             mapState.centerLat = (BOUNDS.minLat + BOUNDS.maxLat) / 2;
             mapState.zoom = 1.0;
+            mapState.yawDeg = 0;
+            syncZoomSliderUI();
+            sync3DControlsUI();
+            render();
+        }
+
+        function jumpToLocation(lon, lat, targetZoom = 12) {
+            mapState.centerLon = lon;
+            mapState.centerLat = lat;
+            mapState.zoom = Math.max(mapState.minZoom, Math.min(mapState.maxZoom, targetZoom));
+            syncZoomSliderUI();
             render();
         }
 
@@ -198,6 +372,13 @@
             const after = screenToGeo(sx, sy);
             mapState.centerLon += before[0] - after[0];
             mapState.centerLat += before[1] - after[1];
+            syncZoomSliderUI();
+            render();
+        }
+
+        function setZoomAbsolute(nextZoom) {
+            mapState.zoom = Math.max(mapState.minZoom, Math.min(mapState.maxZoom, nextZoom));
+            syncZoomSliderUI();
             render();
         }
 
@@ -219,73 +400,190 @@
         function findCountyAtGeo(lon, lat) {
             for (const c of data.counties) {
                 for (const poly of c.polygons) {
-                    if (poly[0] && pointInPolygon(lon, lat, poly[0])) {
-                        return c.name;
-                    }
+                    if (poly[0] && pointInPolygon(lon, lat, poly[0])) return c.name;
                 }
             }
             return "";
         }
 
-        // ==================== DRAWING HELPERS ====================
+        // ==================== BASE MAP & 3D RELIEF RENDERING ====================
 
         function drawGrid(dark) {
-            const topLeft = screenToGeo(0, 0);
-            const botRight = screenToGeo(mapState.cssW, mapState.cssH);
-            const minLon = Math.min(topLeft[0], botRight[0]);
-            const maxLon = Math.max(topLeft[0], botRight[0]);
-            const minLat = Math.min(topLeft[1], botRight[1]);
-            const maxLat = Math.max(topLeft[1], botRight[1]);
+            const corners = [
+                screenToGeo(0, 0),
+                screenToGeo(mapState.cssW, 0),
+                screenToGeo(0, mapState.cssH),
+                screenToGeo(mapState.cssW, mapState.cssH)
+            ];
+            const minLon = Math.max(10, Math.min(...corners.map((c) => c[0])));
+            const maxLon = Math.min(23, Math.max(...corners.map((c) => c[0])));
+            const minLat = Math.max(40, Math.min(...corners.map((c) => c[1])));
+            const maxLat = Math.min(49, Math.max(...corners.map((c) => c[1])));
 
+            // Adaptive tactical grid down to ~220 m at 250x zoom!
             let step = 1.0;
-            if (mapState.zoom >= 6) step = 0.1;
-            else if (mapState.zoom >= 3) step = 0.25;
-            else if (mapState.zoom >= 1.6) step = 0.5;
+            let dec = 1;
+            if (mapState.zoom >= 130) { step = 0.002; dec = 3; }
+            else if (mapState.zoom >= 65) { step = 0.005; dec = 3; }
+            else if (mapState.zoom >= 30) { step = 0.01; dec = 2; }
+            else if (mapState.zoom >= 14) { step = 0.025; dec = 3; }
+            else if (mapState.zoom >= 6) { step = 0.05; dec = 2; }
+            else if (mapState.zoom >= 3) { step = 0.25; dec = 2; }
+            else if (mapState.zoom >= 1.6) { step = 0.5; dec = 1; }
+
+            // Safety cap on grid lines so rotated extreme views stay fast
+            if ((maxLon - minLon) / step > 45 || (maxLat - minLat) / step > 45) {
+                step *= 2;
+            }
 
             ctx.save();
-            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.12)" : "rgba(15, 23, 42, 0.08)";
+            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.13)" : "rgba(15, 23, 42, 0.09)";
             ctx.lineWidth = 1;
-            ctx.font = "600 9.5px Consolas, monospace";
-            ctx.fillStyle = dark ? "rgba(148, 163, 184, 0.55)" : "rgba(71, 85, 105, 0.65)";
+            ctx.font = "600 9px Consolas, monospace";
+            ctx.fillStyle = dark ? "rgba(148, 163, 184, 0.58)" : "rgba(71, 85, 105, 0.7)";
 
             const startLon = Math.ceil(minLon / step) * step;
             for (let lon = startLon; lon <= maxLon; lon += step) {
-                const [x] = geoToScreen(lon, minLat);
+                const [x1, y1] = geoToScreen(lon, minLat);
+                const [x2, y2] = geoToScreen(lon, maxLat);
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, mapState.cssH);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
                 ctx.stroke();
-                ctx.fillText(`${lon.toFixed(step < 0.5 ? 2 : 1)}°E`, x + 3, 12);
+                const lx = Math.max(4, Math.min(mapState.cssW - 48, x2));
+                if (x2 >= -20 && x2 <= mapState.cssW + 20) {
+                    ctx.fillText(`${lon.toFixed(dec)}°E`, lx + 3, 12);
+                }
             }
 
             const startLat = Math.ceil(minLat / step) * step;
             for (let lat = startLat; lat <= maxLat; lat += step) {
-                const [, y] = geoToScreen(minLon, lat);
+                const [x1, y1] = geoToScreen(minLon, lat);
+                const [x2, y2] = geoToScreen(maxLon, lat);
                 ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(mapState.cssW, y);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
                 ctx.stroke();
-                ctx.fillText(`${lat.toFixed(step < 0.5 ? 2 : 1)}°N`, 6, y - 3);
+                if (y1 >= 16 && y1 <= mapState.cssH - 28) {
+                    ctx.fillText(`${lat.toFixed(dec)}°N`, 6, y1 - 3);
+                }
+            }
+            ctx.restore();
+        }
+
+        function traceCountyPolygons(county, elevPx = 0) {
+            ctx.beginPath();
+            for (const poly of county.polygons) {
+                for (const ring of poly) {
+                    if (!ring || ring.length < 3) continue;
+                    const [sx, sy] = geoToScreen(ring[0][0], ring[0][1], elevPx);
+                    ctx.moveTo(sx, sy);
+                    for (let k = 1; k < ring.length; k++) {
+                        const [px, py] = geoToScreen(ring[k][0], ring[k][1], elevPx);
+                        ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                }
+            }
+        }
+
+        function drawTopographicRelief(dark) {
+            const peaks = data.reliefPeaks || [];
+            if (peaks.length === 0) return;
+            const steps = 4;
+            const maxElevPx = mapState.is3D ? Math.min(48, 16 + Math.sqrt(mapState.zoom) * 6) : 0;
+
+            ctx.save();
+            for (const pk of peaks) {
+                const rad = (pk.angle || 0) * DEG2RAD;
+                const cosA = Math.cos(rad);
+                const sinA = Math.sin(rad);
+
+                for (let lvl = 1; lvl <= steps; lvl++) {
+                    const frac = 1 - (lvl - 1) / steps; // 1.0 -> 0.25
+                    const elevRatio = (pk.elevM / 1850) * (lvl / steps);
+                    const elevPx = mapState.is3D ? elevRatio * maxElevPx : 0;
+                    const rx = pk.rx * frac;
+                    const ry = pk.ry * frac;
+
+                    ctx.beginPath();
+                    const segs = 20;
+                    for (let s = 0; s <= segs; s++) {
+                        const a = (s / segs) * Math.PI * 2;
+                        const lx = Math.cos(a) * rx;
+                        const ly = Math.sin(a) * ry;
+                        const lon = pk.lon + (lx * cosA - ly * sinA);
+                        const lat = pk.lat + (lx * sinA + ly * cosA) * 0.72;
+                        const [px, py] = geoToScreen(lon, lat, elevPx);
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+
+                    if (dark) {
+                        const alphas = [0.16, 0.22, 0.28, 0.36];
+                        const colors = [
+                            `rgba(52, 92, 66, ${alphas[0]})`,
+                            `rgba(92, 114, 72, ${alphas[1]})`,
+                            `rgba(146, 128, 86, ${alphas[2]})`,
+                            `rgba(203, 185, 148, ${alphas[3]})`
+                        ];
+                        ctx.fillStyle = colors[lvl - 1];
+                        ctx.strokeStyle = lvl === steps ? "rgba(226, 232, 240, 0.38)" : "rgba(148, 163, 184, 0.16)";
+                    } else {
+                        const colors = [
+                            "rgba(134, 182, 114, 0.24)",
+                            "rgba(181, 179, 110, 0.28)",
+                            "rgba(196, 154, 102, 0.30)",
+                            "rgba(168, 124, 86, 0.34)"
+                        ];
+                        ctx.fillStyle = colors[lvl - 1];
+                        ctx.strokeStyle = lvl === steps ? "rgba(120, 82, 50, 0.42)" : "rgba(120, 113, 82, 0.2)";
+                    }
+                    ctx.fill();
+                    ctx.lineWidth = mapState.is3D ? 1.0 : 0.75;
+                    ctx.stroke();
+                }
+
+                // Summit triangle & elevation label
+                if (mapState.zoom >= 1.35 || pk.elevM >= 1650) {
+                    const topElev = mapState.is3D ? (pk.elevM / 1850) * maxElevPx : 0;
+                    const [sx, sy] = geoToScreen(pk.lon, pk.lat, topElev);
+                    if (sx >= -40 && sx <= mapState.cssW + 40 && sy >= -30 && sy <= mapState.cssH + 30) {
+                        ctx.fillStyle = dark ? "#fde68a" : "#78350f";
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - 4.5);
+                        ctx.lineTo(sx + 4, sy + 3);
+                        ctx.lineTo(sx - 4, sy + 3);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        if (mapState.zoom >= 1.75) {
+                            ctx.font = "600 8.5px Consolas, monospace";
+                            ctx.textAlign = "center";
+                            ctx.fillStyle = dark ? "rgba(253, 230, 138, 0.82)" : "rgba(120, 53, 15, 0.85)";
+                            ctx.fillText(`${pk.name} ${pk.elevM}m`, sx, sy - 7);
+                        }
+                    }
+                }
             }
             ctx.restore();
         }
 
         function drawCroatiaBase(dark) {
-            // Sea / Canvas background
             const bgGrad = ctx.createLinearGradient(0, 0, 0, mapState.cssH);
             if (dark) {
-                bgGrad.addColorStop(0, "#0b1522");
-                bgGrad.addColorStop(1, "#0f1e30");
+                bgGrad.addColorStop(0, mapState.is3D ? "#07101c" : "#0b1522");
+                bgGrad.addColorStop(0.38, "#0d1b2c");
+                bgGrad.addColorStop(1, "#122438");
             } else {
-                bgGrad.addColorStop(0, "#dceaf7");
+                bgGrad.addColorStop(0, mapState.is3D ? "#bfd9f0" : "#dceaf7");
                 bgGrad.addColorStop(1, "#cfe2f3");
             }
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, mapState.cssW, mapState.cssH);
 
-            if (mapState.layers.grid) {
-                drawGrid(dark);
-            }
+            if (mapState.layers.grid) drawGrid(dark);
 
             // Adriatic Sea label
             const [seaX, seaY] = geoToScreen(14.65, 43.35);
@@ -296,7 +594,7 @@
             ctx.fillText("J A D R A N S K O   M O R E", seaX, seaY);
             ctx.restore();
 
-            // Neighbor labels (subtle orientation cues)
+            // Neighbor country labels
             const neighbors = [
                 { name: "SLOVENIJA", lon: 14.85, lat: 46.05 },
                 { name: "MAĐARSKA", lon: 17.85, lat: 46.32 },
@@ -314,28 +612,32 @@
             });
             ctx.restore();
 
-            // Draw Croatia counties polygons
+            // 3D Extruded Landmass Skirt (visible 3D thickness along entire Croatia coastline & islands!)
+            if (mapState.is3D) {
+                ctx.save();
+                const skirtDepths = [-11, -6];
+                skirtDepths.forEach((elev, idx) => {
+                    for (const county of data.counties) {
+                        traceCountyPolygons(county, elev);
+                        ctx.fillStyle = dark
+                            ? (idx === 0 ? "#091311" : "#10211c")
+                            : (idx === 0 ? "#8da58a" : "#adc2a7");
+                        ctx.fill("evenodd");
+                    }
+                });
+                ctx.restore();
+            }
+
+            // Main Croatia surface polygons
             ctx.save();
             for (let i = 0; i < data.counties.length; i++) {
                 const county = data.counties[i];
-                ctx.beginPath();
-                for (const poly of county.polygons) {
-                    for (const ring of poly) {
-                        if (!ring || ring.length < 3) continue;
-                        const [sx, sy] = geoToScreen(ring[0][0], ring[0][1]);
-                        ctx.moveTo(sx, sy);
-                        for (let k = 1; k < ring.length; k++) {
-                            const [px, py] = geoToScreen(ring[k][0], ring[k][1]);
-                            ctx.lineTo(px, py);
-                        }
-                        ctx.closePath();
-                    }
-                }
-                const isHoveredCounty = mapState.cursorCounty && mapState.cursorCounty === county.name && mapState.layers.counties;
+                traceCountyPolygons(county, 0);
+                const isHovered = mapState.cursorCounty && mapState.cursorCounty === county.name && mapState.layers.counties;
                 if (dark) {
-                    ctx.fillStyle = isHoveredCounty ? "#243b30" : (i % 2 === 0 ? "#1a2a24" : "#1d3028");
+                    ctx.fillStyle = isHovered ? "#243b30" : (i % 2 === 0 ? "#1a2a24" : "#1d3028");
                 } else {
-                    ctx.fillStyle = isHoveredCounty ? "#dff0d8" : (i % 2 === 0 ? "#edf3e8" : "#e6efe0");
+                    ctx.fillStyle = isHovered ? "#dff0d8" : (i % 2 === 0 ? "#edf3e8" : "#e6efe0");
                 }
                 ctx.fill("evenodd");
 
@@ -347,11 +649,16 @@
             }
             ctx.restore();
 
+            // Topographic relief (2D contour shading + 3D raised mountain ridges)
+            if (mapState.layers.relief) {
+                drawTopographicRelief(dark);
+            }
+
             // Rivers
             if (mapState.layers.rivers) {
                 ctx.save();
-                ctx.strokeStyle = dark ? "rgba(56, 189, 248, 0.45)" : "rgba(37, 99, 235, 0.42)";
-                ctx.lineWidth = Math.min(2.6, 1.3 * Math.sqrt(mapState.zoom));
+                ctx.strokeStyle = dark ? "rgba(56, 189, 248, 0.48)" : "rgba(37, 99, 235, 0.45)";
+                ctx.lineWidth = Math.min(3.2, 1.3 * Math.sqrt(Math.min(mapState.zoom, 12)));
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 for (const riv of data.rivers) {
@@ -369,8 +676,8 @@
             // Highways
             if (mapState.layers.highways) {
                 ctx.save();
-                ctx.strokeStyle = dark ? "rgba(251, 191, 36, 0.34)" : "rgba(217, 119, 6, 0.42)";
-                ctx.lineWidth = Math.min(2.4, 1.2 * Math.sqrt(mapState.zoom));
+                ctx.strokeStyle = dark ? "rgba(251, 191, 36, 0.38)" : "rgba(217, 119, 6, 0.46)";
+                ctx.lineWidth = Math.min(3.0, 1.2 * Math.sqrt(Math.min(mapState.zoom, 12)));
                 ctx.setLineDash([5, 3]);
                 for (const hw of data.highways) {
                     ctx.beginPath();
@@ -384,12 +691,12 @@
                 ctx.restore();
             }
 
-            // County labels (at zoom >= 1.55)
-            if (mapState.layers.counties && mapState.zoom >= 1.55) {
+            // County labels
+            if (mapState.layers.counties && mapState.zoom >= 1.55 && mapState.zoom <= 18) {
                 ctx.save();
                 ctx.font = "600 9.5px Segoe UI, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillStyle = dark ? "rgba(134, 239, 172, 0.45)" : "rgba(22, 101, 52, 0.48)";
+                ctx.fillStyle = dark ? "rgba(134, 239, 172, 0.46)" : "rgba(22, 101, 52, 0.5)";
                 for (const c of data.counties) {
                     const [cx, cy] = geoToScreen(c.center[0], c.center[1]);
                     ctx.fillText(c.name.toUpperCase(), cx, cy);
@@ -397,12 +704,12 @@
                 ctx.restore();
             }
 
-            // Island labels (at zoom >= 1.35)
+            // Island labels
             if (mapState.layers.cities && mapState.zoom >= 1.35) {
                 ctx.save();
                 ctx.font = "italic 500 9px Segoe UI, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillStyle = dark ? "rgba(186, 230, 253, 0.62)" : "rgba(30, 58, 138, 0.62)";
+                ctx.fillStyle = dark ? "rgba(186, 230, 253, 0.65)" : "rgba(30, 58, 138, 0.65)";
                 for (const isl of data.islands) {
                     const [ix, iy] = geoToScreen(isl.lon, isl.lat);
                     ctx.fillText(isl.name, ix, iy);
@@ -410,19 +717,18 @@
                 ctx.restore();
             }
 
-            // Military sites / training grounds
+            // Military sites
             if (mapState.layers.military) {
                 ctx.save();
                 for (const site of data.militarySites) {
                     const [sx, sy] = geoToScreen(site.lon, site.lat);
                     if (sx < -40 || sx > mapState.cssW + 40 || sy < -40 || sy > mapState.cssH + 40) continue;
-                    // Draw subtle tactical diamond/star base marker
-                    ctx.fillStyle = dark ? "rgba(74, 222, 128, 0.85)" : "rgba(21, 128, 61, 0.88)";
+                    ctx.fillStyle = dark ? "rgba(74, 222, 128, 0.9)" : "rgba(21, 128, 61, 0.92)";
                     ctx.beginPath();
-                    ctx.moveTo(sx, sy - 4.5);
-                    ctx.lineTo(sx + 4.5, sy);
-                    ctx.lineTo(sx, sy + 4.5);
-                    ctx.lineTo(sx - 4.5, sy);
+                    ctx.moveTo(sx, sy - 5);
+                    ctx.lineTo(sx + 5, sy);
+                    ctx.lineTo(sx, sy + 5);
+                    ctx.lineTo(sx - 5, sy);
                     ctx.closePath();
                     ctx.fill();
                     ctx.strokeStyle = dark ? "#052e16" : "#ffffff";
@@ -432,7 +738,7 @@
                     if (mapState.zoom >= 1.45) {
                         ctx.font = "700 9px Consolas, monospace";
                         ctx.textAlign = "left";
-                        ctx.fillStyle = dark ? "rgba(134, 239, 172, 0.92)" : "#14532d";
+                        ctx.fillStyle = dark ? "rgba(134, 239, 172, 0.95)" : "#14532d";
                         ctx.fillText(mapState.zoom >= 2.6 ? site.name : site.code, sx + 7, sy + 3);
                     }
                 }
@@ -445,7 +751,7 @@
                 for (const city of data.cities) {
                     if (city.tier === 2 && mapState.zoom < 1.7) continue;
                     const [cx, cy] = geoToScreen(city.lon, city.lat);
-                    if (cx < -50 || cx > mapState.cssW + 50 || cy < -30 || cy > mapState.cssH + 30) continue;
+                    if (cx < -60 || cx > mapState.cssW + 60 || cy < -30 || cy > mapState.cssH + 30) continue;
 
                     const r = city.capital ? 4.2 : (city.tier === 1 ? 2.8 : 2.1);
                     ctx.beginPath();
@@ -462,9 +768,8 @@
                         ? "800 11.5px Segoe UI, sans-serif"
                         : (city.tier === 1 ? "600 10px Segoe UI, sans-serif" : "500 9.5px Segoe UI, sans-serif");
                     ctx.textAlign = "left";
-                    // Halo for crisp readability
                     ctx.lineWidth = 2.6;
-                    ctx.strokeStyle = dark ? "rgba(11, 21, 34, 0.85)" : "rgba(255, 255, 255, 0.88)";
+                    ctx.strokeStyle = dark ? "rgba(11, 21, 34, 0.88)" : "rgba(255, 255, 255, 0.9)";
                     ctx.strokeText(city.name, cx + r + 4, cy + 3.5);
                     ctx.fillStyle = dark ? "#f1f5f9" : "#0f172a";
                     ctx.fillText(city.name, cx + r + 4, cy + 3.5);
@@ -472,6 +777,8 @@
                 ctx.restore();
             }
         }
+
+        // ==================== TACTICAL UNITS & VECTORS ====================
 
         function drawUnitSymbolInner(symbol, x, y, r, color) {
             ctx.save();
@@ -483,30 +790,22 @@
 
             switch (symbol) {
                 case "infantry": {
-                    // NATO crossed X
-                    const dx = r * 0.72;
-                    const dy = r * 0.48;
+                    const dx = r * 0.72, dy = r * 0.48;
                     ctx.beginPath();
-                    ctx.moveTo(x - dx, y - dy);
-                    ctx.lineTo(x + dx, y + dy);
-                    ctx.moveTo(x + dx, y - dy);
-                    ctx.lineTo(x - dx, y + dy);
+                    ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy);
+                    ctx.moveTo(x + dx, y - dy); ctx.lineTo(x - dx, y + dy);
                     ctx.stroke();
                     break;
                 }
                 case "armor": {
-                    // NATO tank oval track
-                    const w = r * 0.72;
-                    const h = r * 0.36;
+                    const w = r * 0.72, h = r * 0.36;
                     ctx.beginPath();
                     ctx.roundRect(x - w, y - h, w * 2, h * 2, h);
                     ctx.stroke();
                     break;
                 }
                 case "vehicle": {
-                    // Wheeled armored vehicle / truck
-                    const w = r * 0.68;
-                    const h = r * 0.34;
+                    const w = r * 0.68, h = r * 0.34;
                     ctx.beginPath();
                     ctx.rect(x - w, y - h * 1.1, w * 2, h * 1.6);
                     ctx.stroke();
@@ -518,34 +817,27 @@
                     break;
                 }
                 case "heli": {
-                    // NATO rotary wing bowtie
-                    const w = r * 0.68;
-                    const h = r * 0.38;
+                    const w = r * 0.68, h = r * 0.38;
                     ctx.beginPath();
-                    ctx.moveTo(x - w, y - h);
-                    ctx.lineTo(x + w, y + h);
-                    ctx.lineTo(x + w, y - h);
-                    ctx.lineTo(x - w, y + h);
+                    ctx.moveTo(x - w, y - h); ctx.lineTo(x + w, y + h);
+                    ctx.lineTo(x + w, y - h); ctx.lineTo(x - w, y + h);
                     ctx.closePath();
                     ctx.fill();
                     break;
                 }
                 case "artillery": {
-                    // NATO artillery solid dot
                     ctx.beginPath();
                     ctx.arc(x, y, r * 0.34, 0, Math.PI * 2);
                     ctx.fill();
                     break;
                 }
                 case "airdef": {
-                    // NATO air defense dome arc
                     ctx.beginPath();
                     ctx.arc(x, y + r * 0.42, r * 0.65, Math.PI, 0);
                     ctx.stroke();
                     break;
                 }
                 case "hq": {
-                    // Command post HQ + flagstaff
                     ctx.font = `800 ${Math.round(r * 0.78)}px Segoe UI, sans-serif`;
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
@@ -557,7 +849,6 @@
                     break;
                 }
                 case "recon": {
-                    // NATO diagonal recon line + dot
                     ctx.beginPath();
                     ctx.moveTo(x - r * 0.72, y + r * 0.48);
                     ctx.lineTo(x + r * 0.72, y - r * 0.48);
@@ -568,7 +859,6 @@
                     break;
                 }
                 case "logistics": {
-                    // Logistics horizontal bar + "LOG"
                     ctx.beginPath();
                     ctx.moveTo(x - r * 0.75, y + r * 0.25);
                     ctx.lineTo(x + r * 0.75, y + r * 0.25);
@@ -580,19 +870,15 @@
                     break;
                 }
                 case "medical": {
-                    // Medical cross
                     const s = r * 0.52;
                     ctx.lineWidth = Math.max(2.4, r * 0.22);
                     ctx.beginPath();
-                    ctx.moveTo(x - s, y);
-                    ctx.lineTo(x + s, y);
-                    ctx.moveTo(x, y - s);
-                    ctx.lineTo(x, y + s);
+                    ctx.moveTo(x - s, y); ctx.lineTo(x + s, y);
+                    ctx.moveTo(x, y - s); ctx.lineTo(x, y + s);
                     ctx.stroke();
                     break;
                 }
                 case "checkpoint": {
-                    // KT badge
                     ctx.font = `800 ${Math.round(r * 0.75)}px Segoe UI, sans-serif`;
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
@@ -600,7 +886,6 @@
                     break;
                 }
                 case "hazard": {
-                    // Warning triangle + !
                     ctx.beginPath();
                     ctx.moveTo(x, y - r * 0.56);
                     ctx.lineTo(x + r * 0.62, y + r * 0.46);
@@ -622,20 +907,54 @@
             ctx.restore();
         }
 
+        function getUnitElevPx(item) {
+            if (!mapState.is3D) return 0;
+            const altM = Number(item.altitudeM || 0);
+            if (altM > 0) {
+                return 24 + Math.min(72, altM / 35);
+            }
+            return 16;
+        }
+
         function drawUnitItem(item, isSelected, isHover, dark) {
-            const [x, y] = geoToScreen(item.lon, item.lat);
+            const [gx, gy] = geoToScreen(item.lon, item.lat, 0);
+            const elevPx = getUnitElevPx(item);
+            const [x, y, persp] = geoToScreen(item.lon, item.lat, elevPx);
             const aff = getAffStyle(item.affiliation);
-            const scale = item.scale || 1.0;
-            const r = 16 * scale;
+            const baseScale = (item.scale || 1.0) * (mapState.is3D ? Math.max(0.75, Math.min(1.2, persp)) : 1.0);
+            const r = 16 * baseScale;
 
             ctx.save();
 
-            // Optional heading arrow
-            if (item.showHeading || (typeof item.rotation === "number" && item.rotation !== 0 && item.showHeading !== false)) {
-                const rad = ((item.rotation || 0) - 90) * DEG2RAD;
+            // 3D Ground anchor shadow + vertical altitude stem
+            if (mapState.is3D) {
+                ctx.beginPath();
+                ctx.ellipse(gx, gy, r * 0.68, r * 0.32, 0, 0, Math.PI * 2);
+                ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.5)" : "rgba(15, 23, 42, 0.28)";
+                ctx.fill();
+
+                ctx.strokeStyle = aff.stroke;
+                ctx.lineWidth = Number(item.altitudeM || 0) > 0 ? 1.6 : 2.0;
+                if (Number(item.altitudeM || 0) > 0) ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(gx, gy);
+                ctx.lineTo(x, y + r * 0.8);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.beginPath();
+                ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = aff.stroke;
+                ctx.fill();
+            }
+
+            // Optional heading arrow (rotated with camera yaw so azimuth stays geographically accurate!)
+            if (item.showHeading) {
+                const effHeading = (Number(item.rotation || 0) - mapState.yawDeg) * DEG2RAD;
+                const rad = effHeading - Math.PI / 2;
                 const len = r * 2.15;
                 const ex = x + Math.cos(rad) * len;
-                const ey = y + Math.sin(rad) * len;
+                const ey = y + Math.sin(rad) * len * (mapState.is3D ? Math.cos(mapState.pitchDeg * DEG2RAD) * 0.85 + 0.25 : 1);
                 ctx.strokeStyle = aff.stroke;
                 ctx.fillStyle = aff.stroke;
                 ctx.lineWidth = 2.4;
@@ -643,14 +962,7 @@
                 ctx.moveTo(x, y);
                 ctx.lineTo(ex, ey);
                 ctx.stroke();
-                // Arrowhead
-                const ah = 8;
-                ctx.beginPath();
-                ctx.moveTo(ex, ey);
-                ctx.lineTo(ex - ah * Math.cos(rad - 0.42), ey - ah * Math.sin(rad - 0.42));
-                ctx.lineTo(ex - ah * Math.cos(rad + 0.42), ey - ah * Math.sin(rad + 0.42));
-                ctx.closePath();
-                ctx.fill();
+                drawArrowhead(x, y, ex, ey, 8.5, aff.stroke);
             }
 
             // Selection / hover halo
@@ -666,13 +978,12 @@
                 ctx.setLineDash([]);
             }
 
-            // Frame shape by NATO affiliation
-            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.95)";
+            // NATO Affiliation Frame
+            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.93)" : "rgba(255, 255, 255, 0.96)";
             ctx.strokeStyle = aff.stroke;
             ctx.lineWidth = 2.3;
 
             if (item.affiliation === "hostile") {
-                // Diamond frame
                 ctx.beginPath();
                 ctx.moveTo(x, y - r * 1.05);
                 ctx.lineTo(x + r * 1.15, y);
@@ -684,7 +995,6 @@
                 ctx.fill();
                 ctx.stroke();
             } else if (item.affiliation === "neutral") {
-                // Square frame
                 ctx.beginPath();
                 ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
                 ctx.fill();
@@ -692,7 +1002,6 @@
                 ctx.fill();
                 ctx.stroke();
             } else if (item.affiliation === "unknown") {
-                // Dashed rounded diamond/circle
                 ctx.beginPath();
                 ctx.arc(x, y, r * 0.95, 0, Math.PI * 2);
                 ctx.fill();
@@ -702,9 +1011,7 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
             } else {
-                // Friendly rounded tactical rectangle
-                const rw = r * 1.15;
-                const rh = r * 0.82;
+                const rw = r * 1.15, rh = r * 0.82;
                 ctx.beginPath();
                 ctx.roundRect(x - rw, y - rh, rw * 2, rh * 2, 4);
                 ctx.fill();
@@ -713,17 +1020,30 @@
                 ctx.stroke();
             }
 
-            // Inner symbol
+            // NATO Echelon mark above frame
+            const echMark = ECHELON_MAP[item.echelon || ""]?.mark || "";
+            if (echMark) {
+                ctx.font = "800 9.5px Consolas, monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "bottom";
+                ctx.lineWidth = 2.6;
+                ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+                ctx.strokeText(echMark, x, y - r * 0.98);
+                ctx.fillStyle = aff.stroke;
+                ctx.fillText(echMark, x, y - r * 0.98);
+            }
+
             drawUnitSymbolInner(item.symbol, x, y, r * 0.9, aff.stroke);
 
-            // Label pill below icon
-            const labelText = item.label || SYMBOL_MAP[item.symbol]?.short || "";
+            // Label pill below icon (+ altitude tag in 3D when > 0m)
+            const altSuffix = mapState.is3D && Number(item.altitudeM || 0) > 0 ? ` • ${item.altitudeM}m` : "";
+            const labelText = (item.label || SYMBOL_MAP[item.symbol]?.short || "") + altSuffix;
             if (labelText) {
-                ctx.font = "700 10.5px Segoe UI, sans-serif";
+                ctx.font = "700 10px Segoe UI, sans-serif";
                 const tw = ctx.measureText(labelText).width;
                 const px = 6;
                 const py = y + r + 11;
-                ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.92)";
+                ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.9)" : "rgba(255, 255, 255, 0.94)";
                 ctx.strokeStyle = aff.stroke;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
@@ -752,15 +1072,28 @@
             ctx.restore();
         }
 
+        function getCircleRimHandleScreen(item) {
+            const radDegLon = (item.radiusKm || 15) / (111.32 * Math.cos(item.lat * DEG2RAD));
+            return geoToScreen(item.lon + radDegLon, item.lat, 0);
+        }
+
         function drawVectorItem(item, isSelected, isHover, dark) {
             const aff = getAffStyle(item.affiliation);
             ctx.save();
 
             if (item.kind === "circle") {
-                const [cx, cy] = geoToScreen(item.lon, item.lat);
-                const radPx = Math.max(8, kmToPixels(item.radiusKm || 15));
+                const radKm = item.radiusKm || 15;
+                const radLat = radKm / 111.32;
+                const radLon = radKm / (111.32 * Math.cos(item.lat * DEG2RAD));
+                const segs = 48;
                 ctx.beginPath();
-                ctx.arc(cx, cy, radPx, 0, Math.PI * 2);
+                for (let s = 0; s <= segs; s++) {
+                    const a = (s / segs) * Math.PI * 2;
+                    const [px, py] = geoToScreen(item.lon + Math.cos(a) * radLon, item.lat + Math.sin(a) * radLat, 0);
+                    if (s === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
                 ctx.fillStyle = aff.fill;
                 ctx.fill();
                 ctx.strokeStyle = isSelected ? "#facc15" : aff.stroke;
@@ -769,19 +1102,39 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
 
-                // Center dot
+                const [cx, cy] = geoToScreen(item.lon, item.lat, 0);
                 ctx.beginPath();
                 ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
                 ctx.fillStyle = aff.stroke;
                 ctx.fill();
 
+                if (isSelected) {
+                    const [hx, hy] = getCircleRimHandleScreen(item);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(hx, hy);
+                    ctx.strokeStyle = "#facc15";
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 3]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+                    ctx.fillStyle = "#facc15";
+                    ctx.fill();
+                    ctx.strokeStyle = "#0f172a";
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                }
+
                 const cap = item.label
-                    ? `${item.label} (${item.radiusKm || 15} km)`
-                    : `Zona • R=${item.radiusKm || 15} km`;
+                    ? `${item.label} (${formatDist(radKm)})`
+                    : `Zona • R=${formatDist(radKm)}`;
                 ctx.font = "700 10.5px Segoe UI, sans-serif";
                 ctx.textAlign = "center";
                 ctx.lineWidth = 3;
-                ctx.strokeStyle = dark ? "rgba(15, 23, 42, 0.9)" : "rgba(255, 255, 255, 0.9)";
+                ctx.strokeStyle = dark ? "rgba(15, 23, 42, 0.9)" : "rgba(255, 255, 255, 0.92)";
                 ctx.strokeText(cap, cx, cy - 8);
                 ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
                 ctx.fillText(cap, cx, cy - 8);
@@ -790,12 +1143,11 @@
             }
 
             if (item.kind === "label") {
-                const [lx, ly] = geoToScreen(item.lon, item.lat);
+                const [lx, ly] = geoToScreen(item.lon, item.lat, mapState.is3D ? 10 : 0);
                 const txt = item.label || "Bilješka";
                 ctx.font = "700 11.5px Segoe UI, sans-serif";
                 const tw = ctx.measureText(txt).width;
-                const w = tw + 16;
-                const h = 24;
+                const w = tw + 16, h = 24;
                 ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.96)";
                 ctx.strokeStyle = isSelected ? "#facc15" : aff.stroke;
                 ctx.lineWidth = isSelected ? 2.5 : 1.8;
@@ -811,11 +1163,8 @@
                 return;
             }
 
-            const pts = (item.points || []).map((p) => geoToScreen(p[0], p[1]));
-            if (pts.length < 2) {
-                ctx.restore();
-                return;
-            }
+            const pts = (item.points || []).map((p) => geoToScreen(p[0], p[1], 0));
+            if (pts.length < 2) { ctx.restore(); return; }
 
             if (item.kind === "zone") {
                 ctx.beginPath();
@@ -841,7 +1190,6 @@
                     ctx.fillText(item.label, cx, cy);
                 }
             } else {
-                // arrow or line
                 ctx.beginPath();
                 pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
                 ctx.strokeStyle = isSelected ? "#facc15" : aff.stroke;
@@ -858,19 +1206,6 @@
                     drawArrowhead(pPrev[0], pPrev[1], pLast[0], pLast[1], 14, isSelected ? "#facc15" : aff.stroke);
                 }
 
-                // Vertices when selected
-                if (isSelected) {
-                    pts.forEach((p) => {
-                        ctx.beginPath();
-                        ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
-                        ctx.fillStyle = "#facc15";
-                        ctx.fill();
-                        ctx.strokeStyle = "#0f172a";
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                    });
-                }
-
                 if (item.label) {
                     const mid = pts[Math.floor(pts.length / 2)];
                     ctx.font = "700 10.5px Segoe UI, sans-serif";
@@ -882,20 +1217,86 @@
                     ctx.fillText(item.label, mid[0], mid[1] - 10);
                 }
             }
+
+            // Draggable vertex handles when selected
+            if (isSelected) {
+                pts.forEach((p) => {
+                    ctx.beginPath();
+                    ctx.arc(p[0], p[1], 5.2, 0, Math.PI * 2);
+                    ctx.fillStyle = "#facc15";
+                    ctx.fill();
+                    ctx.strokeStyle = "#0f172a";
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                });
+            }
+            ctx.restore();
+        }
+
+        function drawMeasurePath(geoPts, isLive, dark) {
+            if (!geoPts || geoPts.length < 2) return;
+            const pts = geoPts.map((p) => geoToScreen(p[0], p[1], 0));
+            ctx.save();
+            ctx.beginPath();
+            pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+            ctx.strokeStyle = "#eab308";
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash(isLive ? [6, 4] : [8, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            pts.forEach((p) => {
+                ctx.beginPath();
+                ctx.arc(p[0], p[1], 4.2, 0, Math.PI * 2);
+                ctx.fillStyle = "#eab308";
+                ctx.fill();
+                ctx.strokeStyle = "#0f172a";
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+            });
+
+            let totalKm = 0;
+            for (let i = 1; i < geoPts.length; i++) {
+                totalKm += haversineKm(geoPts[i - 1][0], geoPts[i - 1][1], geoPts[i][0], geoPts[i][1]);
+            }
+            const lastA = geoPts[geoPts.length - 2];
+            const lastB = geoPts[geoPts.length - 1];
+            const az = bearingDeg(lastA[0], lastA[1], lastB[0], lastB[1]);
+            const tip = `${formatDist(totalKm)} • Az ${Math.round(az)}° (${cardinalFromDeg(az)})`;
+            const endPt = pts[pts.length - 1];
+            ctx.font = "700 11px Consolas, monospace";
+            const tw = ctx.measureText(tip).width;
+            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.94)" : "rgba(15, 23, 42, 0.9)";
+            ctx.beginPath();
+            ctx.roundRect(endPt[0] + 10, endPt[1] - 24, tw + 14, 20, 5);
+            ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(tip, endPt[0] + 17, endPt[1] - 14);
             ctx.restore();
         }
 
         function drawDraftOverlay(dark) {
+            // Persisted last measurement (until cleared)
+            if (mapState.lastMeasurePoints.length >= 2 && mapState.draftPoints.length === 0) {
+                drawMeasurePath(mapState.lastMeasurePoints, false, dark);
+            }
             if (mapState.draftPoints.length === 0) return;
-            const pts = mapState.draftPoints.map((p) => geoToScreen(p[0], p[1]));
-            const cursorScreen = mapState.cursorGeo ? geoToScreen(mapState.cursorGeo[0], mapState.cursorGeo[1]) : null;
+
+            const isMeasure = mapState.tool === "measure";
+            if (isMeasure) {
+                const geoPts = mapState.cursorGeo ? [...mapState.draftPoints, mapState.cursorGeo] : mapState.draftPoints;
+                drawMeasurePath(geoPts, true, dark);
+                return;
+            }
+
+            const pts = mapState.draftPoints.map((p) => geoToScreen(p[0], p[1], 0));
+            const cursorScreen = mapState.cursorGeo ? geoToScreen(mapState.cursorGeo[0], mapState.cursorGeo[1], 0) : null;
             const allPts = cursorScreen ? [...pts, cursorScreen] : pts;
 
             ctx.save();
-            const isMeasure = mapState.tool === "measure";
             const aff = getAffStyle(mapState.activeAffiliation);
-            const strokeColor = isMeasure ? "#eab308" : aff.stroke;
-
             ctx.beginPath();
             allPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
             if (mapState.tool === "zone" && allPts.length >= 3) {
@@ -903,7 +1304,7 @@
                 ctx.fillStyle = aff.fill;
                 ctx.fill();
             }
-            ctx.strokeStyle = strokeColor;
+            ctx.strokeStyle = aff.stroke;
             ctx.lineWidth = 2.6;
             ctx.setLineDash([6, 4]);
             ctx.stroke();
@@ -913,22 +1314,21 @@
                 drawArrowhead(
                     allPts[allPts.length - 2][0], allPts[allPts.length - 2][1],
                     allPts[allPts.length - 1][0], allPts[allPts.length - 1][1],
-                    13, strokeColor
+                    13, aff.stroke
                 );
             }
 
             pts.forEach((p) => {
                 ctx.beginPath();
                 ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = strokeColor;
+                ctx.fillStyle = aff.stroke;
                 ctx.fill();
                 ctx.strokeStyle = "#ffffff";
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
             });
 
-            // Live distance + azimuth tooltip for measure / arrow / line
-            if (allPts.length >= 2 && (isMeasure || mapState.tool === "arrow" || mapState.tool === "line")) {
+            if (allPts.length >= 2 && (mapState.tool === "arrow" || mapState.tool === "line")) {
                 const geoPts = mapState.cursorGeo ? [...mapState.draftPoints, mapState.cursorGeo] : mapState.draftPoints;
                 let totalKm = 0;
                 for (let i = 1; i < geoPts.length; i++) {
@@ -937,11 +1337,11 @@
                 const lastA = geoPts[geoPts.length - 2];
                 const lastB = geoPts[geoPts.length - 1];
                 const az = bearingDeg(lastA[0], lastA[1], lastB[0], lastB[1]);
-                const tip = `${totalKm.toFixed(1)} km • Az ${Math.round(az)}°`;
+                const tip = `${formatDist(totalKm)} • Az ${Math.round(az)}°`;
                 const endPt = allPts[allPts.length - 1];
-                ctx.font = "700 11px Consolas, monospace";
+                ctx.font = "700 10.5px Consolas, monospace";
                 const tw = ctx.measureText(tip).width;
-                ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.92)" : "rgba(15, 23, 42, 0.88)";
+                ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
                 ctx.beginPath();
                 ctx.roundRect(endPt[0] + 10, endPt[1] - 24, tw + 14, 20, 5);
                 ctx.fill();
@@ -950,30 +1350,30 @@
                 ctx.textBaseline = "middle";
                 ctx.fillText(tip, endPt[0] + 17, endPt[1] - 14);
             }
-
             ctx.restore();
         }
 
         function drawHudOverlay(dark) {
-            // Dynamic Scale Bar (bottom-left)
-            const targetPx = 110;
-            const pxPerKm = kmToPixels(1);
-            const rawKm = targetPx / Math.max(pxPerKm, 0.001);
-            const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200];
-            let bestKm = steps[steps.length - 1];
-            for (const s of steps) {
+            // Dynamic Scale Bar (50 m up to 200 km!)
+            const targetPx = 105;
+            const pxPerKm = kmToPixelsAtCenter(1);
+            const rawKm = targetPx / Math.max(pxPerKm, 0.0001);
+            const stepsKm = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200];
+            let bestKm = stepsKm[stepsKm.length - 1];
+            for (const s of stepsKm) {
                 if (s >= rawKm * 0.65) {
                     bestKm = s;
                     break;
                 }
             }
-            const barPx = bestKm * pxPerKm;
+            const barPx = Math.max(24, Math.min(180, bestKm * pxPerKm));
+            const scaleText = bestKm < 1 ? `${Math.round(bestKm * 1000)} m` : `${bestKm} km`;
 
             ctx.save();
             const bx = 14;
             const by = mapState.cssH - 34;
-            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.86)";
-            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.25)" : "rgba(15, 23, 42, 0.14)";
+            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.82)" : "rgba(255, 255, 255, 0.88)";
+            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.28)" : "rgba(15, 23, 42, 0.16)";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.roundRect(bx - 6, by - 22, barPx + 66, 28, 6);
@@ -992,31 +1392,49 @@
             ctx.font = "700 10px Consolas, monospace";
             ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
             ctx.textAlign = "left";
-            ctx.fillText(`${bestKm} km`, bx + barPx + 8, by - 2);
+            ctx.fillText(scaleText, bx + barPx + 8, by - 2);
 
-            // Compass N indicator (top-right)
+            // Rotating Compass N indicator (reflects 3D yawDeg!)
             const nx = mapState.cssW - 28;
             const ny = 28;
-            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.86)";
+            ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.9)";
             ctx.beginPath();
-            ctx.arc(nx, ny, 16, 0, Math.PI * 2);
+            ctx.arc(nx, ny, 17, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.3)" : "rgba(15, 23, 42, 0.16)";
+            ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.35)" : "rgba(15, 23, 42, 0.18)";
             ctx.lineWidth = 1;
             ctx.stroke();
 
+            ctx.save();
+            ctx.translate(nx, ny);
+            ctx.rotate(-mapState.yawDeg * DEG2RAD);
             ctx.fillStyle = "#ef4444";
             ctx.beginPath();
-            ctx.moveTo(nx, ny - 11);
-            ctx.lineTo(nx + 4, ny - 2);
-            ctx.lineTo(nx - 4, ny - 2);
+            ctx.moveTo(0, -12);
+            ctx.lineTo(4.2, -2);
+            ctx.lineTo(-4.2, -2);
             ctx.closePath();
             ctx.fill();
+            ctx.fillStyle = dark ? "#94a3b8" : "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(0, 12);
+            ctx.lineTo(3.5, 2);
+            ctx.lineTo(-3.5, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
 
-            ctx.font = "800 9px Segoe UI, sans-serif";
+            ctx.font = "800 8.5px Segoe UI, sans-serif";
             ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
             ctx.textAlign = "center";
-            ctx.fillText("N", nx, ny + 9);
+            ctx.fillText("N", nx, ny + 3);
+
+            if (mapState.is3D) {
+                ctx.font = "700 9px Consolas, monospace";
+                ctx.fillStyle = dark ? "#4ade80" : "#15803d";
+                ctx.textAlign = "right";
+                ctx.fillText(`3D • Nagib ${Math.round(mapState.pitchDeg)}° • Rot ${Math.round(((mapState.yawDeg % 360) + 360) % 360)}°`, mapState.cssW - 52, 31);
+            }
             ctx.restore();
         }
 
@@ -1027,18 +1445,24 @@
 
             drawCroatiaBase(dark);
 
-            // Draw zones & circles first (underneath lines & units)
             const order = { zone: 1, circle: 1, line: 2, arrow: 2, label: 3, unit: 4 };
-            const sorted = [...mapState.items].sort((a, b) => (order[a.kind] || 2) - (order[b.kind] || 2));
+            const sorted = [...mapState.items].sort((a, b) => {
+                const od = (order[a.kind] || 2) - (order[b.kind] || 2);
+                if (od !== 0) return od;
+                // Back-to-front painter's order in 3D for units
+                if (mapState.is3D && a.kind === "unit" && b.kind === "unit") {
+                    const [, ay] = geoToScreen(a.lon, a.lat, 0);
+                    const [, by] = geoToScreen(b.lon, b.lat, 0);
+                    return ay - by;
+                }
+                return 0;
+            });
 
             for (const item of sorted) {
                 const sel = item.id === mapState.selectedId;
                 const hov = item.id === mapState.hoverId;
-                if (item.kind === "unit") {
-                    drawUnitItem(item, sel, hov, dark);
-                } else {
-                    drawVectorItem(item, sel, hov, dark);
-                }
+                if (item.kind === "unit") drawUnitItem(item, sel, hov, dark);
+                else drawVectorItem(item, sel, hov, dark);
             }
 
             drawDraftOverlay(dark);
@@ -1047,42 +1471,56 @@
             updateStatusReadout();
         }
 
-        // ==================== HIT TESTING ====================
+        // ==================== HIT TESTING (2D + 3D + HANDLES) ====================
+
+        function hitTestSelectedHandle(sx, sy) {
+            if (!mapState.selectedId) return null;
+            const sel = mapState.items.find((it) => it.id === mapState.selectedId);
+            if (!sel) return null;
+            if (sel.kind === "circle") {
+                const [hx, hy] = getCircleRimHandleScreen(sel);
+                if (Math.hypot(sx - hx, sy - hy) <= 10) return { type: "circle-radius", item: sel };
+            }
+            if (Array.isArray(sel.points)) {
+                for (let idx = 0; idx < sel.points.length; idx++) {
+                    const [vx, vy] = geoToScreen(sel.points[idx][0], sel.points[idx][1], 0);
+                    if (Math.hypot(sx - vx, sy - vy) <= 10) return { type: "vertex", item: sel, vertexIdx: idx };
+                }
+            }
+            return null;
+        }
 
         function hitTestItem(sx, sy) {
-            // Check units and labels first (topmost)
             for (let i = mapState.items.length - 1; i >= 0; i--) {
                 const it = mapState.items[i];
                 if (it.kind === "unit") {
-                    const [x, y] = geoToScreen(it.lon, it.lat);
+                    const [x, y] = geoToScreen(it.lon, it.lat, getUnitElevPx(it));
                     const r = 18 * (it.scale || 1.0);
-                    if (Math.hypot(sx - x, sy - y) <= r + 4) return it;
+                    if (Math.hypot(sx - x, sy - y) <= r + 5) return it;
                 } else if (it.kind === "label") {
-                    const [x, y] = geoToScreen(it.lon, it.lat);
+                    const [x, y] = geoToScreen(it.lon, it.lat, mapState.is3D ? 10 : 0);
                     if (Math.abs(sx - x) <= 56 && Math.abs(sy - y) <= 15) return it;
                 }
             }
-            // Check arrows & lines
             for (let i = mapState.items.length - 1; i >= 0; i--) {
                 const it = mapState.items[i];
                 if (it.kind === "arrow" || it.kind === "line") {
-                    const pts = (it.points || []).map((p) => geoToScreen(p[0], p[1]));
+                    const pts = (it.points || []).map((p) => geoToScreen(p[0], p[1], 0));
                     for (let k = 1; k < pts.length; k++) {
-                        if (pointToSegmentDistSq(sx, sy, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]) <= 100) {
+                        if (pointToSegmentDistSq(sx, sy, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]) <= 110) {
                             return it;
                         }
                     }
                 }
             }
-            // Check circles & zones
             for (let i = mapState.items.length - 1; i >= 0; i--) {
                 const it = mapState.items[i];
                 if (it.kind === "circle") {
-                    const [cx, cy] = geoToScreen(it.lon, it.lat);
-                    const radPx = Math.max(8, kmToPixels(it.radiusKm || 15));
-                    if (Math.hypot(sx - cx, sy - cy) <= radPx + 4) return it;
+                    const [lon, lat] = screenToGeo(sx, sy);
+                    const distKm = haversineKm(it.lon, it.lat, lon, lat);
+                    if (distKm <= (it.radiusKm || 15) * 1.08) return it;
                 } else if (it.kind === "zone") {
-                    const pts = (it.points || []).map((p) => geoToScreen(p[0], p[1]));
+                    const pts = (it.points || []).map((p) => geoToScreen(p[0], p[1], 0));
                     if (pts.length >= 3 && pointInPolygon(sx, sy, pts)) return it;
                 }
             }
@@ -1094,6 +1532,9 @@
         function finishDraft() {
             const pts = mapState.draftPoints;
             if (mapState.tool === "measure") {
+                if (pts.length >= 2) {
+                    mapState.lastMeasurePoints = [...pts];
+                }
                 mapState.draftPoints = [];
                 render();
                 return;
@@ -1117,6 +1558,7 @@
                     points: pts.map((p) => [Math.round(p[0] * 100000) / 100000, Math.round(p[1] * 100000) / 100000])
                 };
                 mapState.selectedId = newItem.id;
+                pushUndo({ type: "create", nextItem: JSON.parse(JSON.stringify(newItem)) });
                 onUpsertItem(newItem);
             }
             mapState.draftPoints = [];
@@ -1125,13 +1567,12 @@
         }
 
         function cancelDraft() {
-            if (mapState.draftPoints.length > 0) {
-                mapState.draftPoints = [];
-                render();
-            }
+            mapState.draftPoints = [];
+            mapState.lastMeasurePoints = [];
+            render();
         }
 
-        // ==================== MOUSE & WHEEL EVENTS ====================
+        // ==================== MOUSE & KEYBOARD EVENTS ====================
 
         function getCanvasPoint(e) {
             const rect = canvas.getBoundingClientRect();
@@ -1141,7 +1582,7 @@
         canvas.addEventListener("wheel", (e) => {
             e.preventDefault();
             const [sx, sy] = getCanvasPoint(e);
-            const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+            const factor = e.deltaY < 0 ? 1.24 : 1 / 1.24;
             zoomAt(factor, sx, sy);
         }, { passive: false });
 
@@ -1149,11 +1590,28 @@
             const [sx, sy] = getCanvasPoint(e);
             const [lon, lat] = screenToGeo(sx, sy);
 
-            // Middle click or right click starts pan
+            // Click on compass resets north (yaw = 0)
+            if (e.button === 0 && Math.hypot(sx - (mapState.cssW - 28), sy - 28) <= 18) {
+                mapState.yawDeg = 0;
+                sync3DControlsUI();
+                render();
+                return;
+            }
+
+            // Right-drag or Shift+Left-drag in 3D mode orbits/tilts 3D camera!
+            if ((e.button === 2 || (e.button === 0 && e.shiftKey)) && mapState.is3D && mapState.draftPoints.length === 0) {
+                isRotatingCam = true;
+                dragStartScreen = [sx, sy];
+                dragStartCam = { yaw: mapState.yawDeg, pitch: mapState.pitchDeg };
+                canvas.style.cursor = "grabbing";
+                return;
+            }
+
             if (e.button === 1 || e.button === 2) {
                 isPanning = true;
                 dragStartScreen = [sx, sy];
-                dragStartCenter = [mapState.centerLon, mapState.centerLat];
+                dragStartGeo = [lon, lat];
+                dragStartCam = { lon: mapState.centerLon, lat: mapState.centerLat };
                 canvas.style.cursor = "grabbing";
                 return;
             }
@@ -1162,14 +1620,38 @@
             const perms = getPermissions();
 
             if (mapState.tool === "select") {
+                // 1) Check selected vertex or circle radius handle first
+                if (perms.canEdit) {
+                    const handle = hitTestSelectedHandle(sx, sy);
+                    if (handle) {
+                        isDraggingItem = true;
+                        dragMoved = false;
+                        dragStartScreen = [sx, sy];
+                        dragStartGeo = [lon, lat];
+                        dragItemOrig = JSON.parse(JSON.stringify(handle.item));
+                        if (handle.type === "vertex") {
+                            dragVertexIdx = handle.vertexIdx;
+                            isDraggingCircleRadius = false;
+                        } else if (handle.type === "circle-radius") {
+                            isDraggingCircleRadius = true;
+                            dragVertexIdx = -1;
+                        }
+                        return;
+                    }
+                }
+
+                // 2) Check item hit
                 const hit = hitTestItem(sx, sy);
                 if (hit) {
                     mapState.selectedId = hit.id;
                     syncInspectorPanel();
                     if (perms.canEdit) {
                         isDraggingItem = true;
+                        dragVertexIdx = -1;
+                        isDraggingCircleRadius = false;
                         dragMoved = false;
                         dragStartScreen = [sx, sy];
+                        dragStartGeo = [lon, lat];
                         dragItemOrig = JSON.parse(JSON.stringify(hit));
                     }
                     render();
@@ -1178,7 +1660,8 @@
                     syncInspectorPanel();
                     isPanning = true;
                     dragStartScreen = [sx, sy];
-                    dragStartCenter = [mapState.centerLon, mapState.centerLat];
+                    dragStartGeo = [lon, lat];
+                    dragStartCam = { lon: mapState.centerLon, lat: mapState.centerLat };
                     canvas.style.cursor = "grabbing";
                     render();
                 }
@@ -1186,13 +1669,14 @@
             }
 
             if (mapState.tool === "measure") {
+                mapState.lastMeasurePoints = [];
                 mapState.draftPoints.push([lon, lat]);
                 render();
                 return;
             }
 
             if (!perms.canEdit) {
-                onAlert("Uređivanje taktičke karte trenutno je ograničeno na Zapovjednika i Administratora.", "Ovlasti karte");
+                onAlert("Uređivanje taktičke karte trenutno je zaključano na Zapovjednika i Administratora.", "Ovlasti karte");
                 return;
             }
 
@@ -1202,6 +1686,7 @@
                     id: `map-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
                     kind: "unit",
                     symbol: mapState.activeSymbol,
+                    echelon: "",
                     affiliation: mapState.activeAffiliation,
                     label: symMeta.short,
                     notes: "",
@@ -1209,9 +1694,11 @@
                     lat,
                     rotation: 0,
                     scale: 1.0,
-                    showHeading: false
+                    showHeading: false,
+                    altitudeM: mapState.activeSymbol === "heli" ? 400 : 0
                 };
                 mapState.selectedId = newItem.id;
+                pushUndo({ type: "create", nextItem: JSON.parse(JSON.stringify(newItem)) });
                 onUpsertItem(newItem);
                 syncInspectorPanel();
                 render();
@@ -1219,6 +1706,7 @@
             }
 
             if (mapState.tool === "circle") {
+                const autoRad = Math.max(0.2, Math.round((28 / mapState.zoom) * 10) / 10);
                 const newItem = {
                     id: `map-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
                     kind: "circle",
@@ -1227,10 +1715,11 @@
                     notes: "",
                     lon,
                     lat,
-                    radiusKm: Math.max(2, Math.round(25 / Math.sqrt(mapState.zoom))),
+                    radiusKm: Math.min(200, autoRad),
                     dashed: mapState.activeDashed
                 };
                 mapState.selectedId = newItem.id;
+                pushUndo({ type: "create", nextItem: JSON.parse(JSON.stringify(newItem)) });
                 onUpsertItem(newItem);
                 syncInspectorPanel();
                 render();
@@ -1248,6 +1737,7 @@
                     lat
                 };
                 mapState.selectedId = newItem.id;
+                pushUndo({ type: "create", nextItem: JSON.parse(JSON.stringify(newItem)) });
                 onUpsertItem(newItem);
                 syncInspectorPanel();
                 render();
@@ -1262,35 +1752,63 @@
 
         canvas.addEventListener("mousemove", (e) => {
             const [sx, sy] = getCanvasPoint(e);
-            const [lon, lat] = screenToGeo(sx, sy);
-            mapState.cursorGeo = [lon, lat];
-            mapState.cursorCounty = findCountyAtGeo(lon, lat);
 
-            if (isPanning && dragStartScreen && dragStartCenter) {
-                const pxPerDeg = getBaseScale() * mapState.zoom;
+            if (isRotatingCam && dragStartScreen && dragStartCam) {
                 const dx = sx - dragStartScreen[0];
                 const dy = sy - dragStartScreen[1];
-                mapState.centerLon = dragStartCenter[0] - dx / (COS_LAT * pxPerDeg);
-                mapState.centerLat = dragStartCenter[1] + dy / pxPerDeg;
+                mapState.yawDeg = ((dragStartCam.yaw + dx * 0.45) % 360 + 360) % 360;
+                mapState.pitchDeg = Math.max(18, Math.min(64, dragStartCam.pitch - dy * 0.28));
+                sync3DControlsUI();
                 render();
                 return;
             }
 
-            if (isDraggingItem && dragItemOrig && dragStartScreen) {
+            if (isPanning && dragStartScreen && dragStartCam) {
+                // Compute pan directly in rotated ground plane so panning works accurately in BOTH 2D & 3D!
                 const pxPerDeg = getBaseScale() * mapState.zoom;
                 const dx = sx - dragStartScreen[0];
-                const dy = sy - dragStartScreen[1];
-                if (Math.hypot(dx, dy) > 3) dragMoved = true;
+                const dy = (sy - dragStartScreen[1]) / (mapState.is3D ? Math.max(0.42, Math.cos(mapState.pitchDeg * DEG2RAD)) : 1);
+                const yawRad = -mapState.yawDeg * DEG2RAD;
+                const cosY = Math.cos(yawRad);
+                const sinY = Math.sin(yawRad);
+                const gx = dx * cosY + dy * sinY;
+                const gy = -dx * sinY + dy * cosY;
+                mapState.centerLon = dragStartCam.lon - gx / (COS_LAT * pxPerDeg);
+                mapState.centerLat = dragStartCam.lat + gy / pxPerDeg;
+                render();
+                return;
+            }
 
-                const dLon = dx / (COS_LAT * pxPerDeg);
-                const dLat = -dy / pxPerDeg;
+            const [lon, lat] = screenToGeo(sx, sy);
+            mapState.cursorGeo = [lon, lat];
+            mapState.cursorCounty = findCountyAtGeo(lon, lat);
+
+            if (isDraggingItem && dragItemOrig && dragStartGeo) {
+                const dxPx = sx - dragStartScreen[0];
+                const dyPx = sy - dragStartScreen[1];
+                if (Math.hypot(dxPx, dyPx) > 3) dragMoved = true;
+
                 const item = mapState.items.find((it) => it.id === dragItemOrig.id);
                 if (item) {
-                    if (item.kind === "unit" || item.kind === "circle" || item.kind === "label") {
-                        item.lon = dragItemOrig.lon + dLon;
-                        item.lat = dragItemOrig.lat + dLat;
-                    } else if (Array.isArray(dragItemOrig.points)) {
-                        item.points = dragItemOrig.points.map((p) => [p[0] + dLon, p[1] + dLat]);
+                    if (isDraggingCircleRadius && item.kind === "circle") {
+                        const distKm = Math.max(0.1, Math.min(300, haversineKm(item.lon, item.lat, lon, lat)));
+                        item.radiusKm = Math.round(distKm * 100) / 100;
+                        const radInput = document.getElementById("mapEditRadius");
+                        if (radInput) radInput.value = String(item.radiusKm);
+                    } else if (dragVertexIdx >= 0 && Array.isArray(item.points)) {
+                        item.points[dragVertexIdx] = [
+                            Math.round(lon * 100000) / 100000,
+                            Math.round(lat * 100000) / 100000
+                        ];
+                    } else {
+                        const dLon = lon - dragStartGeo[0];
+                        const dLat = lat - dragStartGeo[1];
+                        if (item.kind === "unit" || item.kind === "circle" || item.kind === "label") {
+                            item.lon = dragItemOrig.lon + dLon;
+                            item.lat = dragItemOrig.lat + dLat;
+                        } else if (Array.isArray(dragItemOrig.points)) {
+                            item.points = dragItemOrig.points.map((p) => [p[0] + dLon, p[1] + dLat]);
+                        }
                     }
                     render();
                 }
@@ -1298,6 +1816,12 @@
             }
 
             if (mapState.tool === "select") {
+                const handle = hitTestSelectedHandle(sx, sy);
+                if (handle) {
+                    canvas.style.cursor = handle.type === "circle-radius" ? "ew-resize" : "crosshair";
+                    updateStatusReadout();
+                    return;
+                }
                 const hit = hitTestItem(sx, sy);
                 const nextHover = hit ? hit.id : null;
                 canvas.style.cursor = hit ? "move" : "grab";
@@ -1309,30 +1833,42 @@
                 }
             } else {
                 canvas.style.cursor = "crosshair";
-                if (mapState.draftPoints.length > 0) {
-                    render();
-                } else {
-                    updateStatusReadout();
-                }
+                if (mapState.draftPoints.length > 0) render();
+                else updateStatusReadout();
             }
         });
 
         window.addEventListener("mouseup", () => {
+            if (isRotatingCam) {
+                isRotatingCam = false;
+                dragStartScreen = null;
+                dragStartCam = null;
+                canvas.style.cursor = mapState.tool === "select" ? "grab" : "crosshair";
+            }
             if (isPanning) {
                 isPanning = false;
                 dragStartScreen = null;
-                dragStartCenter = null;
+                dragStartCam = null;
+                dragStartGeo = null;
                 canvas.style.cursor = mapState.tool === "select" ? "grab" : "crosshair";
             }
             if (isDraggingItem && dragItemOrig) {
                 const movedItem = mapState.items.find((it) => it.id === dragItemOrig.id);
                 if (dragMoved && movedItem) {
+                    pushUndo({
+                        type: "update",
+                        prevItem: JSON.parse(JSON.stringify(dragItemOrig)),
+                        nextItem: JSON.parse(JSON.stringify(movedItem))
+                    });
                     onUpsertItem(movedItem);
                     syncInspectorPanel();
                 }
                 isDraggingItem = false;
+                dragVertexIdx = -1;
+                isDraggingCircleRadius = false;
                 dragItemOrig = null;
                 dragStartScreen = null;
+                dragStartGeo = null;
                 dragMoved = false;
             }
         });
@@ -1340,19 +1876,14 @@
         canvas.addEventListener("dblclick", (e) => {
             if (mapState.draftPoints.length > 0) {
                 e.preventDefault();
-                // Remove duplicate point added by the 2nd click of dblclick
-                if (mapState.draftPoints.length > 2) {
-                    mapState.draftPoints.pop();
-                }
+                if (mapState.draftPoints.length > 2) mapState.draftPoints.pop();
                 finishDraft();
             }
         });
 
         canvas.addEventListener("contextmenu", (e) => {
             e.preventDefault();
-            if (mapState.draftPoints.length > 0) {
-                finishDraft();
-            }
+            if (mapState.draftPoints.length > 0) finishDraft();
         });
 
         window.addEventListener("keydown", (e) => {
@@ -1361,24 +1892,40 @@
             const tag = (document.activeElement?.tagName || "").toLowerCase();
             if (tag === "input" || tag === "textarea" || tag === "select") return;
 
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+                e.preventDefault();
+                performUndo();
+                return;
+            }
             if (e.key === "Escape") {
-                if (mapState.draftPoints.length > 0) {
-                    cancelDraft();
-                } else {
-                    setTool("select");
-                }
+                if (mapState.draftPoints.length > 0 || mapState.lastMeasurePoints.length > 0) cancelDraft();
+                else setTool("select");
             } else if (e.key === "Enter" && mapState.draftPoints.length > 0) {
                 finishDraft();
             } else if ((e.key === "Delete" || e.key === "Backspace") && mapState.selectedId) {
                 if (getPermissions().canEdit) {
+                    const target = mapState.items.find((it) => it.id === mapState.selectedId);
+                    if (target) pushUndo({ type: "delete", prevItem: JSON.parse(JSON.stringify(target)) });
                     onDeleteItem(mapState.selectedId);
                     mapState.selectedId = null;
                     syncInspectorPanel();
                 }
+            } else if (mapState.is3D && (e.key === "q" || e.key === "Q")) {
+                mapState.yawDeg = (mapState.yawDeg - 10 + 360) % 360;
+                sync3DControlsUI();
+                render();
+            } else if (mapState.is3D && (e.key === "e" || e.key === "E")) {
+                mapState.yawDeg = (mapState.yawDeg + 10) % 360;
+                sync3DControlsUI();
+                render();
+            } else if (e.key === "+" || e.key === "=") {
+                zoomAt(1.3);
+            } else if (e.key === "-") {
+                zoomAt(1 / 1.3);
             }
         });
 
-        // ==================== UI BINDINGS ====================
+        // ==================== UI BINDINGS & INSPECTOR ====================
 
         function setTool(nextTool) {
             mapState.tool = nextTool;
@@ -1421,46 +1968,52 @@
         function updateStatusReadout() {
             const coordEl = document.getElementById("mapCoordsReadout");
             if (coordEl) {
+                const zoomTxt = mapState.zoom >= 10 ? `${Math.round(mapState.zoom)}×` : `${mapState.zoom.toFixed(1)}×`;
+                const modeTxt = mapState.is3D ? "3D" : "2D";
                 if (mapState.cursorGeo) {
                     const [lon, lat] = mapState.cursorGeo;
                     const countyTxt = mapState.cursorCounty ? ` • ${mapState.cursorCounty}` : "";
-                    coordEl.textContent = `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E${countyTxt} • Zoom ${mapState.zoom.toFixed(1)}×`;
+                    coordEl.textContent = `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E${countyTxt} • ${modeTxt} ${zoomTxt}`;
                 } else {
-                    coordEl.textContent = `Republika Hrvatska (WGS84) • Zoom ${mapState.zoom.toFixed(1)}×`;
+                    coordEl.textContent = `Republika Hrvatska (WGS84) • ${modeTxt} ${zoomTxt}`;
                 }
             }
 
             const hintEl = document.getElementById("mapToolHint");
             if (hintEl) {
                 const hints = {
-                    select: "Kliknite oznaku za uređivanje ili povucite za premještanje • Povucite praznu kartu za pomicanje • Kotačić za zumiranje",
+                    select: mapState.is3D
+                        ? "Klik za uređivanje • Povuci oznaku/vrh • Desni klik ili Shift+povlačenje za 3D rotaciju (Q/E) • Kotačić za max zoom"
+                        : "Klik na oznaku za uređivanje ili povuci vrh/oznaku • Kotačić za zoom do 250× (50 m) • Ctrl+Z poništi",
                     unit: `Kliknite na kartu za postavljanje: ${SYMBOL_MAP[mapState.activeSymbol]?.label || "Jedinica"} (${AFFILIATIONS[mapState.activeAffiliation]?.label})`,
                     arrow: "Klikajte točke smjera kretanja • Dvoklik, desni klik ili Enter za završetak strelice",
                     line: "Klikajte točke linije bojišnice / faze • Dvoklik, desni klik ili Enter za završetak",
                     zone: "Klikajte vrhove zone / sektora (min. 3 točke) • Dvoklik ili Enter za zatvaranje poligona",
-                    circle: "Kliknite na kartu za postavljanje kružne zone / dometa (radijus možete urediti desno)",
+                    circle: "Kliknite na kartu za kružnu zonu / domet • Rubni žuti krug možete povlačiti za promjenu radijusa",
                     label: "Kliknite na kartu za dodavanje tekstualne taktičke bilješke",
-                    measure: "Klikajte točke za mjerenje udaljenosti (km) i azimuta (°) • Esc za poništavanje"
+                    measure: "Klikajte točke za mjerenje udaljenosti (m/km) i azimuta (°) • Enter zadrži • Esc očisti"
                 };
                 hintEl.textContent = hints[mapState.tool] || "";
             }
 
             const countEl = document.getElementById("mapItemsCountBadge");
-            if (countEl) {
-                countEl.textContent = `${mapState.items.length} oznaka`;
-            }
+            if (countEl) countEl.textContent = `${mapState.items.length} oznaka`;
 
+            const perms = getPermissions();
             const permBtn = document.getElementById("mapTogglePermBtn");
             if (permBtn) {
-                const { isCommanderOrAdmin } = getPermissions();
-                permBtn.style.display = isCommanderOrAdmin ? "inline-flex" : "none";
+                permBtn.style.display = perms.isCommanderOrAdmin ? "inline-flex" : "none";
                 permBtn.textContent = mapState.allowAllEdit ? "🔓 Uređuju: Svi" : "🔒 Uređuju: Samo ADM/ZAP";
             }
-
+            const readOnlyPill = document.getElementById("mapReadOnlyBadge");
+            if (readOnlyPill) {
+                readOnlyPill.style.display = !perms.canEdit ? "inline-flex" : "none";
+            }
             const clearBtn = document.getElementById("mapClearAllBtn");
             if (clearBtn) {
-                clearBtn.style.display = getPermissions().isCommanderOrAdmin ? "inline-flex" : "none";
+                clearBtn.style.display = perms.isCommanderOrAdmin ? "inline-flex" : "none";
             }
+            syncUndoButton();
         }
 
         function syncInspectorPanel() {
@@ -1471,7 +2024,7 @@
 
             if (!item) {
                 const listHtml = mapState.items.length === 0
-                    ? `<div class="tcc-map-empty-hint">Karta je prazna.<br>Odaberite alat gore (Jedinica, Strelica, Zona...) i kliknite na kartu Hrvatske.</div>`
+                    ? `<div class="tcc-map-empty-hint">Karta je prazna.<br>Odaberite alat gore (Jedinica, Smjer, Zona...) i kliknite na kartu Hrvatske.<br><br><strong>Savjet:</strong> Isprobajte <b>3D Prikaz</b> i maksimalni zoom do <b>250×</b>!</div>`
                     : `<div class="tcc-map-items-list">${mapState.items.slice().reverse().map((it) => {
                         const aff = AFFILIATIONS[it.affiliation] || AFFILIATIONS.friendly;
                         const kindNames = { unit: SYMBOL_MAP[it.symbol]?.label || "Jedinica", arrow: "Smjer", line: "Linija", zone: "Zona", circle: "Krug", label: "Bilješka" };
@@ -1517,12 +2070,22 @@
                     </select>
                 </label>
                 <label class="tcc-map-field">
-                    <span>Smjer / Azimut (<strong id="mapEditRotVal">${item.rotation || 0}°</strong>)</span>
+                    <span>Razina postrojbe (NATO)</span>
+                    <select id="mapEditEchelon" ${dis}>
+                        ${ECHELONS.map((e) => `<option value="${e.id}" ${e.id === (item.echelon || "") ? "selected" : ""}>${e.label}</option>`).join("")}
+                    </select>
+                </label>
+                <label class="tcc-map-field">
+                    <span>Smjer / Azimut (<strong id="mapEditRotVal">${item.rotation || 0}° ${cardinalFromDeg(item.rotation || 0)}</strong>)</span>
                     <input type="range" id="mapEditRotation" min="0" max="355" step="5" value="${item.rotation || 0}" ${dis}>
                 </label>
                 <label class="tcc-map-check-row">
                     <input type="checkbox" id="mapEditShowHeading" ${item.showHeading ? "checked" : ""} ${dis}>
                     <span>Prikaži strelicu smjera</span>
+                </label>
+                <label class="tcc-map-field">
+                    <span>Visina u 3D / Zrak (<strong id="mapEditAltVal">${item.altitudeM || 0} m</strong>)</span>
+                    <input type="range" id="mapEditAltitude" min="0" max="5000" step="50" value="${item.altitudeM || 0}" ${dis}>
                 </label>
                 <label class="tcc-map-field">
                     <span>Veličina ikone (<strong id="mapEditScaleVal">${(item.scale || 1).toFixed(1)}×</strong>)</span>
@@ -1532,8 +2095,8 @@
 
             const circleExtra = item.kind === "circle" ? `
                 <label class="tcc-map-field">
-                    <span>Radijus zone (km)</span>
-                    <input type="number" id="mapEditRadius" min="1" max="300" step="1" value="${item.radiusKm || 15}" ${dis}>
+                    <span>Radijus zone (km, min 0.1)</span>
+                    <input type="number" id="mapEditRadius" min="0.1" max="300" step="0.5" value="${item.radiusKm || 15}" ${dis}>
                 </label>
             ` : "";
 
@@ -1544,9 +2107,21 @@
                 </label>
             ` : "";
 
-            const coordInfo = typeof item.lon === "number"
-                ? `${item.lat.toFixed(4)}° N, ${item.lon.toFixed(4)}° E`
-                : `${(item.points || []).length} točaka`;
+            let metricsHtml = "";
+            if (typeof item.lon === "number") {
+                metricsHtml = `<div><strong>Pozicija:</strong> ${item.lat.toFixed(5)}° N, ${item.lon.toFixed(5)}° E</div>`;
+            } else if (Array.isArray(item.points) && item.points.length >= 2) {
+                let lenKm = 0;
+                for (let i = 1; i < item.points.length; i++) {
+                    lenKm += haversineKm(item.points[i - 1][0], item.points[i - 1][1], item.points[i][0], item.points[i][1]);
+                }
+                if (item.kind === "zone") {
+                    const area = polygonAreaKm2(item.points);
+                    metricsHtml = `<div><strong>Površina:</strong> ${area < 1 ? `${(area * 100).toFixed(1)} ha` : `${area.toFixed(1)} km²`} (${item.points.length} vrhova)</div>`;
+                } else {
+                    metricsHtml = `<div><strong>Duljina:</strong> ${formatDist(lenKm)} (${item.points.length} točaka)</div>`;
+                }
+            }
 
             box.innerHTML = `
                 <div class="tcc-map-insp-head-row">
@@ -1568,15 +2143,16 @@
                 ${dashedExtra}
                 <label class="tcc-map-field">
                     <span>Taktička bilješka</span>
-                    <textarea id="mapEditNotes" rows="3" maxlength="300" placeholder="Snaga, zadaća, pozivni znak..." ${dis}>${escapeHtml(item.notes || "")}</textarea>
+                    <textarea id="mapEditNotes" rows="2" maxlength="300" placeholder="Snaga, zadaća, pozivni znak..." ${dis}>${escapeHtml(item.notes || "")}</textarea>
                 </label>
                 <div class="tcc-map-meta-box">
-                    <div><strong>Pozicija:</strong> ${coordInfo}</div>
+                    ${metricsHtml}
                     <div><strong>Dodao:</strong> ${escapeHtml(item.author || "Operater")} (${escapeHtml(item.time || "")})</div>
                 </div>
                 ${canEdit ? `
                     <div class="tcc-map-insp-actions">
                         <button type="button" id="mapSaveEditBtn" class="tcc-sub-primary-btn">Spremi</button>
+                        <button type="button" id="mapDuplicateSelectedBtn" class="tcc-subtle-btn" title="Dupliciraj oznaku">⧉ Kopiraj</button>
                         <button type="button" id="mapDeleteSelectedBtn" class="tcc-leave-ch-header-btn">Obriši</button>
                     </div>
                 ` : `<div class="tcc-map-empty-hint">Samo pregled (uređivanje zaključano).</div>`}
@@ -1588,42 +2164,93 @@
                 render();
             });
 
-            const applyLiveEdit = (persist = false) => {
+            const beforeEditSnap = JSON.parse(JSON.stringify(item));
+
+            const applyLiveEdit = (persist = false, fromRotationSlider = false) => {
                 if (!canEdit) return;
                 item.label = (document.getElementById("mapEditLabel")?.value || "").trim().slice(0, 80);
                 item.affiliation = document.getElementById("mapEditAff")?.value || item.affiliation;
                 item.notes = (document.getElementById("mapEditNotes")?.value || "").trim().slice(0, 300);
                 if (item.kind === "unit") {
                     item.symbol = document.getElementById("mapEditSymbol")?.value || item.symbol;
+                    item.echelon = document.getElementById("mapEditEchelon")?.value || "";
                     item.rotation = Number(document.getElementById("mapEditRotation")?.value || 0);
+                    if (fromRotationSlider) {
+                        const chk = document.getElementById("mapEditShowHeading");
+                        if (chk && !chk.checked) chk.checked = true;
+                    }
                     item.showHeading = Boolean(document.getElementById("mapEditShowHeading")?.checked);
+                    item.altitudeM = Number(document.getElementById("mapEditAltitude")?.value || 0);
                     item.scale = Number(document.getElementById("mapEditScale")?.value || 1);
                     const rv = document.getElementById("mapEditRotVal");
-                    if (rv) rv.textContent = `${item.rotation}°`;
+                    if (rv) rv.textContent = `${item.rotation}° ${cardinalFromDeg(item.rotation)}`;
+                    const av = document.getElementById("mapEditAltVal");
+                    if (av) av.textContent = `${item.altitudeM} m`;
                     const sv = document.getElementById("mapEditScaleVal");
                     if (sv) sv.textContent = `${item.scale.toFixed(1)}×`;
                 }
                 if (item.kind === "circle") {
-                    item.radiusKm = Math.max(1, Math.min(300, Number(document.getElementById("mapEditRadius")?.value || 15)));
+                    item.radiusKm = Math.max(0.1, Math.min(300, Number(document.getElementById("mapEditRadius")?.value || 15)));
                 }
                 if (["arrow", "line", "zone", "circle"].includes(item.kind)) {
                     item.dashed = Boolean(document.getElementById("mapEditDashed")?.checked);
                 }
                 render();
-                if (persist) onUpsertItem(item);
+                if (persist) {
+                    pushUndo({ type: "update", prevItem: beforeEditSnap, nextItem: JSON.parse(JSON.stringify(item)) });
+                    onUpsertItem(item);
+                }
             };
 
-            ["mapEditAff", "mapEditSymbol", "mapEditShowHeading", "mapEditDashed", "mapEditRadius"].forEach((id) => {
-                document.getElementById(id)?.addEventListener("change", () => applyLiveEdit(true));
-            });
-            ["mapEditRotation", "mapEditScale"].forEach((id) => {
+            // Live preview & auto-save on blur/change for text inputs too!
+            ["mapEditLabel", "mapEditNotes"].forEach((id) => {
                 const el = document.getElementById(id);
                 el?.addEventListener("input", () => applyLiveEdit(false));
                 el?.addEventListener("change", () => applyLiveEdit(true));
             });
-            document.getElementById("mapSaveEditBtn")?.addEventListener("click", () => applyLiveEdit(true));
+
+            ["mapEditAff", "mapEditSymbol", "mapEditEchelon", "mapEditShowHeading", "mapEditDashed", "mapEditRadius"].forEach((id) => {
+                document.getElementById(id)?.addEventListener("change", () => applyLiveEdit(true));
+            });
+
+            document.getElementById("mapEditRotation")?.addEventListener("input", () => applyLiveEdit(false, true));
+            document.getElementById("mapEditRotation")?.addEventListener("change", () => applyLiveEdit(true, true));
+
+            ["mapEditScale", "mapEditAltitude"].forEach((id) => {
+                const el = document.getElementById(id);
+                el?.addEventListener("input", () => applyLiveEdit(false));
+                el?.addEventListener("change", () => applyLiveEdit(true));
+            });
+
+            document.getElementById("mapSaveEditBtn")?.addEventListener("click", () => {
+                applyLiveEdit(true);
+                const btn = document.getElementById("mapSaveEditBtn");
+                if (btn) {
+                    btn.textContent = "✓ Spremljeno";
+                    setTimeout(() => { if (btn) btn.textContent = "Spremi"; }, 900);
+                }
+            });
+
+            document.getElementById("mapDuplicateSelectedBtn")?.addEventListener("click", () => {
+                const clone = JSON.parse(JSON.stringify(item));
+                clone.id = `map-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+                const offsetDeg = Math.max(0.002, 0.08 / mapState.zoom);
+                if (typeof clone.lon === "number") {
+                    clone.lon += offsetDeg;
+                    clone.lat -= offsetDeg * 0.6;
+                } else if (Array.isArray(clone.points)) {
+                    clone.points = clone.points.map((p) => [p[0] + offsetDeg, p[1] - offsetDeg * 0.6]);
+                }
+                mapState.selectedId = clone.id;
+                pushUndo({ type: "create", nextItem: JSON.parse(JSON.stringify(clone)) });
+                onUpsertItem(clone);
+                syncInspectorPanel();
+                render();
+            });
+
             document.getElementById("mapDeleteSelectedBtn")?.addEventListener("click", () => {
                 const delId = item.id;
+                pushUndo({ type: "delete", prevItem: JSON.parse(JSON.stringify(item)) });
                 mapState.selectedId = null;
                 onDeleteItem(delId);
                 syncInspectorPanel();
@@ -1631,16 +2258,37 @@
             });
         }
 
-        function escapeHtml(text) {
-            return String(text || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+        function populateJumpLocations() {
+            const sel = document.getElementById("mapJumpSelect");
+            if (!sel) return;
+            const optsHtml = [
+                `<option value="">📍 Skok na lokaciju...</option>`,
+                `<option value="fit">🇭🇷 Cijela Republika Hrvatska (1×)</option>`,
+                `<optgroup label="Vojne lokacije i poligoni">`,
+                ...(data.militarySites || []).map((s) => `<option value="loc:${s.lon}:${s.lat}:28">${escapeHtml(s.name)}</option>`),
+                `</optgroup>`,
+                `<optgroup label="Veći gradovi">`,
+                ...(data.cities || []).filter((c) => c.tier === 1).map((c) => `<option value="loc:${c.lon}:${c.lat}:20">${escapeHtml(c.name)}</option>`),
+                `</optgroup>`,
+                `<optgroup label="Planine / 3D reljef">`,
+                ...(data.reliefPeaks || []).slice(0, 8).map((p) => `<option value="loc:${p.lon}:${p.lat}:10">${escapeHtml(p.name)} (${p.elevM}m)</option>`),
+                `</optgroup>`
+            ].join("");
+            sel.innerHTML = optsHtml;
+            sel.addEventListener("change", () => {
+                const val = sel.value;
+                if (!val) return;
+                if (val === "fit") {
+                    fitCroatia();
+                } else if (val.startsWith("loc:")) {
+                    const parts = val.split(":");
+                    jumpToLocation(Number(parts[1]), Number(parts[2]), Number(parts[3]) || 18);
+                }
+                sel.value = "";
+            });
         }
 
         function bindToolbarEvents() {
-            // Populate symbol buttons dynamically
             const symWrap = document.getElementById("mapSymbolPaletteWrap");
             if (symWrap) {
                 symWrap.innerHTML = SYMBOLS.map((s) => `
@@ -1656,6 +2304,8 @@
                     });
                 });
             }
+
+            populateJumpLocations();
 
             document.querySelectorAll("[data-map-tool]").forEach((btn) => {
                 btn.addEventListener("click", () => setTool(btn.dataset.mapTool));
@@ -1680,9 +2330,48 @@
             });
 
             document.getElementById("mapFinishDraftBtn")?.addEventListener("click", finishDraft);
-            document.getElementById("mapZoomInBtn")?.addEventListener("click", () => zoomAt(1.3));
-            document.getElementById("mapZoomOutBtn")?.addEventListener("click", () => zoomAt(1 / 1.3));
+            document.getElementById("mapUndoBtn")?.addEventListener("click", performUndo);
+            document.getElementById("mapZoomInBtn")?.addEventListener("click", () => zoomAt(1.45));
+            document.getElementById("mapZoomOutBtn")?.addEventListener("click", () => zoomAt(1 / 1.45));
             document.getElementById("mapFitBtn")?.addEventListener("click", fitCroatia);
+            document.getElementById("mapMaxZoomBtn")?.addEventListener("click", () => setZoomAbsolute(160));
+
+            document.getElementById("mapZoomSlider")?.addEventListener("input", (e) => {
+                const pct = Number(e.target.value) / 100;
+                const minL = Math.log(mapState.minZoom);
+                const maxL = Math.log(mapState.maxZoom);
+                const nextZ = Math.exp(minL + pct * (maxL - minL));
+                setZoomAbsolute(nextZ);
+            });
+
+            // 3D Mode toggle & Pitch/Yaw controls
+            document.getElementById("map3DToggleBtn")?.addEventListener("click", () => {
+                mapState.is3D = !mapState.is3D;
+                if (!mapState.is3D) {
+                    mapState.yawDeg = 0;
+                }
+                sync3DControlsUI();
+                render();
+            });
+
+            document.getElementById("mapPitchSlider")?.addEventListener("input", (e) => {
+                mapState.pitchDeg = Number(e.target.value);
+                sync3DControlsUI();
+                render();
+            });
+
+            document.getElementById("mapYawSlider")?.addEventListener("input", (e) => {
+                mapState.yawDeg = Number(e.target.value);
+                sync3DControlsUI();
+                render();
+            });
+
+            document.getElementById("mapReset3DCamBtn")?.addEventListener("click", () => {
+                mapState.pitchDeg = 48;
+                mapState.yawDeg = 0;
+                sync3DControlsUI();
+                render();
+            });
 
             document.getElementById("mapTogglePermBtn")?.addEventListener("click", () => {
                 onTogglePermissions(!mapState.allowAllEdit);
@@ -1693,6 +2382,8 @@
                 const ok = await onConfirm("Ukloniti sve taktičke oznake s karte za sve korisnike?", "Čišćenje karte");
                 if (ok) {
                     mapState.selectedId = null;
+                    undoStack.length = 0;
+                    syncUndoButton();
                     onClearMap();
                     syncInspectorPanel();
                 }
@@ -1705,10 +2396,9 @@
                 const dataUrl = canvas.toDataURL("image/png");
                 mapState.selectedId = prevSel;
                 render();
-
                 const a = document.createElement("a");
                 a.href = dataUrl;
-                a.download = `TCS-Takticka-Karta-RH-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.png`;
+                a.download = `TCS-Takticka-Karta-RH-${mapState.is3D ? "3D-" : ""}${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.png`;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
@@ -1722,29 +2412,26 @@
                 const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
                 mapState.selectedId = prevSel;
                 render();
-                if (blob) {
-                    onSharePngToChat(blob);
-                }
+                if (blob) onSharePngToChat(blob);
             });
         }
 
         bindToolbarEvents();
         setTool("select");
         setAffiliation("friendly");
+        syncZoomSliderUI();
+        sync3DControlsUI();
+
         window.addEventListener("resize", () => {
             const viewMap = document.getElementById("viewMap");
-            if (viewMap && viewMap.classList.contains("active")) {
-                resize();
-            }
+            if (viewMap && viewMap.classList.contains("active")) resize();
         });
 
         return {
             setServerState(serverMap) {
                 if (!serverMap || typeof serverMap !== "object") return;
                 mapState.items = Array.isArray(serverMap.items) ? serverMap.items.map((x) => ({ ...x })) : [];
-                if (typeof serverMap.allowAllEdit === "boolean") {
-                    mapState.allowAllEdit = serverMap.allowAllEdit;
-                }
+                if (typeof serverMap.allowAllEdit === "boolean") mapState.allowAllEdit = serverMap.allowAllEdit;
                 mapState.updatedAt = serverMap.updatedAt || null;
                 if (mapState.selectedId && !mapState.items.some((it) => it.id === mapState.selectedId)) {
                     mapState.selectedId = null;
@@ -1755,9 +2442,7 @@
             resize,
             fitCroatia,
             render,
-            onThemeChange() {
-                render();
-            }
+            onThemeChange() { render(); }
         };
     }
 
