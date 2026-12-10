@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T13:56:43.391Z",
+  "savedAt": "2026-12-10T13:58:53.300Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -42,7 +42,15 @@
       }
     }
   ],
-  "channelGroups": [],
+  "channelGroups": [
+    {
+      "id": "grp-1796911133281-a4e1",
+      "name": "1.MB Tigrovi",
+      "order": 0,
+      "createdBy": "self-1796903536374-77z2kc",
+      "createdAt": "2026-12-10T13:58:53.282Z"
+    }
+  ],
   "customChannels": [
     {
       "id": "ch-1796770569795",
@@ -92,7 +100,7 @@
         }
       ],
       "pin": "1234",
-      "groupId": null
+      "groupId": "grp-1796911133281-a4e1"
     },
     {
       "id": "ch-1796770674996",
@@ -122,7 +130,7 @@
         }
       ],
       "pin": "3333",
-      "groupId": null
+      "groupId": "grp-1796911133281-a4e1"
     },
     {
       "id": "ch-1796770677750",
@@ -169,7 +177,7 @@
         }
       ],
       "pin": "5555",
-      "groupId": null
+      "groupId": "grp-1796911133281-a4e1"
     },
     {
       "id": "ch-1796770679715",

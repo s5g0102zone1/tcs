@@ -414,3 +414,10 @@
 [12:52:16] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: CIV1crESh6Uabs00AAAA)
 [12:52:16] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [13:02:45] [KARTA] Pozornik Silvio Gajdek dodao element (line: Linija) na taktičku kartu.
+[14:58:53] [KANAL] Pozornik Silvio Gajdek kreirao grupu kanala: "1.MB Tigrovi".
+[14:58:53] [KANAL] Pozornik Silvio Gajdek dodijelio kanal "S1" → 1.MB Tigrovi.
+[14:58:53] [KANAL] Pozornik Silvio Gajdek dodijelio kanal "S2" → 1.MB Tigrovi.
+[14:58:53] [KANAL] Pozornik Silvio Gajdek dodijelio kanal "S6" → 1.MB Tigrovi.
+[14:58:54] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[14:58:59] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: vma8NpowbYoOb904AAAB)
+[14:58:59] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
