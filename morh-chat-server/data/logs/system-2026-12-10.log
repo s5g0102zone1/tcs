@@ -435,3 +435,8 @@
 [16:10:13] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
 [16:16:25] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
 [16:18:27] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[16:18:56] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: I2DTmz_iCZ6GIQM_AAAA)
+[16:18:56] [SIGURNOST] Neuspješna prijava za "silvio.gajdek" (IP: 127.0.0.1): Neispravna lokalna pristupna lozinka.
+[16:18:56] [MREŽA] Klijent odspojen (ID: I2DTmz_iCZ6GIQM_AAAA)
+[16:19:06] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: 9b0S2-QajrJ3x1s5AAAB)
+[16:19:06] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
