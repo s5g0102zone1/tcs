@@ -1,5 +1,6 @@
 const express = require("express");
 const http = require("http");
+const https = require("https");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -103,6 +104,7 @@ const STORAGE_ROOT = resolveWritableStorageRoot();
 const LOGS_DIR = path.join(STORAGE_ROOT, "logs");
 const BACKUPS_DIR = path.join(STORAGE_ROOT, "backups");
 const UPLOADS_DIR = path.join(STORAGE_ROOT, "uploads");
+const MAP_TILES_DIR = path.join(STORAGE_ROOT, "map-tiles");
 const STATE_FILE_PATH = path.join(STORAGE_ROOT, "state-backup.json");
 const SESSIONS_FILE_PATH = path.join(STORAGE_ROOT, "sessions.json");
 const MAX_SNAPSHOTS = 200;
@@ -117,6 +119,7 @@ function ensureStorageDirs() {
     fs.mkdirSync(LOGS_DIR, { recursive: true });
     fs.mkdirSync(BACKUPS_DIR, { recursive: true });
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    fs.mkdirSync(MAP_TILES_DIR, { recursive: true });
 }
 
 function writeFileAtomic(filePath, content, encoding = "utf8") {
@@ -805,6 +808,158 @@ function startServer(onLog, port = 3000) {
             return res.status(404).send("Datoteka nije pronađena.");
         }
         return res.sendFile(fullPath);
+    });
+
+    // ==================== SATELLITE TILE PROXY & OFFLINE LAN CACHE ====================
+    const inflightTileFetches = new Map();
+
+    function fetchUpstreamTile(url, timeoutMs = 8000) {
+        return new Promise((resolve, reject) => {
+            const req = https.get(
+                url,
+                { headers: { "User-Agent": "TCS-Tactical-Map/2.6" } },
+                (resp) => {
+                    if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
+                        resp.resume();
+                        fetchUpstreamTile(resp.headers.location, timeoutMs).then(resolve, reject);
+                        return;
+                    }
+                    if (resp.statusCode !== 200) {
+                        resp.resume();
+                        reject(new Error(`HTTP ${resp.statusCode}`));
+                        return;
+                    }
+                    const chunks = [];
+                    resp.on("data", (c) => chunks.push(c));
+                    resp.on("end", () => resolve(Buffer.concat(chunks)));
+                }
+            );
+            req.setTimeout(timeoutMs, () => {
+                req.destroy(new Error("Tile fetch timeout"));
+            });
+            req.on("error", reject);
+        });
+    }
+
+    function getTileSourceUrl(style, z, x, y) {
+        if (style === "satellite") {
+            return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+        }
+        if (style === "topo") {
+            return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
+        }
+        return null;
+    }
+
+    async function loadOrFetchTile(style, z, x, y) {
+        const safeStyle = style === "topo" ? "topo" : "satellite";
+        const tileDir = path.join(MAP_TILES_DIR, safeStyle, String(z), String(x));
+        const tilePath = path.join(tileDir, `${y}.jpg`);
+
+        if (fs.existsSync(tilePath)) {
+            return fs.readFileSync(tilePath);
+        }
+
+        const key = `${safeStyle}/${z}/${x}/${y}`;
+        if (inflightTileFetches.has(key)) {
+            return inflightTileFetches.get(key);
+        }
+
+        const upstreamUrl = getTileSourceUrl(safeStyle, z, x, y);
+        if (!upstreamUrl) return null;
+
+        const promise = fetchUpstreamTile(upstreamUrl)
+            .then((buf) => {
+                if (buf && buf.length > 200) {
+                    fs.mkdirSync(tileDir, { recursive: true });
+                    writeFileAtomic(tilePath, buf, null);
+                    return buf;
+                }
+                throw new Error("Prazan tile");
+            })
+            .finally(() => {
+                inflightTileFetches.delete(key);
+            });
+
+        inflightTileFetches.set(key, promise);
+        return promise;
+    }
+
+    function countCachedTiles(dir) {
+        let count = 0;
+        let bytes = 0;
+        const walk = (d) => {
+            if (!fs.existsSync(d)) return;
+            for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+                const full = path.join(d, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (entry.name.endsWith(".jpg") || entry.name.endsWith(".png")) {
+                    count += 1;
+                    try { bytes += fs.statSync(full).size; } catch (_) {}
+                }
+            }
+        };
+        walk(dir);
+        return { count, mb: Math.round((bytes / (1024 * 1024)) * 10) / 10 };
+    }
+
+    app.get("/api/map-tiles-stats", (_req, res) => {
+        const stats = countCachedTiles(MAP_TILES_DIR);
+        res.json({ ok: true, ...stats });
+    });
+
+    app.get("/api/map-tiles/:style/:z/:x/:y", async (req, res) => {
+        const style = String(req.params.style || "satellite").toLowerCase();
+        const z = Number.parseInt(req.params.z, 10);
+        const x = Number.parseInt(req.params.x, 10);
+        const y = Number.parseInt(req.params.y, 10);
+        if (
+            !["satellite", "topo"].includes(style) ||
+            !Number.isInteger(z) || z < 0 || z > 18 ||
+            !Number.isInteger(x) || x < 0 || x >= (1 << z) ||
+            !Number.isInteger(y) || y < 0 || y >= (1 << z)
+        ) {
+            return res.status(400).send("Neispravne koordinate pločice.");
+        }
+
+        try {
+            const buf = await loadOrFetchTile(style, z, x, y);
+            res.setHeader("Content-Type", "image/jpeg");
+            res.setHeader("Cache-Control", "public, max-age=604800");
+            return res.send(buf);
+        } catch (_) {
+            return res.status(404).send("Pločica nije dostupna offline.");
+        }
+    });
+
+    app.post("/api/map-tiles-prefetch", express.json({ limit: "256kb" }), async (req, res) => {
+        const style = req.body?.style === "topo" ? "topo" : "satellite";
+        const tiles = Array.isArray(req.body?.tiles) ? req.body.tiles.slice(0, 180) : [];
+        let downloaded = 0;
+        let failed = 0;
+
+        const queue = [...tiles];
+        const workers = Array.from({ length: 6 }, async () => {
+            while (queue.length > 0) {
+                const t = queue.shift();
+                if (!t) continue;
+                const z = Number.parseInt(t.z, 10);
+                const x = Number.parseInt(t.x, 10);
+                const y = Number.parseInt(t.y, 10);
+                if (!Number.isInteger(z) || z < 0 || z > 18 || !Number.isInteger(x) || !Number.isInteger(y)) continue;
+                try {
+                    await loadOrFetchTile(style, z, x, y);
+                    downloaded += 1;
+                } catch (_) {
+                    failed += 1;
+                }
+            }
+        });
+        await Promise.all(workers);
+
+        const stats = countCachedTiles(MAP_TILES_DIR);
+        emitLog("KARTA", `Offline cache satelitske karte (${style}): preuzeto ${downloaded} pločica (ukupno ${stats.count}, ${stats.mb} MB).`, "info");
+        res.json({ ok: true, downloaded, failed, ...stats });
     });
 
     function removeDuplicateUserSockets(userId, keepSocketId) {
