@@ -177,6 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let socket = null;
+    let tacticalMapCtrl = null;
 
     function loadPersistedFiles() {
         try {
@@ -3312,7 +3313,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ==================== TAKTIČKA KARTA RH ====================
-    const tacticalMapCtrl = typeof window.createTacticalMapController === "function"
+    tacticalMapCtrl = typeof window.createTacticalMapController === "function"
         ? window.createTacticalMapController({
             getPermissions: () => ({
                 isCommanderOrAdmin: isCommanderOrAdmin(),
