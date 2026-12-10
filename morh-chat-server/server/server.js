@@ -842,6 +842,19 @@ function startServer(onLog, port = 3000) {
     }
 
     function getTileSourceUrl(style, z, x, y) {
+        const sub = (x + y) & 3;
+        if (style === "g-hybrid") {
+            return `https://mt${sub}.google.com/vt/lyrs=y&hl=hr&x=${x}&y=${y}&z=${z}`;
+        }
+        if (style === "g-sat") {
+            return `https://mt${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z=${z}`;
+        }
+        if (style === "g-streets") {
+            return `https://mt${sub}.google.com/vt/lyrs=m&hl=hr&x=${x}&y=${y}&z=${z}`;
+        }
+        if (style === "g-terrain") {
+            return `https://mt${sub}.google.com/vt/lyrs=p&hl=hr&x=${x}&y=${y}&z=${z}`;
+        }
         if (style === "satellite") {
             return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
         }
@@ -851,13 +864,19 @@ function startServer(onLog, port = 3000) {
         return null;
     }
 
+    const ALLOWED_TILE_STYLES = new Set(["g-hybrid", "g-sat", "g-streets", "g-terrain", "satellite", "topo"]);
+
     async function loadOrFetchTile(style, z, x, y) {
-        const safeStyle = style === "topo" ? "topo" : "satellite";
+        const safeStyle = ALLOWED_TILE_STYLES.has(style) ? style : "g-hybrid";
         const tileDir = path.join(MAP_TILES_DIR, safeStyle, String(z), String(x));
-        const tilePath = path.join(tileDir, `${y}.jpg`);
+        const tilePath = path.join(tileDir, `${y}.tile`);
+        const legacyJpgPath = path.join(tileDir, `${y}.jpg`);
 
         if (fs.existsSync(tilePath)) {
             return fs.readFileSync(tilePath);
+        }
+        if (fs.existsSync(legacyJpgPath)) {
+            return fs.readFileSync(legacyJpgPath);
         }
 
         const key = `${safeStyle}/${z}/${x}/${y}`;
@@ -870,7 +889,7 @@ function startServer(onLog, port = 3000) {
 
         const promise = fetchUpstreamTile(upstreamUrl)
             .then((buf) => {
-                if (buf && buf.length > 200) {
+                if (buf && buf.length > 120) {
                     fs.mkdirSync(tileDir, { recursive: true });
                     writeFileAtomic(tilePath, buf, null);
                     return buf;
@@ -885,6 +904,13 @@ function startServer(onLog, port = 3000) {
         return promise;
     }
 
+    function detectTileMime(buf) {
+        if (buf && buf.length >= 4 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+            return "image/png";
+        }
+        return "image/jpeg";
+    }
+
     function countCachedTiles(dir) {
         let count = 0;
         let bytes = 0;
@@ -893,7 +919,7 @@ function startServer(onLog, port = 3000) {
             for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
                 const full = path.join(d, entry.name);
                 if (entry.isDirectory()) walk(full);
-                else if (entry.name.endsWith(".jpg") || entry.name.endsWith(".png")) {
+                else if (entry.name.endsWith(".tile") || entry.name.endsWith(".jpg") || entry.name.endsWith(".png")) {
                     count += 1;
                     try { bytes += fs.statSync(full).size; } catch (_) {}
                 }
@@ -909,13 +935,13 @@ function startServer(onLog, port = 3000) {
     });
 
     app.get("/api/map-tiles/:style/:z/:x/:y", async (req, res) => {
-        const style = String(req.params.style || "satellite").toLowerCase();
+        const style = String(req.params.style || "g-hybrid").toLowerCase();
         const z = Number.parseInt(req.params.z, 10);
         const x = Number.parseInt(req.params.x, 10);
         const y = Number.parseInt(req.params.y, 10);
         if (
-            !["satellite", "topo"].includes(style) ||
-            !Number.isInteger(z) || z < 0 || z > 18 ||
+            !ALLOWED_TILE_STYLES.has(style) ||
+            !Number.isInteger(z) || z < 0 || z > 20 ||
             !Number.isInteger(x) || x < 0 || x >= (1 << z) ||
             !Number.isInteger(y) || y < 0 || y >= (1 << z)
         ) {
@@ -924,7 +950,7 @@ function startServer(onLog, port = 3000) {
 
         try {
             const buf = await loadOrFetchTile(style, z, x, y);
-            res.setHeader("Content-Type", "image/jpeg");
+            res.setHeader("Content-Type", detectTileMime(buf));
             res.setHeader("Cache-Control", "public, max-age=604800");
             return res.send(buf);
         } catch (_) {
@@ -933,8 +959,9 @@ function startServer(onLog, port = 3000) {
     });
 
     app.post("/api/map-tiles-prefetch", express.json({ limit: "256kb" }), async (req, res) => {
-        const style = req.body?.style === "topo" ? "topo" : "satellite";
-        const tiles = Array.isArray(req.body?.tiles) ? req.body.tiles.slice(0, 180) : [];
+        const rawStyle = String(req.body?.style || "g-hybrid").toLowerCase();
+        const style = ALLOWED_TILE_STYLES.has(rawStyle) ? rawStyle : "g-hybrid";
+        const tiles = Array.isArray(req.body?.tiles) ? req.body.tiles.slice(0, 220) : [];
         let downloaded = 0;
         let failed = 0;
 
@@ -946,7 +973,7 @@ function startServer(onLog, port = 3000) {
                 const z = Number.parseInt(t.z, 10);
                 const x = Number.parseInt(t.x, 10);
                 const y = Number.parseInt(t.y, 10);
-                if (!Number.isInteger(z) || z < 0 || z > 18 || !Number.isInteger(x) || !Number.isInteger(y)) continue;
+                if (!Number.isInteger(z) || z < 0 || z > 20 || !Number.isInteger(x) || !Number.isInteger(y)) continue;
                 try {
                     await loadOrFetchTile(style, z, x, y);
                     downloaded += 1;
@@ -958,7 +985,7 @@ function startServer(onLog, port = 3000) {
         await Promise.all(workers);
 
         const stats = countCachedTiles(MAP_TILES_DIR);
-        emitLog("KARTA", `Offline cache satelitske karte (${style}): preuzeto ${downloaded} pločica (ukupno ${stats.count}, ${stats.mb} MB).`, "info");
+        emitLog("KARTA", `Offline cache karte (${style}): preuzeto ${downloaded} pločica (ukupno ${stats.count}, ${stats.mb} MB).`, "info");
         res.json({ ok: true, downloaded, failed, ...stats });
     });
 
