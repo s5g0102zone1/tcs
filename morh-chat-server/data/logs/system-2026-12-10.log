@@ -150,3 +150,8 @@
 [01:11:31] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: SmK-2aFOgOZ6m6HlAAAA)
 [01:11:31] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [01:11:34] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
+[01:14:14] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:14:21] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: d4LHV0yLDsqVDv3TAAAB)
+[01:14:21] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:14:30] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "test1".
+[01:14:47] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS7".

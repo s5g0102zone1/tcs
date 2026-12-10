@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T00:11:21.953Z",
+  "savedAt": "2026-12-10T00:14:30.950Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -326,28 +326,6 @@
       "channelName": "Glavni operativni kanal"
     }
   ],
-  "orders": [
-    {
-      "id": "ord-1796861321339-79c915",
-      "title": "test1",
-      "priority": "hitno",
-      "text": "test1",
-      "author": "Pozornik Silvio Gajdek",
-      "authorKey": "silvio.gajdek",
-      "authorRole": "ADMINISTRATOR",
-      "time": "01:08:41",
-      "date": "2026-12-10",
-      "createdAt": "2026-12-10T00:08:41.339Z",
-      "acks": [
-        {
-          "userKey": "silvio.gajdek",
-          "name": "Silvio Gajdek",
-          "rank": "Pozornik",
-          "unit": "1.MB Tigrovi",
-          "time": "01:08:41"
-        }
-      ]
-    }
-  ],
+  "orders": [],
   "boardTasks": []
 }
