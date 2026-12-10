@@ -3213,10 +3213,46 @@ body.tcc-dark .tcc-map-popout-btn {
     cursor: pointer;
 }
 
+.tcc-popout-shell.sidebar-hidden-mode .tcc-map-inspector {
+    display: none !important;
+}
+
+.tcc-map-sidebar-edge-btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 670;
+    width: 22px;
+    height: 54px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #f8fafc;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.35);
+    transition: background 0.14s ease, width 0.14s ease;
+}
+
+.tcc-map-sidebar-edge-btn:hover {
+    background: #16a34a;
+    width: 26px;
+}
+
 .tcc-popout-shell.clean-map-mode .tcc-map-header,
 .tcc-popout-shell.clean-map-mode .tcc-map-toolbar,
 .tcc-popout-shell.clean-map-mode .tcc-map-symbol-palette,
-.tcc-popout-shell.clean-map-mode .tcc-map-inspector {
+.tcc-popout-shell.clean-map-mode .tcc-map-inspector,
+.tcc-popout-shell.clean-map-mode .tcc-map-top-overlays,
+.tcc-popout-shell.clean-map-mode .tcc-map-zoom-controls,
+.tcc-popout-shell.clean-map-mode .tcc-map-sidebar-edge-btn {
     display: none !important;
 }
 
@@ -3229,12 +3265,19 @@ body.tcc-dark .tcc-map-popout-btn {
     padding: 7px 12px;
     border-radius: 8px;
     border: 1px solid rgba(148, 163, 184, 0.5);
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.88);
     color: #f8fafc;
     font-size: 0.74rem;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    opacity: 0.82;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.tcc-popout-exit-clean-btn:hover {
+    opacity: 1;
+    background: #16a34a;
 }
 
 .tcc-popout-shell.clean-map-mode .tcc-popout-exit-clean-btn {

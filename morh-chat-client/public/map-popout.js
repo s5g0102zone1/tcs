@@ -103,19 +103,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const popoutShell = document.querySelector(".tcc-popout-shell");
     const followViewChk = document.getElementById("popoutFollowViewChk");
+    const toggleSidebarBtn = document.getElementById("popoutToggleSidebarBtn");
+    const sidebarEdgeBtn = document.getElementById("popoutSidebarEdgeBtn");
     const fsBtn = document.getElementById("mapFullscreenBtn");
+    let isSidebarHidden = false;
+
     function updateFullscreenBtn(isFs) {
         if (!fsBtn) return;
         fsBtn.textContent = isFs ? "⤢ Izađi (F11)" : "⛶ Puni zaslon";
         fsBtn.classList.toggle("is-open", Boolean(isFs));
     }
 
+    function setSidebarHidden(hidden) {
+        isSidebarHidden = Boolean(hidden);
+        if (popoutShell) {
+            popoutShell.classList.toggle("sidebar-hidden-mode", isSidebarHidden);
+        }
+        if (toggleSidebarBtn) {
+            toggleSidebarBtn.textContent = isSidebarHidden ? "◨ Prikaži bočni" : "◧ Sakrij bočni";
+            toggleSidebarBtn.classList.toggle("tcc-map-popout-btn", isSidebarHidden);
+        }
+        if (sidebarEdgeBtn) {
+            sidebarEdgeBtn.textContent = isSidebarHidden ? "‹" : "›";
+            sidebarEdgeBtn.title = isSidebarHidden ? "Prikaži bočni prozor" : "Sakrij bočni prozor";
+        }
+        if (mapCtrl) {
+            mapCtrl.resize();
+            setTimeout(() => mapCtrl.resize(), 120);
+        }
+    }
+
     function setCleanMode(enabled) {
         if (!popoutShell) return;
         popoutShell.classList.toggle("clean-map-mode", Boolean(enabled));
-        if (mapCtrl) mapCtrl.resize();
+        if (mapCtrl) {
+            mapCtrl.resize();
+            setTimeout(() => mapCtrl.resize(), 120);
+        }
     }
 
+    toggleSidebarBtn?.addEventListener("click", () => setSidebarHidden(!isSidebarHidden));
+    sidebarEdgeBtn?.addEventListener("click", () => setSidebarHidden(!isSidebarHidden));
     document.getElementById("popoutCleanModeBtn")?.addEventListener("click", () => setCleanMode(true));
     document.getElementById("popoutExitCleanBtn")?.addEventListener("click", () => setCleanMode(false));
 
