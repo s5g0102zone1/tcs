@@ -2035,7 +2035,6 @@ body.tcc-dark .tcc-ack-chip.pending {
     font-size: 0.72rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.14s, border-color 0.14s, color 0.14s;
     display: inline-flex;
     align-items: center;
     gap: 4px;
