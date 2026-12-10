@@ -208,3 +208,6 @@
 [01:39:10] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
 [01:40:40] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
 [01:40:42] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[01:42:06] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[01:42:15] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: _CYL1jalKllooG2wAAAA)
+[01:42:15] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
