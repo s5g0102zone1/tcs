@@ -377,3 +377,7 @@
 [11:44:07] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
 [11:46:50] [KANAL] Silvio Gajdek kreirao kanal: "test" (PRIVATE).
 [11:46:53] [KANAL] Silvio Gajdek obrisao kanal "test".
+[11:48:48] [KARTA] Pozornik Silvio Gajdek dodao element (unit: PJE) na taktičku kartu.
+[11:48:50] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: PJE) s karte.
+[11:49:04] [KARTA] Pozornik Silvio Gajdek dodao element (circle: Zona djelovanja) na taktičku kartu.
+[11:49:09] [KARTA] Pozornik Silvio Gajdek uklonio element (circle: Zona djelovanja) s karte.
