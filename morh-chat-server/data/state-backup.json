@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T00:20:28.642Z",
+  "savedAt": "2026-12-10T00:21:21.940Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -340,7 +340,15 @@
       "time": "01:20:28",
       "date": "2026-12-10",
       "createdAt": "2026-12-10T00:20:28.641Z",
-      "acks": []
+      "acks": [
+        {
+          "userKey": "igor.micovski",
+          "name": "Igor Micovski",
+          "rank": "Razvodnik",
+          "unit": "asdsad",
+          "time": "01:21:11"
+        }
+      ]
     }
   ],
   "boardTasks": []

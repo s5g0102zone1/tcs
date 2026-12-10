@@ -171,5 +171,53 @@
     "joinedChannelName": null,
     "token": "98f4bbdecee671374c941505755a53be78adcbff003e6649",
     "expiresAt": 1796948422039
+  },
+  {
+    "id": "self-1796862061870-mh4bo3",
+    "username": "igor.micovski",
+    "name": "Igor Micovski",
+    "rank": "Razvodnik",
+    "unit": "asdsad",
+    "adAccount": null,
+    "role": "operator",
+    "roleLabel": "OPERATER",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "05455297cd7b1d818958580b2e9848ad60ec889a6ac90489",
+    "expiresAt": 1796948462198
+  },
+  {
+    "id": "self-1796862096161-grnoe3",
+    "username": "igor.micovski",
+    "name": "Igor Micovski",
+    "rank": "Razvodnik",
+    "unit": "asdsad",
+    "adAccount": null,
+    "role": "commander",
+    "roleLabel": "ZAPOVJEDNIK",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "d9d06f34d59761c3fe4898cecc1938b49cfbf30e97d6e858",
+    "expiresAt": 1796948496496
+  },
+  {
+    "id": "self-1796862116173-4hwlgd",
+    "username": "igor.micovski",
+    "name": "Igor Micovski",
+    "rank": "Razvodnik",
+    "unit": "asdsad",
+    "adAccount": null,
+    "role": "operator",
+    "roleLabel": "OPERATER",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "e34c83f23012a141e07902fa5ce05cfd505d4b3a01f15b26",
+    "expiresAt": 1796948516511
   }
 ]

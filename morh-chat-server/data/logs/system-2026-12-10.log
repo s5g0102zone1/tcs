@@ -172,3 +172,12 @@
 [01:20:22] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: ob4sxirbK8G3Ny1TAAAD)
 [01:20:22] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [01:20:28] [ZAPOVIJED] [HITNO] Pozornik Silvio Gajdek → Svi operateri: "asdasdas"
+[01:21:02] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: vyeL8HZhkq9lUzSRAAAE)
+[01:21:02] [PRIJAVA] Razvodnik Igor Micovski (asdsad) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:21:11] [ACK] Razvodnik Igor Micovski potvrdio primitak: "asdasdas".
+[01:21:26] [ODJAVA] Razvodnik Igor Micovski (asdsad) odspojen iz mreže.
+[01:21:36] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: oOsqh-WHGmuafNi8AAAF)
+[01:21:36] [PRIJAVA] Razvodnik Igor Micovski (asdsad) [ZAPOVJEDNIK] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:21:52] [ODJAVA] Razvodnik Igor Micovski (asdsad) odspojen iz mreže.
+[01:21:56] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: XR8uW6ZND9XfxCFpAAAG)
+[01:21:56] [PRIJAVA] Razvodnik Igor Micovski (asdsad) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
