@@ -869,5 +869,37 @@
     "joinedChannelName": null,
     "token": "66c99e0854e927a1ed73df770a7910e92cfafe23a86343b0",
     "expiresAt": 1796997539378
+  },
+  {
+    "id": "self-1796913824051-uetp6y",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1mbt",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "eb83a2f145301d21059770a2b177e1765b70ee7e355a2d6b",
+    "expiresAt": 1797000224374
+  },
+  {
+    "id": "self-1796913832742-ij1evk",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1mbt",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "4152cf67c756e95c3b85387a5dbfa3ba2f9a926c64b88a82",
+    "expiresAt": 1797000233056
   }
 ]
