@@ -689,9 +689,25 @@
     "roleLabel": "ADMINISTRATOR",
     "availability": "active",
     "ip": "127.0.0.1",
-    "joinedChannelId": null,
-    "joinedChannelName": null,
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "S6",
     "token": "ac985b315d2beaa699e457c56fe1a8c9569794931b0fb3f1",
     "expiresAt": 1796985051619
+  },
+  {
+    "id": "self-1796898681569-3eyvpw",
+    "username": "sven.čakarić",
+    "name": "Sven Čakarić",
+    "rank": "Desetnik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "operator",
+    "roleLabel": "OPERATER",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "S6",
+    "token": "e794fb89ff821109dbd37cf369329911bd3b809825c6544d",
+    "expiresAt": 1796985081887
   }
 ]

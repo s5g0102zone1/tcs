@@ -355,3 +355,7 @@
 [11:30:39] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
 [11:30:51] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: DxCAszM1eyBwZLdvAAAA)
 [11:30:51] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:31:21] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: mbx54e8BgiOaErA_AAAB)
+[11:31:21] [PRIJAVA] Desetnik Sven Čakarić (1.MB Tigrovi) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:31:35] [KANAL] Desetnik Sven Čakarić ušao u kanal "S6".
+[11:31:42] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
