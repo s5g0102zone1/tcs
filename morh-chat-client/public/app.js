@@ -326,12 +326,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function notifyWorkspaceLayoutChanged() {
+        if (tacticalMapCtrl && typeof tacticalMapCtrl.resize === "function") {
+            tacticalMapCtrl.resize();
+        }
+        window.dispatchEvent(new Event("resize"));
+    }
+
     function toggleLeftSidebar() {
         const shell = document.getElementById("tccShell");
         if (!shell) return;
         shell.classList.remove("sidebar-compact");
         const isNowHidden = shell.classList.toggle("sidebar-hidden");
         syncSidebarToggleButtons(isNowHidden);
+
+        const sidebar = shell.querySelector(".tcc-sidebar");
+        if (sidebar) {
+            const onEnd = (ev) => {
+                if (ev.propertyName === "width") {
+                    sidebar.removeEventListener("transitionend", onEnd);
+                    notifyWorkspaceLayoutChanged();
+                }
+            };
+            sidebar.addEventListener("transitionend", onEnd);
+        }
+        requestAnimationFrame(notifyWorkspaceLayoutChanged);
+        setTimeout(notifyWorkspaceLayoutChanged, 210);
     }
 
     function isAdmin() {

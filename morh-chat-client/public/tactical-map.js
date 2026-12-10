@@ -1536,6 +1536,32 @@
         syncZoomUI();
         updateCoordsReadout(map.getCenter());
 
+        let resizeRafId = null;
+        let resizeSettleTimer = null;
+        function performMapResize() {
+            if (!container || container.clientWidth < 10 || container.clientHeight < 10) return;
+            map.invalidateSize({ animate: false, pan: false });
+            mgrsGridLayer._redraw();
+        }
+        function scheduleMapResize() {
+            if (!resizeRafId) {
+                resizeRafId = requestAnimationFrame(() => {
+                    resizeRafId = null;
+                    performMapResize();
+                });
+            }
+            clearTimeout(resizeSettleTimer);
+            resizeSettleTimer = setTimeout(performMapResize, 220);
+        }
+
+        if (typeof ResizeObserver === "function") {
+            const mapResizeObserver = new ResizeObserver(() => {
+                scheduleMapResize();
+            });
+            mapResizeObserver.observe(container);
+        }
+        window.addEventListener("resize", scheduleMapResize);
+
         return {
             setServerState(serverMap) {
                 if (!serverMap || typeof serverMap !== "object") return;
@@ -1560,10 +1586,7 @@
                 renderTacticalItems();
             },
             resize() {
-                setTimeout(() => {
-                    map.invalidateSize();
-                    mgrsGridLayer._redraw();
-                }, 40);
+                scheduleMapResize();
             },
             fitCroatia() {
                 map.setView([44.75, 16.35], 7);
