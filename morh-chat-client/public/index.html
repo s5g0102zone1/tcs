@@ -529,7 +529,14 @@
                                     </div>
                                     <button type="button" id="mapCacheRegionBtn" class="tcc-subtle-btn" title="Spremi pločice trenutnog područja (+2 razine zuma) na TCS poslužitelj za offline LAN rad">⬇ Cache regiju</button>
                                     <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">↶ Poništi</button>
-                                    <button type="button" id="mapPopoutBtn" class="tcc-subtle-btn tcc-map-popout-btn" title="Otvori taktičku kartu u zasebnom prozoru (puni zaslon / promjena veličine) sa sinkronizacijom uživo">🗗 Izdvoji prozor</button>
+                                    <button type="button" id="mapPopoutBtn" class="tcc-map-popout-cta" title="Otvori taktičku kartu u zasebnom prozoru (puni zaslon / resize) sa sinkronizacijom uživo">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M15 3h6v6"/>
+                                            <path d="M10 14L21 3"/>
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                        </svg>
+                                        <span>Otvori u prozoru</span>
+                                    </button>
                                     <button type="button" id="mapTogglePermBtn" class="tcc-subtle-btn" style="display:none;" title="Samo glavni administrator">🔒 Samo ADM</button>
                                     <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 U chat</button>
                                     <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">📷 PNG</button>
@@ -588,6 +595,15 @@
                                             </span>
                                         </div>
                                     </div>
+
+                                    <button type="button" id="mapPopoutOverlayBtn" class="tcc-map-floating-popout" title="Izvuci cijelu kartu u zasebni prozor (puni zaslon / promjena veličine / sinkronizacija uživo)">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M15 3h6v6"/>
+                                            <path d="M10 14L21 3"/>
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                        </svg>
+                                        <span>Izdvoji kartu (Pop-out)</span>
+                                    </button>
 
                                     <div class="tcc-map-status-bar">
                                         <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>

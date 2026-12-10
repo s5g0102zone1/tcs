@@ -3114,6 +3114,65 @@ body.tcc-dark .tcc-sitrep-target-pill {
 }
 
 /* ==================== IZDVOJENI PROZOR TAKTIČKE KARTE (POP-OUT) ==================== */
+.tcc-map-popout-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #16a34a;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
+    transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.tcc-map-popout-cta:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.tcc-map-popout-cta.is-open {
+    background: #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+
+.tcc-map-floating-popout {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 660;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(74, 222, 128, 0.65);
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(6px);
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.tcc-map-floating-popout:hover {
+    background: #15803d;
+    border-color: #86efac;
+    transform: translateY(-1px);
+}
+
+.tcc-map-floating-popout.is-open {
+    background: rgba(29, 78, 216, 0.94);
+    border-color: #93c5fd;
+}
+
 .tcc-map-popout-btn {
     border-color: rgba(34, 197, 94, 0.45) !important;
     background: rgba(22, 163, 74, 0.12) !important;
@@ -3130,6 +3189,58 @@ body.tcc-dark .tcc-map-popout-btn {
     background: var(--tcc-accent) !important;
     border-color: var(--tcc-accent) !important;
     color: #ffffff !important;
+}
+
+.tcc-popout-follow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.tcc-popout-follow-pill input {
+    accent-color: var(--tcc-accent);
+    margin: 0;
+    cursor: pointer;
+}
+
+.tcc-popout-shell.clean-map-mode .tcc-map-header,
+.tcc-popout-shell.clean-map-mode .tcc-map-toolbar,
+.tcc-popout-shell.clean-map-mode .tcc-map-symbol-palette,
+.tcc-popout-shell.clean-map-mode .tcc-map-inspector {
+    display: none !important;
+}
+
+.tcc-popout-exit-clean-btn {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 680;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.5);
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.tcc-popout-shell.clean-map-mode .tcc-popout-exit-clean-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 body.tcc-popout-body {
