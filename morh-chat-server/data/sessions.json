@@ -389,5 +389,21 @@
     "joinedChannelName": null,
     "token": "24f7ca987224606263a21df402264d769a91b8938f31decd",
     "expiresAt": 1796980195932
+  },
+  {
+    "id": "self-1796894550169-5923d8",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "763a9623e7a3b59eb850261a0802848be9846f94f8f876f0",
+    "expiresAt": 1796980950487
   }
 ]
