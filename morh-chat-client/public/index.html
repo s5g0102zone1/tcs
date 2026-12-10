@@ -444,6 +444,9 @@
                             <form id="createOrderForm" class="tcc-subview-form" style="display:none;">
                                 <div class="tcc-subview-form-row">
                                     <input type="text" id="orderTitleInput" class="tcc-sub-input" placeholder="Naslov zapovijedi / obavijesti..." maxlength="120" required>
+                                    <select id="orderTargetSelect" class="tcc-sub-select" title="Kome je zapovijed upućena">
+                                        <option value="all">Upućeno: Svi operateri</option>
+                                    </select>
                                     <select id="orderPrioritySelect" class="tcc-sub-select">
                                         <option value="hitno">⚡ HITNO</option>
                                         <option value="operativno" selected>● OPERATIVNO</option>

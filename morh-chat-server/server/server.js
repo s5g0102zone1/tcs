@@ -1041,34 +1041,34 @@ function startServer(onLog, port = 3000) {
             if (!title || !text) return;
             const priorityRaw = String(payload?.priority || "operativno").toLowerCase();
             const priority = ["hitno", "operativno", "info"].includes(priorityRaw) ? priorityRaw : "operativno";
+            const rawTargetKey = String(payload?.targetUserKey || "all").trim().toLowerCase();
+            const targetUserKey = rawTargetKey || "all";
+            const targetLabel =
+                targetUserKey === "all"
+                    ? "Svi operateri"
+                    : String(payload?.targetLabel || targetUserKey).trim().slice(0, 100);
 
             const order = {
                 id: `ord-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
                 title: title.slice(0, 120),
                 priority,
                 text: text.slice(0, 1500),
+                targetUserKey,
+                targetLabel,
                 author: `${current.rank} ${current.name}`.trim(),
                 authorKey: getUserKey(current),
                 authorRole: current.roleLabel,
                 time: nowTime(),
                 date: nowDateStamp(),
                 createdAt: new Date().toISOString(),
-                acks: [
-                    {
-                        userKey: getUserKey(current),
-                        name: current.name,
-                        rank: current.rank,
-                        unit: current.unit,
-                        time: nowTime()
-                    }
-                ]
+                acks: []
             };
 
             orders.unshift(order);
             if (orders.length > 100) orders.length = 100;
             saveStateSnapshot(false);
             io.emit("orders-update", orders);
-            emitLog("ZAPOVIJED", `[${priority.toUpperCase()}] ${order.author}: "${order.title}"`, priority === "hitno" ? "warn" : "info");
+            emitLog("ZAPOVIJED", `[${priority.toUpperCase()}] ${order.author} → ${targetLabel}: "${order.title}"`, priority === "hitno" ? "warn" : "info");
         });
 
         socket.on("ack-order", (payload) => {
@@ -1078,6 +1078,16 @@ function startServer(onLog, port = 3000) {
             const target = orders.find((o) => o.id === orderId);
             if (!target) return;
             const myKey = getUserKey(current);
+
+            if (target.authorKey && myKey === target.authorKey) {
+                socket.emit("permission-denied", { message: "Izdavač ne može sam potvrditi vlastitu zapovijed." });
+                return;
+            }
+            if (target.targetUserKey && target.targetUserKey !== "all" && myKey !== target.targetUserKey) {
+                socket.emit("permission-denied", { message: "Samo adresirani primatelj može potvrditi ovu zapovijed." });
+                return;
+            }
+
             if (!Array.isArray(target.acks)) target.acks = [];
             if (!target.acks.some((a) => a.userKey === myKey)) {
                 target.acks.push({

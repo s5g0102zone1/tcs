@@ -1802,6 +1802,27 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     cursor: default;
 }
 
+.tcc-ack-btn.pending {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #d97706;
+    cursor: default;
+}
+
+body.tcc-dark .tcc-ack-btn.pending {
+    color: #fbbf24;
+}
+
+.tcc-order-target-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    color: var(--tcc-text-muted);
+}
+
 .tcc-ack-chips {
     display: flex;
     flex-wrap: wrap;

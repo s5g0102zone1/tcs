@@ -2110,10 +2110,17 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("");
     }
 
+    function isOrderAddressedToMe(order, myKey) {
+        if (!order || !myKey) return false;
+        if (order.authorKey && order.authorKey === myKey) return false;
+        const targetKey = String(order.targetUserKey || "all").toLowerCase();
+        return targetKey === "all" || targetKey === myKey;
+    }
+
     function updateRailBadges() {
         const myKey = state.operator ? getPeerKey(state.operator) : "";
         const unackedCount = (state.orders || []).filter(
-            (o) => myKey && !(o.acks || []).some((a) => a.userKey === myKey)
+            (o) => isOrderAddressedToMe(o, myKey) && !(o.acks || []).some((a) => a.userKey === myKey)
         ).length;
         const ordersBadge = document.getElementById("unreadOrdersBadge");
         if (ordersBadge) {
@@ -2156,11 +2163,40 @@ document.addEventListener("DOMContentLoaded", () => {
         if (iconOff) iconOff.style.display = isMuted ? "block" : "none";
     }
 
+    function syncOrderTargetSelect() {
+        const selectEl = document.getElementById("orderTargetSelect");
+        if (!selectEl) return;
+        const prevVal = selectEl.value || "all";
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
+        const peers = sortUsersByRankDesc(
+            getAllNetworkUsers().filter((u) => getPeerKey(u) && getPeerKey(u) !== myKey)
+        );
+
+        selectEl.innerHTML = `<option value="all">Upućeno: Svi operateri</option>`;
+        peers.forEach((u) => {
+            const key = getPeerKey(u);
+            const label = `${u.rank} ${u.name}${u.unit ? ` (${u.unit})` : ""}`.trim();
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.dataset.label = `${u.rank} ${u.name}`.trim();
+            opt.textContent = `Upućeno: ${label}`;
+            selectEl.appendChild(opt);
+        });
+
+        if (Array.from(selectEl.options).some((o) => o.value === prevVal)) {
+            selectEl.value = prevVal;
+        } else {
+            selectEl.value = "all";
+        }
+    }
+
     function renderOrdersView() {
         const formEl = document.getElementById("createOrderForm");
         if (formEl) {
             formEl.style.display = isCommanderOrAdmin() ? "flex" : "none";
         }
+        syncOrderTargetSelect();
+
         const el = document.getElementById("ordersList");
         if (!el) return;
 
@@ -2170,14 +2206,43 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const myKey = state.operator ? getPeerKey(state.operator) : "";
-        const totalOnline = Math.max(1, getAllNetworkUsers().length);
+        const networkUsers = getAllNetworkUsers();
 
         el.innerHTML = "";
         state.orders.forEach((order) => {
             const acks = Array.isArray(order.acks) ? order.acks : [];
-            const iAcked = myKey && acks.some((a) => a.userKey === myKey);
+            const targetKey = String(order.targetUserKey || "all").toLowerCase();
+            const isTargeted = targetKey !== "all";
+            const targetLabel = order.targetLabel || (isTargeted ? targetKey : "Svi operateri");
+            const isIssuer = Boolean(myKey && order.authorKey === myKey);
+            const addressedToMe = isOrderAddressedToMe(order, myKey);
+            const iAcked = Boolean(myKey && acks.some((a) => a.userKey === myKey));
+            const recipientsOnline = isTargeted
+                ? 1
+                : networkUsers.filter((u) => getPeerKey(u) !== order.authorKey).length;
+
             const prio = order.priority || "operativno";
             const prioLabel = prio === "hitno" ? "⚡ HITNO" : (prio === "info" ? "ℹ INFO" : "● OPERATIVNO");
+
+            let actionHtml = "";
+            if (addressedToMe && !iAcked) {
+                actionHtml = `<button type="button" class="tcc-ack-btn do-ack-btn">✓ Potvrdi primitak (ACK)</button>`;
+            } else if (addressedToMe && iAcked) {
+                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Potvrđeno (ACK)</button>`;
+            } else if (isTargeted && acks.length > 0) {
+                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Primatelj potvrdio (ACK)</button>`;
+            } else if (!isTargeted && recipientsOnline > 0 && acks.length >= recipientsOnline) {
+                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Svi potvrdili (ACK)</button>`;
+            } else {
+                const pendingText = isTargeted
+                    ? `⏳ Čeka potvrdu (${targetLabel})`
+                    : (isIssuer ? `⏳ Čeka potvrdu primatelja (${acks.length}/${recipientsOnline})` : "⏳ Čeka potvrdu");
+                actionHtml = `<button type="button" class="tcc-ack-btn pending" disabled>${escapeHtml(pendingText)}</button>`;
+            }
+
+            const statusSummary = isTargeted
+                ? (acks.length > 0 ? `Primatelj <strong>${escapeHtml(targetLabel)}</strong> je potvrdio primitak.` : `Čeka potvrdu primatelja: <strong>${escapeHtml(targetLabel)}</strong>`)
+                : `Potvrdilo primitak: <strong>${acks.length}</strong> / ${recipientsOnline} online primatelja`;
 
             const card = document.createElement("div");
             card.className = `tcc-order-card priority-${prio}`;
@@ -2186,6 +2251,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="tcc-order-title-wrap">
                         <span class="tcc-order-pill ${prio}">${prioLabel}</span>
                         <strong>${escapeHtml(order.title)}</strong>
+                        <span class="tcc-order-target-tag">Upućeno: ${escapeHtml(targetLabel)}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span class="tcc-order-meta">${escapeHtml(order.author)} • ${escapeHtml(order.time || "")}</span>
@@ -2194,12 +2260,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="tcc-order-body">${escapeHtml(order.text)}</div>
                 <div class="tcc-order-footer">
-                    <div style="font-size:0.73rem;color:var(--tcc-text-muted);">
-                        Potvrdilo primitak: <strong>${acks.length}</strong> (trenutno online: ${totalOnline})
-                    </div>
-                    <button type="button" class="tcc-ack-btn ${iAcked ? "confirmed" : ""}" ${iAcked ? "disabled" : ""}>
-                        ${iAcked ? "✓ Potvrđeno (ACK)" : "✓ Potvrdi primitak (ACK)"}
-                    </button>
+                    <div style="font-size:0.73rem;color:var(--tcc-text-muted);">${statusSummary}</div>
+                    ${actionHtml}
                 </div>
                 ${acks.length > 0
                     ? `<div class="tcc-ack-chips">${acks
@@ -2208,13 +2270,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     : ""}
             `;
 
-            if (!iAcked) {
-                card.querySelector(".tcc-ack-btn")?.addEventListener("click", () => {
-                    if (socket && socket.connected) {
-                        socket.emit("ack-order", { orderId: order.id });
-                    }
-                });
-            }
+            card.querySelector(".do-ack-btn")?.addEventListener("click", () => {
+                if (socket && socket.connected) {
+                    socket.emit("ack-order", { orderId: order.id });
+                }
+            });
             if (isCommanderOrAdmin()) {
                 card.querySelector(".del-order-btn")?.addEventListener("click", () => {
                     if (confirm(`Ukloniti zapovijed "${order.title}"?`) && socket && socket.connected) {
@@ -2954,15 +3014,25 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         if (!isCommanderOrAdmin()) return;
         const titleEl = document.getElementById("orderTitleInput");
+        const targetEl = document.getElementById("orderTargetSelect");
         const prioEl = document.getElementById("orderPrioritySelect");
         const textEl = document.getElementById("orderTextInput");
         const title = (titleEl?.value || "").trim();
         const text = (textEl?.value || "").trim();
         if (!title || !text) return;
 
+        const targetUserKey = targetEl?.value || "all";
+        const selectedOpt = targetEl?.selectedOptions?.[0];
+        const targetLabel =
+            targetUserKey === "all"
+                ? "Svi operateri"
+                : (selectedOpt?.dataset?.label || selectedOpt?.textContent?.replace(/^Upućeno:\s*/, "") || targetUserKey);
+
         if (socket && socket.connected) {
             socket.emit("create-order", {
                 title,
+                targetUserKey,
+                targetLabel,
                 priority: prioEl?.value || "operativno",
                 text
             });
