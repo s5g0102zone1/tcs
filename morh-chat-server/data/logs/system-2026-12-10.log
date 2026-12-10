@@ -447,3 +447,7 @@
 [16:23:32] [KANAL] Pozornik Silvio Gajdek napustio kanal "LS5".
 [16:23:44] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
 [16:24:16] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[16:29:16] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: AzGneoz9aLBmDUgHAAAC)
+[16:29:16] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[16:29:20] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
+[16:29:31] [KARTA] Offline cache karte (g-hybrid): preuzeto 200 pločica (ukupno 1182, 17.4 MB).
