@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T10:13:28.121Z",
+  "savedAt": "2026-12-10T10:16:03.737Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -390,6 +390,23 @@
     }
   ],
   "sitreps": [
+    {
+      "id": "sit-1796897763736-8fb5d4",
+      "targetType": "user",
+      "targetKey": "silvio.gajdek",
+      "targetChannelId": "",
+      "targetLabel": "Pozornik Silvio Gajdek",
+      "comms": "sadfsadfsadf",
+      "personnel": "asdfasdfasd",
+      "gear": "asdfasdfasdf",
+      "notes": "asdfasdfasdf",
+      "author": "Časnički namjesnik Igor Micovski",
+      "authorUnit": "1.MB Tigrovi",
+      "authorKey": "igor.micovski",
+      "time": "11:16:03",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:16:03.736Z"
+    },
     {
       "id": "sit-1796897576078-058f04",
       "targetType": "channel",
