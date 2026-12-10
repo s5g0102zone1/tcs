@@ -352,3 +352,6 @@
 [11:27:35] [ODJAVA] Nadnarednik Igor Micovski (1.MB TIgrovi) odspojen iz mreže.
 [11:27:36] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
 [11:27:38] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[11:30:39] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[11:30:51] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: DxCAszM1eyBwZLdvAAAA)
+[11:30:51] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
