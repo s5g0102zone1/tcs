@@ -11,6 +11,19 @@ document.addEventListener("DOMContentLoaded", () => {
         operator: "OPERATER"
     };
 
+    const SIDE_LABELS = {
+        blue: "PLAVI",
+        red: "CRVENI",
+        excon: "EXCON / NADZOR",
+        all: "SVE STRANE"
+    };
+
+    function getSideBadgeHtml(side) {
+        const s = String(side || "blue").toLowerCase();
+        const label = s === "red" ? "CRVENI" : (s === "excon" ? "EXCON" : (s === "all" ? "SVI" : "PLAVI"));
+        return `<span class="tcc-side-mini-tag side-${s}">${label}</span>`;
+    }
+
     const AVAILABILITY_META = {
         active: { label: "Aktivan", dotClass: "active" },
         duty: { label: "Dežurstvo", dotClass: "duty" },
@@ -301,6 +314,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function isAdmin() {
         return state.operator?.role === "admin";
+    }
+
+    function isExcon() {
+        return state.operator?.side === "excon" || state.operator?.role === "admin";
     }
 
     function isCommanderOrAdmin() {
@@ -756,10 +773,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!state.operator) return;
         const avatarEl = document.getElementById("headerUserAvatar");
         const titleEl = document.getElementById("headerUserTitle");
+        const sideBadgeEl = document.getElementById("headerSideBadge");
         const roleTag = ROLE_LABELS[state.operator.role] || "OPERATER";
+        const sideKey = state.operator.side || "blue";
+        const sideLabel = state.operator.sideLabel || SIDE_LABELS[sideKey] || "PLAVI";
         if (avatarEl) avatarEl.textContent = state.operator.initials;
         if (titleEl) {
             titleEl.textContent = `${state.operator.rank.toUpperCase()} ${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
+        }
+        if (sideBadgeEl) {
+            sideBadgeEl.className = `tcc-side-pill side-${sideKey}`;
+            sideBadgeEl.textContent = sideLabel;
         }
     }
 
@@ -922,10 +946,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const rawRole = payload?.role || payload?.roleLabel || payload?.user?.role || "";
             const normalizedRole = normalizeRole(rawRole);
+            const resolvedSide = payload?.side || (normalizedRole === "admin" ? "excon" : "blue");
             const verifiedOp = {
                 ...op,
                 role: normalizedRole,
                 roleLabel: payload?.roleLabel || ROLE_LABELS[normalizedRole],
+                side: resolvedSide,
+                sideLabel: payload?.sideLabel || SIDE_LABELS[resolvedSide] || "PLAVI",
                 adAccount: payload?.adAccount || payload?.user?.username || op.username
             };
 
@@ -947,6 +974,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: chData.id,
                 name: chData.name,
                 description: chData.description || "Operativni kanal • AES-256-GCM",
+                side: chData.side || "blue",
+                sideLabel: chData.sideLabel || SIDE_LABELS[chData.side || "blue"] || "PLAVI",
                 isPrivate,
                 pin: resolvedPin,
                 isDefault: false,
@@ -959,14 +988,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const existing = state.channels[chData.id];
             const nextName = chData.name || existing.name;
             const nextDesc = chData.description || existing.description;
+            const nextSide = chData.side || existing.side || "blue";
             if (
                 existing.name !== nextName ||
                 existing.description !== nextDesc ||
+                existing.side !== nextSide ||
                 existing.isPrivate !== isPrivate ||
                 existing.pin !== resolvedPin
             ) {
                 existing.name = nextName;
                 existing.description = nextDesc;
+                existing.side = nextSide;
+                existing.sideLabel = chData.sideLabel || SIDE_LABELS[nextSide] || "PLAVI";
                 existing.isPrivate = isPrivate;
                 existing.pin = resolvedPin;
                 changed = true;
@@ -1066,6 +1099,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
+                side: u.side || prev?.side || (role === "admin" ? "excon" : "blue"),
+                sideLabel: u.sideLabel || prev?.sideLabel || SIDE_LABELS[u.side || (role === "admin" ? "excon" : "blue")] || "PLAVI",
                 availability: u.availability || prev?.availability || "active",
                 initials: computeInitials(u.name || "OP"),
                 email: `${(u.name || "operater").toLowerCase().replace(/\s+/g, ".")}@tcs.local`,
@@ -1736,10 +1771,14 @@ document.addEventListener("DOMContentLoaded", () => {
                            </div>`
                         : (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : ""));
 
+                const sideTagHtml = !isMainChannel && (isExcon() || ch.side === "all")
+                    ? getSideBadgeHtml(ch.side || "blue")
+                    : "";
                 row.innerHTML = `
                     <div class="tcc-nav-row-left">
                         <span>${ch.isPrivate ? "🔒" : "#"}</span>
                         <span class="tcc-nav-row-name">${escapeHtml(ch.name)}</span>
+                        ${sideTagHtml}
                         ${ch.isPrivate ? `<span class="tcc-lock-tag">PRIVATE</span>` : ""}
                     </div>
                     ${actionsHtml}
@@ -2085,10 +2124,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`
                     : `Dvoklik za privatni razgovor (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`);
 
+            const userSideTag = isExcon() ? ` ${getSideBadgeHtml(u.side || "blue")}` : "";
             row.innerHTML = `
                 <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availInfo.label)}"></i>
                 <div class="tcc-roster-info">
-                    <span class="tcc-roster-name">${escapeHtml(u.name)}${isSelf ? " (vi)" : ""}${roleShort ? ` [${roleShort}]` : ""}</span>
+                    <span class="tcc-roster-name">${escapeHtml(u.name)}${isSelf ? " (vi)" : ""}${roleShort ? ` [${roleShort}]` : ""}${userSideTag}</span>
                     <span class="tcc-roster-rank">${escapeHtml(u.rank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
                 </div>
                 ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
@@ -2247,6 +2287,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (formEl) {
             formEl.style.display = isCommanderOrAdmin() ? "flex" : "none";
         }
+        const orderSideEl = document.getElementById("orderSideSelect");
+        if (orderSideEl) {
+            orderSideEl.style.display = isExcon() ? "inline-block" : "none";
+        }
         syncOrderTargetSelect();
 
         const el = document.getElementById("ordersList");
@@ -2279,12 +2323,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map((a) => `<span class="tcc-ack-chip done">✓ ${escapeHtml(a.rank || "")} ${escapeHtml(a.name || "")} (${escapeHtml(a.time || "")})</span>`)
                 .join("");
 
+            const orderSideBadge = isExcon() || order.side === "all" ? getSideBadgeHtml(order.side || "blue") : "";
             const card = document.createElement("div");
             card.className = `tcc-order-card priority-${prio}`;
             card.innerHTML = `
                 <div class="tcc-order-head">
                     <div class="tcc-order-title-wrap">
                         <span class="tcc-order-pill ${prio}">${prioLabel}</span>
+                        ${orderSideBadge}
                         <strong>${escapeHtml(order.title)}</strong>
                         <span class="tcc-order-target-tag">Upućeno: ${escapeHtml(targetLabel)}</span>
                     </div>
@@ -2322,6 +2368,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderBoardView() {
+        const taskSideEl = document.getElementById("taskSideSelect");
+        if (taskSideEl) {
+            taskSideEl.style.display = isExcon() ? "inline-block" : "none";
+        }
         const el = document.getElementById("boardTasksList");
         if (!el) return;
 
@@ -2339,6 +2389,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `<span class="tcc-order-pill hitno">VISOK</span>`
                 : (task.priority === "low" ? `<span class="tcc-order-pill info">INFO</span>` : `<span class="tcc-order-pill">REDOVNO</span>`);
 
+            const taskSideBadge = isExcon() || task.side === "all" ? getSideBadgeHtml(task.side || "blue") : "";
             const card = document.createElement("div");
             card.className = `tcc-task-card ${task.done ? "is-done" : ""}`;
             card.innerHTML = `
@@ -2347,6 +2398,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div style="min-width:0;flex:1;">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                             ${prioTag}
+                            ${taskSideBadge}
                             <span class="tcc-task-title">${escapeHtml(task.title)}</span>
                         </div>
                         <div class="tcc-task-meta">
@@ -2569,6 +2621,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("channelModalTitle").textContent = "Novi operativni kanal";
         document.getElementById("channelModalSubmitBtn").textContent = "Otvori kanal";
         createChannelForm?.reset();
+        const sideGroup = document.getElementById("channelSideGroup");
+        const sideSelect = document.getElementById("newChannelSide");
+        if (sideGroup) sideGroup.style.display = isExcon() ? "flex" : "none";
+        if (sideSelect) sideSelect.value = isExcon() ? "blue" : (state.operator?.side || "blue");
         const pinInput = ensurePinInputField(createChannelForm);
         if (pinInput) pinInput.value = DEFAULT_LOCKED_CHANNEL_PIN;
         syncChannelPinFieldVisibility();
@@ -2587,6 +2643,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("newChannelName").value = ch.name;
         document.getElementById("newChannelDesc").value = ch.description;
         document.getElementById("newChannelPrivate").checked = Boolean(ch.isPrivate);
+        const sideGroup = document.getElementById("channelSideGroup");
+        const sideSelect = document.getElementById("newChannelSide");
+        if (sideGroup) sideGroup.style.display = isExcon() ? "flex" : "none";
+        if (sideSelect) sideSelect.value = ch.side || "blue";
 
         const pinInput = ensurePinInputField(createChannelForm);
         if (pinInput) {
@@ -2646,6 +2706,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const isPrivate = Boolean(document.getElementById("newChannelPrivate").checked);
         const pinInput = ensurePinInputField(createChannelForm);
         const requestedPin = isPrivate ? normalizePin(pinInput?.value, true) : "";
+        const selectedSide = isExcon()
+            ? (document.getElementById("newChannelSide")?.value || "blue")
+            : (state.operator?.side || "blue");
 
         if (editId && state.channels[editId]) {
             const existingCh = state.channels[editId];
@@ -2677,6 +2740,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     channelId: editId,
                     name: rawName,
                     description: desc,
+                    side: selectedSide,
                     isPrivate,
                     pin: nextPin
                 });
@@ -2691,6 +2755,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 id,
                 name: rawName,
                 description: desc,
+                side: selectedSide,
+                sideLabel: SIDE_LABELS[selectedSide] || "PLAVI",
                 isPrivate,
                 pin: requestedPin,
                 isDefault: false,
@@ -2706,6 +2772,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     id,
                     name: rawName,
                     description: desc,
+                    side: selectedSide,
                     isPrivate,
                     pin: requestedPin
                 });
@@ -3014,6 +3081,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const sitrepModal = document.getElementById("sitrepModal");
 
     function openSitrepModal() {
+        const infoEl = document.getElementById("sitrepTargetInfo");
+        if (infoEl && state.operator) {
+            const sideKey = state.operator.side || "blue";
+            const sideLabel = state.operator.sideLabel || SIDE_LABELS[sideKey] || "PLAVI";
+            const chName = state.activeDmUserId
+                ? `Privatni razgovor`
+                : (state.peekMainChannel
+                    ? "Glavni operativni kanal"
+                    : (state.operator.joinedChannelId && state.channels[state.operator.joinedChannelId]
+                        ? state.channels[state.operator.joinedChannelId].name
+                        : "Niste u kanalu"));
+            infoEl.innerHTML = `
+                <span>Odredište: <strong>${escapeHtml(chName)}</strong> • Vidljivo samo vašoj strani</span>
+                <span class="tcc-side-pill side-${sideKey}">${escapeHtml(sideLabel)}</span>
+            `;
+        }
         sitrepModal?.classList.add("active");
         document.getElementById("sitrepComms")?.focus();
     }
@@ -3063,9 +3146,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? "Svi operateri"
                 : (selectedOpt?.dataset?.label || selectedOpt?.textContent?.replace(/^Upućeno:\s*/, "") || targetUserKey);
 
+        const orderSide = isExcon()
+            ? (document.getElementById("orderSideSelect")?.value || "all")
+            : (state.operator?.side || "blue");
+
         if (socket && socket.connected) {
             socket.emit("create-order", {
                 title,
+                side: orderSide,
                 targetUserKey,
                 targetLabel,
                 priority: prioEl?.value || "operativno",
@@ -3084,9 +3172,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const title = (titleEl?.value || "").trim();
         if (!title) return;
 
+        const taskSide = isExcon()
+            ? (document.getElementById("taskSideSelect")?.value || "all")
+            : (state.operator?.side || "blue");
+
         if (socket && socket.connected) {
             socket.emit("create-task", {
                 title,
+                side: taskSide,
                 assignee: (assigneeEl?.value || "").trim(),
                 priority: prioEl?.value || "normal"
             });
