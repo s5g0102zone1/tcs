@@ -110,6 +110,7 @@ function createWindow() {
         stopAllWindowMotion();
         if (mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.webContents.send("win-maximized-state", true);
+            mainWindow.webContents.focus();
         }
     });
 
@@ -118,6 +119,7 @@ function createWindow() {
         if (mainWindow && !mainWindow.isDestroyed()) {
             rememberCustomBounds();
             mainWindow.webContents.send("win-maximized-state", false);
+            mainWindow.webContents.focus();
         }
     });
 
@@ -264,6 +266,8 @@ ipcMain.on("win-enter-chat", () => {
         mainWindow.maximize();
     }
 
+    mainWindow.focus();
+    mainWindow.webContents.focus();
     mainWindow.webContents.send("win-maximized-state", true);
 });
 

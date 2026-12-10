@@ -113,6 +113,57 @@ document.addEventListener("DOMContentLoaded", () => {
         return String(u.adAccount || u.username || u.name || u.id || "").trim().toLowerCase();
     }
 
+    let activeDialogResolve = null;
+
+    function openInAppDialog(message, { title = "Obavijest", isConfirm = false, okText = "U redu" } = {}) {
+        const modal = document.getElementById("appDialogModal");
+        const titleEl = document.getElementById("appDialogTitle");
+        const msgEl = document.getElementById("appDialogMessage");
+        const okBtn = document.getElementById("appDialogOkBtn");
+        const cancelBtn = document.getElementById("appDialogCancelBtn");
+        const closeBtn = document.getElementById("appDialogCloseBtn");
+
+        if (!modal || !msgEl || !okBtn) {
+            return Promise.resolve(true);
+        }
+
+        if (activeDialogResolve) {
+            const prev = activeDialogResolve;
+            activeDialogResolve = null;
+            prev(false);
+        }
+
+        if (titleEl) titleEl.textContent = title;
+        msgEl.textContent = String(message || "");
+        okBtn.textContent = okText;
+        if (cancelBtn) cancelBtn.style.display = isConfirm ? "inline-flex" : "none";
+        modal.classList.add("active");
+
+        return new Promise((resolve) => {
+            activeDialogResolve = resolve;
+            const finish = (val) => {
+                modal.classList.remove("active");
+                okBtn.onclick = null;
+                if (cancelBtn) cancelBtn.onclick = null;
+                if (closeBtn) closeBtn.onclick = null;
+                activeDialogResolve = null;
+                resolve(val);
+            };
+            okBtn.onclick = () => finish(true);
+            if (cancelBtn) cancelBtn.onclick = () => finish(false);
+            if (closeBtn) closeBtn.onclick = () => finish(false);
+            setTimeout(() => okBtn.focus(), 10);
+        });
+    }
+
+    function showAppAlert(message, title = "Obavijest") {
+        return openInAppDialog(message, { title, isConfirm: false, okText: "U redu" });
+    }
+
+    function showAppConfirm(message, title = "Potvrda") {
+        return openInAppDialog(message, { title, isConfirm: true, okText: "Potvrdi" });
+    }
+
     function resolveIoClient() {
         if (typeof io === "function") return io;
         if (typeof window !== "undefined" && typeof window.io === "function") return window.io;
@@ -1332,7 +1383,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
             addSystemLog(`[OVLASTI] ${msg}`);
-            alert(msg);
+            showAppAlert(msg, "Ovlasti");
         });
 
         socket.on("kicked", (payload) => {
@@ -2054,9 +2105,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 if (isAdmin()) {
-                    row.addEventListener("contextmenu", (e) => {
+                    row.addEventListener("contextmenu", async (e) => {
                         e.preventDefault();
-                        if (confirm(`Želite li izbaciti korisnika ${u.rank} ${u.name} iz mreže?`)) {
+                        const ok = await showAppConfirm(`Želite li izbaciti korisnika ${u.rank} ${u.name} iz mreže?`, "Izbacivanje korisnika");
+                        if (ok) {
                             if (socket && socket.connected) {
                                 socket.emit("kick-user", { targetUserId: u.id });
                             }
@@ -2298,8 +2350,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
             if (isCommanderOrAdmin()) {
-                card.querySelector(".del-order-btn")?.addEventListener("click", () => {
-                    if (confirm(`Ukloniti zapovijed "${order.title}"?`) && socket && socket.connected) {
+                card.querySelector(".del-order-btn")?.addEventListener("click", async () => {
+                    const ok = await showAppConfirm(`Ukloniti zapovijed "${order.title}"?`, "Uklanjanje zapovijedi");
+                    if (ok && socket && socket.connected) {
                         socket.emit("delete-order", { orderId: order.id });
                     }
                 });
@@ -2549,7 +2602,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("openCreateChannelBtn")?.addEventListener("click", () => {
         if (!isCommanderOrAdmin()) {
-            alert("Nemate ovlasti za kreiranje novih kanala.");
+            showAppAlert("Nemate ovlasti za kreiranje novih kanala.", "Ovlasti");
             return;
         }
         document.getElementById("editingChannelId").value = "";
@@ -2565,7 +2618,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openEditChannelModal(ch) {
         if (!canManageChannel(ch)) {
-            alert("Nemate ovlasti za uređivanje ovog kanala.");
+            showAppAlert("Nemate ovlasti za uređivanje ovog kanala.", "Ovlasti");
             return;
         }
         document.getElementById("editingChannelId").value = ch.id;
@@ -2586,7 +2639,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function deleteCustomChannel(chId) {
         const ch = state.channels[chId];
         if (!ch || ch.isDefault || !canManageChannel(ch)) {
-            alert("Nemate ovlasti za brisanje ovog kanala.");
+            showAppAlert("Nemate ovlasti za brisanje ovog kanala.", "Ovlasti");
             return;
         }
         delete state.channels[chId];
@@ -2637,7 +2690,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (editId && state.channels[editId]) {
             const existingCh = state.channels[editId];
             if (!canManageChannel(existingCh)) {
-                alert("Nemate ovlasti za uređivanje ovog kanala.");
+                showAppAlert("Nemate ovlasti za uređivanje ovog kanala.", "Ovlasti");
                 return;
             }
 
@@ -2808,7 +2861,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const joinedId = state.operator.joinedChannelId;
             const ch = joinedId ? state.channels[joinedId] : null;
             if (!ch) {
-                alert("Prvo dvoklikom uđite u kanal da biste poslali poruku.");
+                showAppAlert("Prvo dvoklikom uđite u kanal da biste poslali poruku.", "Kanal");
                 return;
             }
             state.activeChannelId = ch.id;
@@ -2837,7 +2890,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hiddenFileInput = document.getElementById("hiddenFileInput");
     document.getElementById("attachFileBtn")?.addEventListener("click", () => {
         if (!state.activeDmUserId && !state.peekMainChannel && !state.operator?.joinedChannelId) {
-            alert("Prvo kliknite Glavni operativni kanal ili dvoklikom uđite u kanal da biste priložili datoteku.");
+            showAppAlert("Prvo kliknite Glavni operativni kanal ili dvoklikom uđite u kanal da biste priložili datoteku.", "Datoteka");
             return;
         }
         hiddenFileInput?.click();
@@ -2860,7 +2913,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const MAX_SIZE = 50 * 1024 * 1024;
         if (!file) return "";
         if (file.size > MAX_SIZE) {
-            alert("Datoteka je prevelika (maksimalno 50 MB).");
+            showAppAlert("Datoteka je prevelika (maksimalno 50 MB).", "Datoteka");
             return "";
         }
         try {
@@ -2885,7 +2938,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (file.size <= 5 * 1024 * 1024) {
             return await readFileAsDataUrl(file);
         }
-        alert("Slanje datoteke veće od 5 MB nije uspjelo. Provjerite je li poslužitelj ažuriran i aktivan.");
+        showAppAlert("Slanje datoteke veće od 5 MB nije uspjelo. Provjerite je li poslužitelj ažuriran i aktivan.", "Datoteka");
         return "";
     }
 
@@ -3151,7 +3204,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         if (!isCommanderOrAdmin()) {
-            alert("Nemate ovlasti za čišćenje poruka kanala.");
+            showAppAlert("Nemate ovlasti za čišćenje poruka kanala.", "Ovlasti");
             return;
         }
         const targetId = state.peekMainChannel ? MAIN_CHANNEL_ID : state.operator?.joinedChannelId;

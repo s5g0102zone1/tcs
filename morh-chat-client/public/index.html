@@ -628,6 +628,26 @@
         </div>
     </div>
 
+    <!-- MODAL: IN-APP OBAVIJEST / POTVRDA (bez nativnog Electron alert/confirm buga) -->
+    <div id="appDialogModal" class="modal">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TACTICAL CHAT SYSTEM</span>
+                    <h3 id="appDialogTitle">Obavijest</h3>
+                </div>
+                <button type="button" id="appDialogCloseBtn" class="modal-close">✕</button>
+            </div>
+            <div class="modal-form">
+                <p id="appDialogMessage" style="margin:0;font-size:0.86rem;line-height:1.5;"></p>
+                <div class="modal-actions-row">
+                    <button type="button" id="appDialogCancelBtn" class="modal-btn-secondary" style="display:none;">Odustani</button>
+                    <button type="button" id="appDialogOkBtn" class="modal-btn">U redu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: SITREP OBRAZAC -->
     <div id="sitrepModal" class="modal">
         <div class="modal-box">
