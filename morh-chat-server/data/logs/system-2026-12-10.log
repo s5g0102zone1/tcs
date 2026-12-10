@@ -130,3 +130,7 @@
 [01:04:06] [PRIJAVA] Nadnarednik Igor Micovski (1.MB Tigrovi) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
 [01:04:27] [KANAL] Nadnarednik Igor Micovski ušao u kanal "LS3".
 [01:04:32] [PORUKA] [PRIVATNO] Nadnarednik Igor Micovski → korisnik
+[01:06:17] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:06:19] [ODJAVA] Nadnarednik Igor Micovski (1.MB Tigrovi) odspojen iz mreže.
+[01:06:26] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: MyuBQcl_XWh26ZCeAAAC)
+[01:06:26] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
