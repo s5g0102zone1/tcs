@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-10T15:50:46.331Z",
-  "totalMessages": 31,
+  "savedAt": "2026-12-10T15:51:20.464Z",
+  "totalMessages": 32,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -38,6 +38,19 @@
         "url": "http://localhost:3000/uploads/1796895938556-c608383c-Takticka-Karta-RH-10-45-38.png",
         "sender": "Pozornik Silvio Gajdek",
         "time": "10:45",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "16:51",
+      "text": "Snimka taktičke karte RH (28 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-16-51-20.png",
+        "sizeLabel": "3265 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796917880451-d46c4e47-Takticka-Karta-RH-16-51-20.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "16:51",
         "channelName": "Glavni operativni kanal"
       }
     }
@@ -334,6 +347,14 @@
     ]
   },
   "sharedFiles": [
+    {
+      "name": "Takticka-Karta-RH-16-51-20.png",
+      "sizeLabel": "3265 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796917880451-d46c4e47-Takticka-Karta-RH-16-51-20.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "16:51",
+      "channelName": "Glavni operativni kanal"
+    },
     {
       "name": "Takticka-Karta-RH-10-45-38.png",
       "sizeLabel": "2566 KB • Pohranjeno na serveru",
@@ -862,15 +883,15 @@
         "dashed": false,
         "author": "Pozornik Silvio Gajdek",
         "authorKey": "silvio.gajdek",
-        "time": "16:50:46",
-        "updatedAt": "2026-12-10T15:50:46.330Z",
+        "time": "16:51:02",
+        "updatedAt": "2026-12-10T15:51:02.303Z",
         "lon": 21.16044,
         "lat": 46.00629,
-        "symbol": "armor",
+        "symbol": "checkpoint",
         "echelon": "",
         "rotation": 0,
         "scale": 1,
-        "showHeading": false,
+        "showHeading": true,
         "altitudeM": 0
       },
       {
@@ -1014,6 +1035,6 @@
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T15:50:46.330Z"
+    "updatedAt": "2026-12-10T15:51:02.303Z"
   }
 }
