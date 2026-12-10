@@ -348,12 +348,14 @@
                             <div class="tcc-nav-group">
                                 <div class="tcc-nav-heading static">
                                     <span>SVI KANALI</span>
-                                    <button type="button" id="openCreateChannelBtn" class="tcc-mini-add-btn" title="Dodaj novi kanal">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                                            <line x1="12" y1="5" x2="12" y2="19"/>
-                                            <line x1="5" y1="12" x2="19" y2="12"/>
-                                        </svg>
-                                    </button>
+                                    <div id="channelHeaderActions" class="tcc-nav-heading-actions">
+                                        <button type="button" id="openCreateGroupBtn" class="tcc-mini-action-btn" title="Kreiraj novu grupu kanala">
+                                            <span>📁</span><span>+ Grupa</span>
+                                        </button>
+                                        <button type="button" id="openCreateChannelBtn" class="tcc-mini-action-btn primary" title="Kreiraj novi operativni kanal">
+                                            <span>+ Kanal</span>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="tcc-channel-hint">1 klik na Glavni kanal za pregled • Dvoklik na ostale kanale za ulazak</div>
                                 <div id="channelsList" class="tcc-nav-items"></div>
@@ -681,6 +683,11 @@
                 <label class="modal-field-label">Opis kanala</label>
                 <input type="text" id="newChannelDesc" placeholder="Kratki opis namjene kanala">
 
+                <label class="modal-field-label" for="newChannelGroup">Grupa kanala (dodjela grupi)</label>
+                <select id="newChannelGroup">
+                    <option value="">— Bez grupe (samostalni kanal) —</option>
+                </select>
+
                 <label class="modal-checkbox-row">
                     <input type="checkbox" id="newChannelPrivate">
                     <span>Zaključaj kao privatni kanal (PRIVATE)</span>
@@ -689,6 +696,32 @@
                 <div class="modal-actions-row">
                     <button type="button" id="cancelChannelModalBtn" class="modal-btn-secondary">Odustani</button>
                     <button type="submit" id="channelModalSubmitBtn" class="modal-btn">Spremi kanal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: KREIRANJE / UREĐIVANJE GRUPE KANALA I DODJELA KANALA -->
+    <div id="channelGroupModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TCS • GRUPE KANALA</span>
+                    <h3 id="channelGroupModalTitle">Nova grupa kanala</h3>
+                </div>
+                <button type="button" id="closeChannelGroupModal" class="modal-close">✕</button>
+            </div>
+            <form id="channelGroupForm" class="modal-body-form">
+                <input type="hidden" id="editingGroupId">
+                <label class="modal-field-label" for="channelGroupNameInput">Naziv grupe</label>
+                <input type="text" id="channelGroupNameInput" placeholder="Npr. Stožer (S1–S6), Logistika, Mehanizirane bojne..." maxlength="60" autocomplete="off" required>
+
+                <label class="modal-field-label">Dodijeli postojeće kanale ovoj grupi (opcionalno)</label>
+                <div id="channelGroupMembersList" class="tcc-group-assign-list"></div>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelChannelGroupBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" id="channelGroupSubmitBtn" class="modal-btn">Spremi grupu</button>
                 </div>
             </form>
         </div>
