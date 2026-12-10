@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAKTIČKA KARTA RH • TACTICAL CHAT SYSTEM</title>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="tcc-popout-body">
+    <div class="tcc-popout-shell">
+        <section id="viewMap" class="tcc-view tcc-map-view active">
+            <div class="tcc-channel-card-header tcc-map-header">
+                <div>
+                    <h1>
+                        TAKTIČKA KARTA RH
+                        <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span>
+                        <span class="tcc-popout-sync-pill" title="Svaka izmjena sinkronizira se uživo s glavnim prozorom i poslužiteljem">
+                            <span class="tcc-popout-sync-dot"></span>
+                            SINKRONIZIRANO UŽIVO
+                        </span>
+                        <span id="mapReadOnlyBadge" class="tcc-map-readonly-pill" style="display:none;">🔒 Samo pregled</span>
+                    </h1>
+                    <p>Izdvojeni prozor za glavnog administratora • Google Maps (HR) • NATO MGRS/UTM grid (33T/34T) • F11 puni zaslon</p>
+                </div>
+                <div class="tcc-channel-header-tools">
+                    <div class="tcc-map-style-switch" role="group" aria-label="Podloga karte">
+                        <button type="button" class="tcc-map-style-btn active" data-map-style="g-hybrid" title="Satelitska snimka + svi gradovi, naselja, ceste i nazivi (Google Hibrid)">🛰️ Hibrid</button>
+                        <button type="button" class="tcc-map-style-btn" data-map-style="g-sat" title="Čista satelitska snimka (Google Satelit)">🛰️ Satelit</button>
+                        <button type="button" class="tcc-map-style-btn" data-map-style="g-streets" title="Cestovna karta sa svim mjestima i ulicama (Google Karta)">🗺️ Karta</button>
+                        <button type="button" class="tcc-map-style-btn" data-map-style="g-terrain" title="Reljefna i terenska karta s visinama (Google Teren)">⛰️ Teren</button>
+                    </div>
+                    <button type="button" id="mapCacheRegionBtn" class="tcc-subtle-btn" title="Spremi pločice trenutnog područja (+2 razine zuma) na TCS poslužitelj za offline LAN rad">⬇ Cache regiju</button>
+                    <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">↶ Poništi</button>
+                    <button type="button" id="mapFullscreenBtn" class="tcc-subtle-btn tcc-map-popout-btn" title="Puni zaslon / izlaz iz punog zaslona (F11)">⛶ Puni zaslon</button>
+                    <button type="button" id="popoutThemeBtn" class="tcc-subtle-btn" title="Promijeni Dark / Light temu">◐ Tema</button>
+                    <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 U chat</button>
+                    <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">📷 PNG</button>
+                    <button type="button" id="mapClearAllBtn" class="tcc-leave-ch-header-btn" style="display:none;" title="Ukloni sve oznake s karte">✕ Očisti</button>
+                </div>
+            </div>
+
+            <div class="tcc-map-toolbar">
+                <div class="tcc-map-tool-group" role="group" aria-label="Alati karte">
+                    <button type="button" class="tcc-map-tool-btn active" data-map-tool="select" title="Odabir, pomicanje oznaka i vrhova (Esc)">✋ Odabir</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="unit" title="Postavi ikonu vojnika, tenka, vozila, helikoptera...">🎖️ Jedinica</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="arrow" title="Nacrtaj smjer kretanja / napada (strelica)">➔ Smjer</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="line" title="Nacrtaj liniju bojišnice ili faze">╱ Linija</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="zone" title="Nacrtaj zonu ili sektor (poligon)">⬟ Zona</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="circle" title="Postavi kružnu zonu / domet (0.1–300 km)">◯ Domet</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="label" title="Dodaj tekstualnu bilješku na kartu">🏷️ Bilješka</button>
+                    <button type="button" class="tcc-map-tool-btn" data-map-tool="measure" title="Mjeri udaljenost u m/km i azimut u stupnjevima">📏 Mjeri</button>
+                    <button type="button" id="mapFinishDraftBtn" class="tcc-map-finish-btn" style="display:none;" title="Završi crtanje (Enter / dvoklik)">✓ Završi</button>
+                </div>
+
+                <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost i lokacija">
+                    <select id="mapJumpSelect" class="tcc-map-jump-select" title="Brzi skok i zumiranje na grad ili vojnu lokaciju"></select>
+                    <button type="button" class="tcc-map-aff-btn aff-friendly active" data-map-aff="friendly" title="Prijateljske snage (Plavi / HV)">Plavi</button>
+                    <button type="button" class="tcc-map-aff-btn aff-hostile" data-map-aff="hostile" title="Protivničke snage (Crveni)">Crveni</button>
+                    <button type="button" class="tcc-map-aff-btn aff-neutral" data-map-aff="neutral" title="Neutralne / Civilne snage (Zeleni)">Zeleni</button>
+                    <button type="button" class="tcc-map-aff-btn aff-unknown" data-map-aff="unknown" title="Nepoznato (Žuti)">Žuti</button>
+                    <label class="tcc-map-dashed-pill" title="Isprekidana linija za planirane pravce">
+                        <input type="checkbox" id="mapDashedToggle">
+                        <span>Isprek.</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="mapSymbolPaletteWrap" class="tcc-map-symbol-palette" style="display:none;"></div>
+
+            <div class="tcc-map-workspace">
+                <div class="tcc-map-canvas-shell">
+                    <div id="tacticalMapContainer" class="tcc-leaflet-map"></div>
+
+                    <div class="tcc-map-zoom-controls">
+                        <button type="button" id="mapZoomInBtn" title="Povećaj (+)">+</button>
+                        <button type="button" id="mapZoomOutBtn" title="Smanji (−)">−</button>
+                        <button type="button" id="mapMaxZoomBtn" title="Maksimalni satelitski zoom (Z18)">MAX</button>
+                        <button type="button" id="mapFitBtn" title="Prikaži cijelu Hrvatsku (Z7)">RH</button>
+                    </div>
+
+                    <div class="tcc-map-top-overlays">
+                        <div class="tcc-map-layers-bar">
+                            <label title="Ispravan NATO MGRS / UTM metrički grid (Zone 33T i 34T: 100 km / 10 km / 1 km / 100 m)"><input type="checkbox" id="layerMgrsGridChk" checked> MGRS / UTM Grid</label>
+                            <label title="Prikaži hrvatske vojne lokacije i poligone"><input type="checkbox" id="layerMilitaryChk" checked> Vojne lok.</label>
+                            <label title="Prikaži granice 21 županije RH"><input type="checkbox" id="layerCountiesChk"> Županije</label>
+                            <span class="tcc-map-zoom-slider-wrap" title="Razina zuma Z5–Z20 (~5 m)">
+                                <span>Zoom</span>
+                                <input type="range" id="mapZoomSlider" min="5" max="20" step="1" value="7">
+                                <strong id="mapZoomLabel">Z7</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="tcc-map-status-bar">
+                        <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>
+                        <strong id="mapCoordsReadout">MGRS 33T WL 7628 7396 | Z7</strong>
+                    </div>
+                </div>
+
+                <aside class="tcc-map-inspector">
+                    <div id="mapInspectorContent" class="tcc-map-inspector-inner"></div>
+                </aside>
+            </div>
+        </section>
+    </div>
+
+    <div id="appDialogModal" class="modal">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TACTICAL CHAT SYSTEM • KARTA</span>
+                    <h3 id="appDialogTitle">Obavijest</h3>
+                </div>
+                <button type="button" id="appDialogCloseBtn" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body-form">
+                <p id="appDialogMessage" style="margin:0;font-size:0.86rem;line-height:1.5;"></p>
+                <div class="modal-actions-row">
+                    <button type="button" id="appDialogCancelBtn" class="modal-btn-secondary" style="display:none;">Odustani</button>
+                    <button type="button" id="appDialogOkBtn" class="modal-btn">U redu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="croatia-map-data.js"></script>
+    <script src="mgrs-grid.js"></script>
+    <script src="tactical-map.js"></script>
+    <script src="map-popout.js"></script>
+</body>
+</html>

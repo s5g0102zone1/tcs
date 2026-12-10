@@ -375,3 +375,5 @@
 [11:43:22] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: PxNJy93gS-j7S2y0AAAD)
 [11:43:22] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [11:44:07] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
+[11:46:50] [KANAL] Silvio Gajdek kreirao kanal: "test" (PRIVATE).
+[11:46:53] [KANAL] Silvio Gajdek obrisao kanal "test".
