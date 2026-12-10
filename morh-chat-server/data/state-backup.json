@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-10T00:03:25.147Z",
-  "totalMessages": 27,
+  "savedAt": "2026-12-10T00:04:32.038Z",
+  "totalMessages": 28,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -289,7 +289,16 @@
       "pin": ""
     }
   ],
-  "directMessages": {},
+  "directMessages": {
+    "igor.micovski::silvio.gajdek": [
+      {
+        "author": "Nadnarednik Igor Micovski",
+        "time": "01:04",
+        "text": "test1",
+        "file": null
+      }
+    ]
+  },
   "sharedFiles": [
     {
       "name": "icon (1).ico",
