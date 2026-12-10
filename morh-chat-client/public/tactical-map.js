@@ -684,6 +684,7 @@
             ctx.fillStyle = dark ? "rgba(226, 232, 240, 0.72)" : "rgba(71, 85, 105, 0.72)";
 
             const startLon = Math.ceil(minLon / step) * step;
+            let lastLonLblX = -999;
             for (let lon = startLon; lon <= maxLon; lon += step) {
                 const [x1, y1] = geoToScreen(lon, minLat);
                 const [x2, y2] = geoToScreen(lon, maxLat);
@@ -691,12 +692,14 @@
                 ctx.moveTo(x1, y1);
                 ctx.lineTo(x2, y2);
                 ctx.stroke();
-                if (x2 >= 0 && x2 <= mapState.cssW - 44) {
+                if (x2 >= 0 && x2 <= mapState.cssW - 58 && x2 - lastLonLblX >= 76) {
                     ctx.fillText(`${lon.toFixed(dec)}°E`, x2 + 3, 12);
+                    lastLonLblX = x2;
                 }
             }
 
             const startLat = Math.ceil(minLat / step) * step;
+            let lastLatLblY = -999;
             for (let lat = startLat; lat <= maxLat; lat += step) {
                 const [x1, y1] = geoToScreen(minLon, lat);
                 const [x2, y2] = geoToScreen(maxLon, lat);
@@ -704,8 +707,9 @@
                 ctx.moveTo(x1, y1);
                 ctx.lineTo(x2, y2);
                 ctx.stroke();
-                if (y1 >= 16 && y1 <= mapState.cssH - 30) {
+                if (y1 >= 18 && y1 <= mapState.cssH - 36 && Math.abs(y1 - lastLatLblY) >= 26) {
                     ctx.fillText(`${lat.toFixed(dec)}°N`, 6, y1 - 3);
+                    lastLatLblY = y1;
                 }
             }
             ctx.restore();
