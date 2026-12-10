@@ -659,7 +659,7 @@
                         <span class="pulse-dot"></span>
                         <span>ZATVORENA LAN MREŽA • AES-256</span>
                     </div>
-                    <div class="srv-version">TCS Poslužitelj v2.9</div>
+                    <div class="srv-version">TCS Poslužitelj v2.10</div>
                 </div>
             </div>
         </aside>
@@ -673,6 +673,14 @@
 
                 <div class="srv-topbar-right">
                     <span id="liveClock" class="srv-clock">00:00:00</span>
+                    <button type="button" id="manualBackupBtn" class="srv-theme-btn" title="Spremi sigurnosni backup snapshot odmah">
+                        <span>💾</span>
+                        <span>Backup sada</span>
+                    </button>
+                    <button type="button" id="resetDataBtn" class="srv-theme-btn" style="border-color:rgba(220,38,38,0.45);color:#ef4444;" title="Obriši sve stare poruke, kanale i backupove za potpuno čisti početak">
+                        <span>🗑</span>
+                        <span>Friški start</span>
+                    </button>
                     <button type="button" id="themeToggleBtn" class="srv-theme-btn" title="Promijeni temu">
                         <span id="themeIcon">☀️</span>
                         <span id="themeText">Svijetla tema</span>
@@ -950,6 +958,25 @@
                 allEntries.length = 0;
                 logList.innerHTML = "";
                 addEntry({ tag: "SISTEM", level: "system", message: "Zapisnik poslužitelja očišćen." });
+            });
+
+            document.getElementById("manualBackupBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const res = await ipcRenderer.invoke("trigger-manual-backup");
+                if (res && res.ok) {
+                    showToast("💾 Sigurnosni backup snapshot uspješno spremljen.", false);
+                }
+            });
+
+            document.getElementById("resetDataBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const res = await ipcRenderer.invoke("reset-all-server-data");
+                if (res && res.ok) {
+                    allEntries.length = 0;
+                    logList.innerHTML = "";
+                    statChannelsEl.textContent = "1 / 0";
+                    showToast("🗑 Svi stari podaci su obrisani — poslužitelj je na čistom početku.", true);
+                }
             });
 
             copyIpBtn.addEventListener("click", async () => {

@@ -114,6 +114,8 @@ const HISTORY_SYNC_LIMIT = 250;
 
 let activeShutdownFn = null;
 let activeEmergencySaveFn = null;
+let activeManualBackupFn = null;
+let activeResetAllDataFn = null;
 
 function ensureStorageDirs() {
     fs.mkdirSync(LOGS_DIR, { recursive: true });
@@ -841,7 +843,7 @@ function startServer(onLog, port = 3000) {
         return new Promise((resolve, reject) => {
             const req = https.get(
                 url,
-                { headers: { "User-Agent": "TCS-Tactical-Map/2.9" } },
+                { headers: { "User-Agent": "TCS-Tactical-Map/2.10" } },
                 (resp) => {
                     if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                         resp.resume();
@@ -2150,6 +2152,73 @@ function startServer(onLog, port = 3000) {
         } catch (_) {}
     };
 
+    activeManualBackupFn = () => {
+        saveStateSnapshot(true);
+        saveSessions();
+        emitLog("BACKUP", `Ručni sigurnosni snapshot spremljen u ${BACKUPS_DIR}.`, "success");
+        return { ok: true, backupsDir: BACKUPS_DIR };
+    };
+
+    activeResetAllDataFn = () => {
+        channelGroups.clear();
+        customChannels.clear();
+        mainChannelMessages.length = 0;
+        Object.keys(directMessages).forEach((k) => delete directMessages[k]);
+        sharedFiles.length = 0;
+        orders.length = 0;
+        boardTasks.length = 0;
+        sitreps.length = 0;
+        tacticalMap.items = [];
+        tacticalMap.allowAllEdit = false;
+        tacticalMap.updatedAt = null;
+        sessionTokens.clear();
+        totalMessages = 0;
+
+        for (const [sockId, u] of connectedUsers.entries()) {
+            u.joinedChannelId = null;
+            u.joinedChannelName = null;
+            connectedUsers.set(sockId, u);
+        }
+
+        const safeCleanDir = (dirPath) => {
+            try {
+                if (!fs.existsSync(dirPath)) return;
+                for (const name of fs.readdirSync(dirPath)) {
+                    fs.rmSync(path.join(dirPath, name), { recursive: true, force: true });
+                }
+            } catch (_) {}
+        };
+        const safeUnlink = (p) => {
+            try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch (_) {}
+        };
+
+        safeUnlink(STATE_FILE_PATH);
+        safeUnlink(SESSIONS_FILE_PATH);
+        safeCleanDir(BACKUPS_DIR);
+        safeCleanDir(LOGS_DIR);
+        safeCleanDir(UPLOADS_DIR);
+        ensureStorageDirs();
+        saveStateSnapshot(false);
+        saveSessions();
+
+        for (const [sockId, user] of connectedUsers.entries()) {
+            const sock = io.sockets.sockets.get(sockId);
+            if (sock) {
+                sock.emit("full-sync", buildSyncSnapshot(user));
+                sock.emit("channel-groups-update", []);
+                sock.emit("orders-update", []);
+                sock.emit("tasks-update", []);
+                sock.emit("sitreps-update", []);
+                if (user.role === "admin") {
+                    sock.emit("map-update", { items: [], allowAllEdit: false, updatedAt: null });
+                }
+            }
+        }
+        broadcastUsers();
+        emitLog("SISTEM", "FRIŠKI START: Svi stari podaci, poruke, kanali, grupe, zapovijedi, SITREP-ovi, karta i datoteke su očišćeni.", "warn");
+        return { ok: true };
+    };
+
     activeShutdownFn = () => {
         if (isShuttingDown) return;
         isShuttingDown = true;
@@ -2168,6 +2237,8 @@ function startServer(onLog, port = 3000) {
         activeServerInfo = null;
         activeShutdownFn = null;
         activeEmergencySaveFn = null;
+        activeManualBackupFn = null;
+        activeResetAllDataFn = null;
     };
 
     server.on("error", (err) => {
@@ -2190,7 +2261,7 @@ function startServer(onLog, port = 3000) {
         saveStateSnapshot(false);
     });
 
-    activeServerInfo = { ip: lanIp, port, hostname, startedAt };
+    activeServerInfo = { ip: lanIp, port, hostname, startedAt, storageRoot: STORAGE_ROOT };
     return activeServerInfo;
 }
 
@@ -2206,4 +2277,18 @@ function emergencySave() {
     }
 }
 
-module.exports = { startServer, shutdownServer, emergencySave, getLocalLanIp };
+function createManualBackup() {
+    if (typeof activeManualBackupFn === "function") {
+        return activeManualBackupFn();
+    }
+    return { ok: false };
+}
+
+function resetAllData() {
+    if (typeof activeResetAllDataFn === "function") {
+        return activeResetAllDataFn();
+    }
+    return { ok: false };
+}
+
+module.exports = { startServer, shutdownServer, emergencySave, createManualBackup, resetAllData, getLocalLanIp };

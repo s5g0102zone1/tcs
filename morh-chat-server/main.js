@@ -139,6 +139,31 @@ function createWindow() {
 ipcMain.handle("get-server-info", () => serverInfo);
 ipcMain.handle("get-log-history", () => logBuffer);
 
+ipcMain.handle("trigger-manual-backup", () => {
+    if (serverModule && typeof serverModule.createManualBackup === "function") {
+        return serverModule.createManualBackup();
+    }
+    return { ok: false };
+});
+
+ipcMain.handle("reset-all-server-data", async () => {
+    const choice = await dialog.showMessageBox(mainWindow, {
+        type: "warning",
+        title: "TCS Poslužitelj — Friški start",
+        message: "Obrisati SVE spremljene podatke na poslužitelju?",
+        detail: "Trajno će se ukloniti sve poruke, kanali, grupe, zapovijedi, SITREP izvješća, oznake s karte, datoteke i backup snapshotovi. Koristite samo kad želite krenuti potpuno ispočetka.",
+        buttons: ["Odustani", "Da, obriši sve (Friški start)"],
+        defaultId: 0,
+        cancelId: 0
+    });
+    if (choice.response !== 1) return { ok: false, cancelled: true };
+    if (serverModule && typeof serverModule.resetAllData === "function") {
+        logBuffer.length = 0;
+        return serverModule.resetAllData();
+    }
+    return { ok: false };
+});
+
 app.whenReady().then(() => {
     loadEnvIfPresent();
 
