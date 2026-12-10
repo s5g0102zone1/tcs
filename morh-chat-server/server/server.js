@@ -1090,11 +1090,17 @@ function startServer(onLog, port = 3000) {
             orders: orders.slice(0, 100),
             boardTasks: boardTasks.slice(0, 150),
             sitreps: forUser ? getVisibleSitrepsForUser(forUser) : [],
-            tacticalMap: {
-                items: tacticalMap.items.slice(0, 400),
-                allowAllEdit: tacticalMap.allowAllEdit,
-                updatedAt: tacticalMap.updatedAt
-            },
+            tacticalMap: forUser && forUser.role === "admin"
+                ? {
+                    items: tacticalMap.items.slice(0, 400),
+                    allowAllEdit: false,
+                    updatedAt: tacticalMap.updatedAt
+                }
+                : {
+                    items: [],
+                    allowAllEdit: false,
+                    updatedAt: null
+                },
             directMessagesByPeerKey: forUser ? getDmHistoryForUser(forUser) : {}
         };
     }
@@ -1621,16 +1627,27 @@ function startServer(onLog, port = 3000) {
         }
 
         function canEditTacticalMap(user) {
-            if (!user) return false;
-            if (user.role === "admin" || user.role === "commander") return true;
-            return Boolean(tacticalMap.allowAllEdit);
+            return Boolean(user && user.role === "admin");
+        }
+
+        function broadcastTacticalMapToAdmins() {
+            const payload = {
+                items: tacticalMap.items.slice(0, 400),
+                allowAllEdit: false,
+                updatedAt: tacticalMap.updatedAt
+            };
+            for (const [sockId, user] of connectedUsers.entries()) {
+                if (!user || user.role !== "admin") continue;
+                const sock = io.sockets.sockets.get(sockId);
+                if (sock) sock.emit("map-update", payload);
+            }
         }
 
         socket.on("map-item-upsert", (payload) => {
             const current = connectedUsers.get(socket.id);
             if (!current) return;
             if (!canEditTacticalMap(current)) {
-                socket.emit("permission-denied", { message: "Uređivanje taktičke karte trenutno je ograničeno na Zapovjednika i Administratora." });
+                socket.emit("permission-denied", { message: "Taktička karta dostupna je isključivo glavnom administratoru." });
                 return;
             }
             const clean = sanitizeMapItem(payload, current);
@@ -1648,7 +1665,7 @@ function startServer(onLog, port = 3000) {
             }
             tacticalMap.updatedAt = new Date().toISOString();
             saveStateSnapshot(false);
-            io.emit("map-update", tacticalMap);
+            broadcastTacticalMapToAdmins();
             if (isNew) {
                 emitLog("KARTA", `${clean.author} dodao element (${clean.kind}${clean.label ? `: ${clean.label}` : ""}) na taktičku kartu.`, "info");
             }
@@ -1659,7 +1676,7 @@ function startServer(onLog, port = 3000) {
             const itemId = String(payload?.id || "").trim();
             if (!current || !itemId) return;
             if (!canEditTacticalMap(current)) {
-                socket.emit("permission-denied", { message: "Nemate ovlasti za brisanje elemenata s karte." });
+                socket.emit("permission-denied", { message: "Taktička karta dostupna je isključivo glavnom administratoru." });
                 return;
             }
             const idx = tacticalMap.items.findIndex((it) => it.id === itemId);
@@ -1667,38 +1684,33 @@ function startServer(onLog, port = 3000) {
             const removed = tacticalMap.items.splice(idx, 1)[0];
             tacticalMap.updatedAt = new Date().toISOString();
             saveStateSnapshot(false);
-            io.emit("map-update", tacticalMap);
+            broadcastTacticalMapToAdmins();
             emitLog("KARTA", `${current.rank} ${current.name} uklonio element (${removed.kind}${removed.label ? `: ${removed.label}` : ""}) s karte.`, "warn");
         });
 
         socket.on("map-clear", () => {
             const current = connectedUsers.get(socket.id);
-            if (!current || (current.role !== "admin" && current.role !== "commander")) {
-                socket.emit("permission-denied", { message: "Samo administrator ili zapovjednik može očistiti cijelu taktičku kartu." });
+            if (!current || current.role !== "admin") {
+                socket.emit("permission-denied", { message: "Taktička karta dostupna je isključivo glavnom administratoru." });
                 return;
             }
             tacticalMap.items = [];
             tacticalMap.updatedAt = new Date().toISOString();
             saveStateSnapshot(false);
-            io.emit("map-update", tacticalMap);
+            broadcastTacticalMapToAdmins();
             emitLog("KARTA", `${current.rank} ${current.name} očistio sve oznake s taktičke karte.`, "warn");
         });
 
-        socket.on("map-set-permissions", (payload) => {
+        socket.on("map-set-permissions", () => {
             const current = connectedUsers.get(socket.id);
-            if (!current || (current.role !== "admin" && current.role !== "commander")) {
-                socket.emit("permission-denied", { message: "Samo administrator ili zapovjednik može mijenjati ovlasti karte." });
+            if (!current || current.role !== "admin") {
+                socket.emit("permission-denied", { message: "Taktička karta dostupna je isključivo glavnom administratoru." });
                 return;
             }
-            tacticalMap.allowAllEdit = Boolean(payload?.allowAllEdit);
+            tacticalMap.allowAllEdit = false;
             tacticalMap.updatedAt = new Date().toISOString();
             saveStateSnapshot(false);
-            io.emit("map-update", tacticalMap);
-            emitLog(
-                "KARTA",
-                `${current.rank} ${current.name} postavio uređivanje karte: ${tacticalMap.allowAllEdit ? "Svi operateri" : "Samo ADM/ZAP"}.`,
-                "info"
-            );
+            broadcastTacticalMapToAdmins();
         });
 
         socket.on("join-channel", (payload) => {
