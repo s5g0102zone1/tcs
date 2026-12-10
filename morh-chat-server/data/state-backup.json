@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T15:18:27.608Z",
+  "savedAt": "2026-12-10T15:19:26.383Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -399,31 +399,7 @@
       "channelName": "Glavni operativni kanal"
     }
   ],
-  "orders": [
-    {
-      "id": "ord-1796899285289-3ff9d4",
-      "title": "dsafsadfsdaf",
-      "priority": "operativno",
-      "text": "asdfsadfasdfasdf",
-      "targetUserKey": "all",
-      "targetLabel": "Svi operateri",
-      "author": "Pozornik Silvio Gajdek",
-      "authorKey": "silvio.gajdek",
-      "authorRole": "ADMINISTRATOR",
-      "time": "11:41:25",
-      "date": "2026-12-10",
-      "createdAt": "2026-12-10T10:41:25.289Z",
-      "acks": [
-        {
-          "userKey": "sven.čakarić",
-          "name": "Sven Čakarić",
-          "rank": "Desetnik",
-          "unit": "1.MB Tigrovi",
-          "time": "11:41:46"
-        }
-      ]
-    }
-  ],
+  "orders": [],
   "boardTasks": [
     {
       "id": "tsk-1796897602624-9e4e91",
