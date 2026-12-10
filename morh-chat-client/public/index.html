@@ -501,12 +501,19 @@
                                         <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span>
                                         <span id="mapReadOnlyBadge" class="tcc-map-readonly-pill" style="display:none;">🔒 Samo pregled</span>
                                     </h1>
-                                    <p>Interna offline 2D/3D karta RH • zoom do 250× (50 m) • jedinice, smjerovi i zone u stvarnom vremenu</p>
+                                    <p>Satelitska, hibridna i offline 2D/3D karta RH • zoom do Z18 (10 m) • jedinice, smjerovi i zone u stvarnom vremenu</p>
                                 </div>
                                 <div class="tcc-channel-header-tools">
-                                    <button type="button" id="map3DToggleBtn" class="tcc-map-3d-btn" title="Prebaci između 2D i 3D perspektivnog prikaza terena">🧊 3D Prikaz</button>
+                                    <div class="tcc-map-style-switch" role="group" aria-label="Podloga karte">
+                                        <button type="button" class="tcc-map-style-btn active" data-map-style="hybrid" title="Satelitske snimke + granice, gradovi i vojne lokacije RH">🛰️ Hibrid</button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="satellite" title="Čiste satelitske snimke (Esri World Imagery)">🛰️ Satelit</button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="topo" title="Topografska karta">⛰️ Topo</button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="vector" title="100% offline vektorska karta RH (Light/Dark)">🗺️ Vektor</button>
+                                    </div>
+                                    <button type="button" id="map3DToggleBtn" class="tcc-map-3d-btn" title="3D perspektivni nagib i rotacija kamere (radi na satelitu i vektoru)">🧊 3D Nagib</button>
+                                    <button type="button" id="mapCacheRegionBtn" class="tcc-subtle-btn" title="Spremi satelitske snimke trenutnog područja (+2 razine zuma) na poslužitelj za 100% offline LAN rad">⬇ Cache regiju</button>
                                     <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">↶ Poništi</button>
-                                    <button type="button" id="mapTogglePermBtn" class="tcc-subtle-btn" style="display:none;" title="Dopusti ili ograniči uređivanje karte operaterima">🔓 Uređuju: Svi</button>
+                                    <button type="button" id="mapTogglePermBtn" class="tcc-subtle-btn" style="display:none;" title="Dopusti ili ograniči uređivanje karte operaterima">🔓 Svi</button>
                                     <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 U chat</button>
                                     <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">📷 PNG</button>
                                     <button type="button" id="mapClearAllBtn" class="tcc-leave-ch-header-btn" style="display:none;" title="Ukloni sve oznake s karte">✕ Očisti</button>
@@ -548,7 +555,7 @@
                                     <div class="tcc-map-zoom-controls">
                                         <button type="button" id="mapZoomInBtn" title="Povećaj (+)">+</button>
                                         <button type="button" id="mapZoomOutBtn" title="Smanji (−)">−</button>
-                                        <button type="button" id="mapMaxZoomBtn" title="Maksimalni taktički zoom (160×)">MAX</button>
+                                        <button type="button" id="mapMaxZoomBtn" title="Maksimalni satelitski/taktički zoom (Z17–Z18)">MAX</button>
                                         <button type="button" id="mapFitBtn" title="Prikaži cijelu Hrvatsku (1×)">RH</button>
                                     </div>
 

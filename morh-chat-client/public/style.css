@@ -1987,13 +1987,47 @@ body.tcc-dark .tcc-ack-chip.pending {
 }
 
 .tcc-map-header {
-    padding: 8px 14px;
+    padding: 8px 12px;
     flex-shrink: 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.tcc-map-header .tcc-channel-header-tools {
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 .tcc-map-header .tcc-channel-header-tools button {
     white-space: nowrap;
+}
+
+.tcc-map-style-switch {
+    display: inline-flex;
+    border: 1px solid var(--tcc-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--tcc-surface-soft);
+}
+
+.tcc-map-style-btn {
+    border: none;
+    border-right: 1px solid var(--tcc-border);
+    background: transparent;
+    color: var(--tcc-text);
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tcc-map-style-btn:last-child {
+    border-right: none;
+}
+
+.tcc-map-style-btn.active {
+    background: #0284c7;
+    color: #ffffff;
 }
 
 .tcc-map-count-pill {

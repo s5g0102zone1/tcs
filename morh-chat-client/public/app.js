@@ -3315,6 +3315,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==================== TAKTIČKA KARTA RH ====================
     tacticalMapCtrl = typeof window.createTacticalMapController === "function"
         ? window.createTacticalMapController({
+            tileBaseUrl: SOCKET_URL,
             getPermissions: () => ({
                 isCommanderOrAdmin: isCommanderOrAdmin(),
                 canEdit: isCommanderOrAdmin() || Boolean(state.tacticalMap?.allowAllEdit)
