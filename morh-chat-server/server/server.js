@@ -1502,9 +1502,9 @@ function startServer(onLog, port = 3000) {
             if (idx === -1) return;
             const target = sitreps[idx];
             const myKey = getUserKey(current);
-            const canDel = target.authorKey === myKey || current.role === "admin" || current.role === "commander";
+            const canDel = Boolean(myKey && target.authorKey === myKey);
             if (!canDel) {
-                socket.emit("permission-denied", { message: "Možete obrisati samo vlastita SITREP izvješća." });
+                socket.emit("permission-denied", { message: "SITREP izvješće može obrisati samo korisnik koji ga je kreirao." });
                 return;
             }
             sitreps.splice(idx, 1);
