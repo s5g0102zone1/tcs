@@ -546,6 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const createGroupBtn = document.getElementById("openCreateGroupBtn");
         const createBtn = document.getElementById("openCreateChannelBtn");
         const clearBtn = document.getElementById("clearChannelBtn");
+        const railMapBtn = document.getElementById("railMapBtn");
 
         if (headerActions) {
             headerActions.style.display = isCommanderOrAdmin() ? "inline-flex" : "none";
@@ -560,6 +561,12 @@ document.addEventListener("DOMContentLoaded", () => {
             clearBtn.style.display = (isCommanderOrAdmin() || Boolean(state.activeDmUserId))
                 ? "inline-flex"
                 : "none";
+        }
+        if (railMapBtn) {
+            railMapBtn.style.display = isAdmin() ? "inline-flex" : "none";
+        }
+        if (!isAdmin() && document.getElementById("viewMap")?.classList.contains("active")) {
+            switchCenterView("channels");
         }
     }
 
@@ -1272,6 +1279,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     updatedAt: snapshot.tacticalMap.updatedAt || null
                 };
                 if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+                syncMapToPopout();
                 changed = true;
             }
         }
@@ -1351,6 +1359,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
             }
             if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+            syncMapToPopout();
             if (initialPayload.directMessagesByPeerKey && typeof initialPayload.directMessagesByPeerKey === "object") {
                 state.dmHistoryByPeerKey = { ...initialPayload.directMessagesByPeerKey };
             }
@@ -1423,6 +1432,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (ipcRenderer) {
+            ipcRenderer.send("close-map-popout");
             ipcRenderer.send("win-back-to-login");
         }
     }
@@ -1551,11 +1561,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 updatedAt: mapPayload.updatedAt || null
             };
             if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+            syncMapToPopout();
 
             const isViewingMap = document.getElementById("viewMap")?.classList.contains("active");
             if (state.ignoreNextMapUnread) {
                 state.ignoreNextMapUnread = false;
-            } else if (mapChanged && !isViewingMap) {
+            } else if (mapChanged && isAdmin() && !isViewingMap) {
                 state.unreadMapChanges = (state.unreadMapChanges || 0) + 1;
             }
             updateRailBadges();
@@ -2456,7 +2467,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sitTabBadge.textContent = unreadSitCount > 0 ? `+${unreadSitCount}` : String(showCount);
         }
 
-        const unreadMapCount = state.unreadMapChanges || 0;
+        const unreadMapCount = isAdmin() ? (state.unreadMapChanges || 0) : 0;
         const mapBadge = document.getElementById("mapItemsRailBadge");
         if (mapBadge) {
             mapBadge.style.display = unreadMapCount > 0 ? "inline-block" : "none";
@@ -2811,6 +2822,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function switchCenterView(viewKey) {
+        if (viewKey === "map" && !isAdmin()) {
+            viewKey = "channels";
+        }
         document.querySelectorAll(".tcc-rail-item[data-rail-view]").forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.railView === viewKey);
         });
@@ -3963,125 +3977,200 @@ document.addEventListener("DOMContentLoaded", () => {
         renderActiveChannel();
     });
 
-    // ==================== TAKTIČKA KARTA RH ====================
+    // ==================== TAKTIČKA KARTA RH (ISKLJUČIVO GLAVNI ADMIN + POP-OUT SYNC) ====================
+    function syncMapToPopout(extra = {}) {
+        if (!ipcRenderer || !isAdmin()) return;
+        ipcRenderer.send("map-sync-to-popout", {
+            type: "state",
+            tacticalMap: state.tacticalMap,
+            isDark: document.body.classList.contains("tcc-dark"),
+            ...extra
+        });
+    }
+
+    async function shareMapPngBlobToChat(pngBlob) {
+        if (!state.operator || !pngBlob) return;
+        const targetId = state.operator.joinedChannelId && state.channels[state.operator.joinedChannelId]
+            ? state.operator.joinedChannelId
+            : MAIN_CHANNEL_ID;
+        const ch = state.channels[targetId] || state.channels[MAIN_CHANNEL_ID];
+        if (!ch) return;
+
+        const fileName = `Takticka-Karta-RH-${nowTimeFull().replace(/:/g, "-")}.png`;
+        const sender = `${state.operator.rank} ${state.operator.name}`.trim();
+        const time = nowTimeShort();
+        let url = "";
+        try {
+            const resp = await fetch(`${SOCKET_URL}/api/upload`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "image/png",
+                    "x-file-name": encodeURIComponent(fileName)
+                },
+                body: pngBlob
+            });
+            const uploaded = await resp.json();
+            if (resp.ok && uploaded?.ok && uploaded.url) {
+                url = resolveFileUrl(uploaded.url);
+            }
+        } catch (_) {}
+
+        if (!url) {
+            await showAppAlert("Nije moguće prenijeti sliku karte na poslužitelj.", "Greška prijenosa");
+            return;
+        }
+
+        const sizeKb = Math.max(1, Math.round(pngBlob.size / 1024));
+        const fileMeta = {
+            name: fileName,
+            sizeLabel: `${sizeKb} KB • Pohranjeno na serveru`,
+            url,
+            sender,
+            time,
+            channelName: ch.name
+        };
+        registerSharedFile(fileMeta);
+        ch.messages.push({
+            author: sender,
+            initials: state.operator.initials,
+            time,
+            own: true,
+            text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
+            file: fileMeta
+        });
+        if (socket && socket.connected) {
+            socket.emit("chat-message", {
+                channelId: ch.id,
+                senderId: state.operator.id,
+                name: state.operator.name,
+                rank: state.operator.rank,
+                text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
+                file: fileMeta,
+                time
+            });
+        }
+        renderActiveChannel();
+        addSystemLog(`[KARTA] Poslana snimka taktičke karte u kanal "${ch.name}".`);
+        await showAppAlert(`Snimka taktičke karte poslana je u kanal "${ch.name}".`, "Taktička karta");
+    }
+
+    function applyLocalMapUpsert(item, notifyPopout = true) {
+        if (!isAdmin() || !item || !item.id) return;
+        const list = state.tacticalMap.items || [];
+        const idx = list.findIndex((x) => x.id === item.id);
+        if (idx === -1) list.push(item);
+        else list[idx] = item;
+        state.tacticalMap.items = list;
+        state.tacticalMap.updatedAt = new Date().toISOString();
+        state.ignoreNextMapUnread = true;
+        if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+        if (notifyPopout) syncMapToPopout();
+        updateRailBadges();
+        if (socket && socket.connected) {
+            socket.emit("map-item-upsert", item);
+        }
+    }
+
+    function applyLocalMapDelete(itemId, notifyPopout = true) {
+        if (!isAdmin() || !itemId) return;
+        state.tacticalMap.items = (state.tacticalMap.items || []).filter((x) => x.id !== itemId);
+        state.tacticalMap.updatedAt = new Date().toISOString();
+        state.ignoreNextMapUnread = true;
+        if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+        if (notifyPopout) syncMapToPopout();
+        updateRailBadges();
+        if (socket && socket.connected) {
+            socket.emit("map-item-delete", { id: itemId });
+        }
+    }
+
+    function applyLocalMapClear(notifyPopout = true) {
+        if (!isAdmin()) return;
+        state.tacticalMap.items = [];
+        state.tacticalMap.updatedAt = new Date().toISOString();
+        state.ignoreNextMapUnread = true;
+        if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+        if (notifyPopout) syncMapToPopout();
+        updateRailBadges();
+        if (socket && socket.connected) {
+            socket.emit("map-clear");
+        }
+    }
+
     tacticalMapCtrl = typeof window.createTacticalMapController === "function"
         ? window.createTacticalMapController({
             tileBaseUrl: SOCKET_URL,
             getPermissions: () => ({
-                isCommanderOrAdmin: isCommanderOrAdmin(),
-                canEdit: isCommanderOrAdmin() || Boolean(state.tacticalMap?.allowAllEdit)
+                isCommanderOrAdmin: isAdmin(),
+                canEdit: isAdmin()
             }),
-            onUpsertItem: (item) => {
-                if (!item || !item.id) return;
-                const list = state.tacticalMap.items || [];
-                const idx = list.findIndex((x) => x.id === item.id);
-                if (idx === -1) list.push(item);
-                else list[idx] = item;
-                state.tacticalMap.items = list;
-                state.ignoreNextMapUnread = true;
-                tacticalMapCtrl.setServerState(state.tacticalMap);
-                updateRailBadges();
-                if (socket && socket.connected) {
-                    socket.emit("map-item-upsert", item);
-                }
-            },
-            onDeleteItem: (itemId) => {
-                state.tacticalMap.items = (state.tacticalMap.items || []).filter((x) => x.id !== itemId);
-                state.ignoreNextMapUnread = true;
-                tacticalMapCtrl.setServerState(state.tacticalMap);
-                updateRailBadges();
-                if (socket && socket.connected) {
-                    socket.emit("map-item-delete", { id: itemId });
-                }
-            },
-            onClearMap: () => {
-                state.tacticalMap.items = [];
-                state.ignoreNextMapUnread = true;
-                tacticalMapCtrl.setServerState(state.tacticalMap);
-                updateRailBadges();
-                if (socket && socket.connected) {
-                    socket.emit("map-clear");
-                }
-            },
-            onTogglePermissions: (allowAllEdit) => {
-                state.tacticalMap.allowAllEdit = Boolean(allowAllEdit);
-                tacticalMapCtrl.setServerState(state.tacticalMap);
-                if (socket && socket.connected) {
-                    socket.emit("map-set-permissions", { allowAllEdit: Boolean(allowAllEdit) });
-                }
-            },
-            onSharePngToChat: async (pngBlob) => {
-                if (!state.operator || !pngBlob) return;
-                const targetId = state.operator.joinedChannelId && state.channels[state.operator.joinedChannelId]
-                    ? state.operator.joinedChannelId
-                    : MAIN_CHANNEL_ID;
-                const ch = state.channels[targetId] || state.channels[MAIN_CHANNEL_ID];
-                if (!ch) return;
-
-                const fileName = `Takticka-Karta-RH-${nowTimeFull().replace(/:/g, "-")}.png`;
-                const sender = `${state.operator.rank} ${state.operator.name}`.trim();
-                const time = nowTimeShort();
-                let url = "";
-                try {
-                    const resp = await fetch(`${SOCKET_URL}/api/upload`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "image/png",
-                            "x-file-name": encodeURIComponent(fileName)
-                        },
-                        body: pngBlob
-                    });
-                    const uploaded = await resp.json();
-                    if (resp.ok && uploaded?.ok && uploaded.url) {
-                        url = resolveFileUrl(uploaded.url);
-                    }
-                } catch (_) {}
-
-                if (!url) {
-                    await showAppAlert("Nije moguće prenijeti sliku karte na poslužitelj.", "Greška prijenosa");
-                    return;
-                }
-
-                const sizeKb = Math.max(1, Math.round(pngBlob.size / 1024));
-                const fileMeta = {
-                    name: fileName,
-                    sizeLabel: `${sizeKb} KB • Pohranjeno na serveru`,
-                    url,
-                    sender,
-                    time,
-                    channelName: ch.name
-                };
-                registerSharedFile(fileMeta);
-                ch.messages.push({
-                    author: sender,
-                    initials: state.operator.initials,
-                    time,
-                    own: true,
-                    text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
-                    file: fileMeta
-                });
-                if (socket && socket.connected) {
-                    socket.emit("chat-message", {
-                        channelId: ch.id,
-                        senderId: state.operator.id,
-                        name: state.operator.name,
-                        rank: state.operator.rank,
-                        text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
-                        file: fileMeta,
-                        time
-                    });
-                }
-                addSystemLog(`[KARTA] Poslana snimka taktičke karte u kanal "${ch.name}".`);
-                await showAppAlert(`Snimka taktičke karte poslana je u kanal "${ch.name}".`, "Taktička karta");
-            },
+            onUpsertItem: (item) => applyLocalMapUpsert(item, true),
+            onDeleteItem: (itemId) => applyLocalMapDelete(itemId, true),
+            onClearMap: () => applyLocalMapClear(true),
+            onTogglePermissions: () => {},
+            onSharePngToChat: shareMapPngBlobToChat,
             onConfirm: showAppConfirm,
             onAlert: showAppAlert
         })
         : null;
 
+    document.getElementById("mapPopoutBtn")?.addEventListener("click", () => {
+        if (!isAdmin()) return;
+        if (!ipcRenderer) {
+            showAppAlert("Izdvojeni prozor karte dostupan je u desktop aplikaciji (TCS Klijent).", "Taktička karta");
+            return;
+        }
+        ipcRenderer.send("open-map-popout", {
+            tileBaseUrl: SOCKET_URL,
+            tacticalMap: state.tacticalMap,
+            isDark: document.body.classList.contains("tcc-dark"),
+            viewState: tacticalMapCtrl && typeof tacticalMapCtrl.getViewState === "function"
+                ? tacticalMapCtrl.getViewState()
+                : null
+        });
+    });
+
+    if (ipcRenderer) {
+        ipcRenderer.on("map-popout-state", (_e, info) => {
+            const btn = document.getElementById("mapPopoutBtn");
+            if (!btn) return;
+            const isOpen = Boolean(info && info.open);
+            btn.classList.toggle("is-open", isOpen);
+            btn.textContent = isOpen ? "🗗 Prozor aktivan" : "🗗 Izdvoji prozor";
+        });
+
+        ipcRenderer.on("map-popout-request-sync", () => {
+            if (!isAdmin()) return;
+            syncMapToPopout({
+                type: "init",
+                viewState: tacticalMapCtrl && typeof tacticalMapCtrl.getViewState === "function"
+                    ? tacticalMapCtrl.getViewState()
+                    : null
+            });
+        });
+
+        ipcRenderer.on("map-action-from-popout", async (_e, action) => {
+            if (!isAdmin() || !action || typeof action !== "object") return;
+            if (action.type === "upsert" && action.item) {
+                applyLocalMapUpsert(action.item, false);
+            } else if (action.type === "delete" && action.id) {
+                applyLocalMapDelete(action.id, false);
+            } else if (action.type === "clear") {
+                applyLocalMapClear(false);
+            } else if (action.type === "sharePng" && action.dataUrl) {
+                try {
+                    const res = await fetch(action.dataUrl);
+                    const blob = await res.blob();
+                    await shareMapPngBlobToChat(blob);
+                } catch (_) {}
+            }
+        });
+    }
+
     if (tacticalMapCtrl && typeof MutationObserver === "function") {
         const themeObserver = new MutationObserver(() => {
             tacticalMapCtrl.onThemeChange();
+            syncMapToPopout();
         });
         themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
