@@ -244,6 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
         onlineUsers: [],
         orders: [],
         boardTasks: [],
+        tacticalMap: { items: [], allowAllEdit: true, updatedAt: null },
         availability: "active",
         lastPingMs: null,
         serverHealth: null,
@@ -1208,6 +1209,20 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        if (snapshot.tacticalMap && typeof snapshot.tacticalMap === "object") {
+            const prevMapSig = JSON.stringify(state.tacticalMap);
+            const nextMapSig = JSON.stringify(snapshot.tacticalMap);
+            if (prevMapSig !== nextMapSig) {
+                state.tacticalMap = {
+                    items: Array.isArray(snapshot.tacticalMap.items) ? snapshot.tacticalMap.items : [],
+                    allowAllEdit: snapshot.tacticalMap.allowAllEdit !== false,
+                    updatedAt: snapshot.tacticalMap.updatedAt || null
+                };
+                if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+                changed = true;
+            }
+        }
+
         if (snapshot.directMessagesByPeerKey && typeof snapshot.directMessagesByPeerKey === "object") {
             state.dmHistoryByPeerKey = {
                 ...state.dmHistoryByPeerKey,
@@ -1244,6 +1259,7 @@ document.addEventListener("DOMContentLoaded", () => {
         state.dmHistoryByPeerKey = {};
         state.orders = [];
         state.boardTasks = [];
+        state.tacticalMap = { items: [], allowAllEdit: true, updatedAt: null };
         state.availability = "active";
 
         if (initialPayload && typeof initialPayload === "object") {
@@ -1262,6 +1278,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (Array.isArray(initialPayload.boardTasks)) {
                 state.boardTasks = initialPayload.boardTasks;
             }
+            if (initialPayload.tacticalMap && typeof initialPayload.tacticalMap === "object") {
+                state.tacticalMap = {
+                    items: Array.isArray(initialPayload.tacticalMap.items) ? initialPayload.tacticalMap.items : [],
+                    allowAllEdit: initialPayload.tacticalMap.allowAllEdit !== false,
+                    updatedAt: initialPayload.tacticalMap.updatedAt || null
+                };
+            }
+            if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
             if (initialPayload.directMessagesByPeerKey && typeof initialPayload.directMessagesByPeerKey === "object") {
                 state.dmHistoryByPeerKey = { ...initialPayload.directMessagesByPeerKey };
             }
@@ -1353,6 +1377,7 @@ document.addEventListener("DOMContentLoaded", () => {
         socket.off("session-expired");
         socket.off("orders-update");
         socket.off("tasks-update");
+        socket.off("map-update");
         socket.off("chat-message");
         socket.off("channel-member-joined");
         socket.off("channel-created");
@@ -1426,6 +1451,17 @@ document.addEventListener("DOMContentLoaded", () => {
             state.boardTasks = Array.isArray(list) ? list : [];
             updateRailBadges();
             renderBoardView();
+        });
+
+        socket.on("map-update", (mapPayload) => {
+            if (!mapPayload || typeof mapPayload !== "object") return;
+            state.tacticalMap = {
+                items: Array.isArray(mapPayload.items) ? mapPayload.items : [],
+                allowAllEdit: mapPayload.allowAllEdit !== false,
+                updatedAt: mapPayload.updatedAt || null
+            };
+            if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+            updateRailBadges();
         });
 
         socket.on("channel-member-joined", (payload) => {
@@ -2187,6 +2223,13 @@ document.addEventListener("DOMContentLoaded", () => {
             tasksBadge.textContent = String(openTasksCount);
         }
 
+        const mapCount = (state.tacticalMap?.items || []).length;
+        const mapBadge = document.getElementById("mapItemsRailBadge");
+        if (mapBadge) {
+            mapBadge.style.display = mapCount > 0 ? "inline-block" : "none";
+            mapBadge.textContent = String(mapCount);
+        }
+
         syncQuickRailControls();
     }
 
@@ -2496,14 +2539,21 @@ document.addEventListener("DOMContentLoaded", () => {
             channels: "viewChannels",
             orders: "viewOrders",
             board: "viewBoard",
+            map: "viewMap",
             files: "viewFiles",
             log: "viewLog",
             network: "viewNetwork"
         };
 
+        document.getElementById("tccShell")?.classList.toggle("map-view-active", viewKey === "map");
+
         document.querySelectorAll(".tcc-view").forEach((v) => v.classList.remove("active"));
         const target = document.getElementById(map[viewKey] || "viewChannels");
         if (target) target.classList.add("active");
+
+        if (viewKey === "map" && tacticalMapCtrl) {
+            setTimeout(() => tacticalMapCtrl.resize(), 30);
+        }
     }
 
     document.querySelectorAll(".tcc-rail-item[data-rail-view]").forEach((btn) => {
@@ -3260,6 +3310,125 @@ document.addEventListener("DOMContentLoaded", () => {
         addSystemLog("[TCS] Spremljene postavke klijenta.");
         renderActiveChannel();
     });
+
+    // ==================== TAKTIČKA KARTA RH ====================
+    const tacticalMapCtrl = typeof window.createTacticalMapController === "function"
+        ? window.createTacticalMapController({
+            getPermissions: () => ({
+                isCommanderOrAdmin: isCommanderOrAdmin(),
+                canEdit: isCommanderOrAdmin() || Boolean(state.tacticalMap?.allowAllEdit)
+            }),
+            onUpsertItem: (item) => {
+                if (!item || !item.id) return;
+                const list = state.tacticalMap.items || [];
+                const idx = list.findIndex((x) => x.id === item.id);
+                if (idx === -1) list.push(item);
+                else list[idx] = item;
+                state.tacticalMap.items = list;
+                tacticalMapCtrl.setServerState(state.tacticalMap);
+                updateRailBadges();
+                if (socket && socket.connected) {
+                    socket.emit("map-item-upsert", item);
+                }
+            },
+            onDeleteItem: (itemId) => {
+                state.tacticalMap.items = (state.tacticalMap.items || []).filter((x) => x.id !== itemId);
+                tacticalMapCtrl.setServerState(state.tacticalMap);
+                updateRailBadges();
+                if (socket && socket.connected) {
+                    socket.emit("map-item-delete", { id: itemId });
+                }
+            },
+            onClearMap: () => {
+                state.tacticalMap.items = [];
+                tacticalMapCtrl.setServerState(state.tacticalMap);
+                updateRailBadges();
+                if (socket && socket.connected) {
+                    socket.emit("map-clear");
+                }
+            },
+            onTogglePermissions: (allowAllEdit) => {
+                state.tacticalMap.allowAllEdit = Boolean(allowAllEdit);
+                tacticalMapCtrl.setServerState(state.tacticalMap);
+                if (socket && socket.connected) {
+                    socket.emit("map-set-permissions", { allowAllEdit: Boolean(allowAllEdit) });
+                }
+            },
+            onSharePngToChat: async (pngBlob) => {
+                if (!state.operator || !pngBlob) return;
+                const targetId = state.operator.joinedChannelId && state.channels[state.operator.joinedChannelId]
+                    ? state.operator.joinedChannelId
+                    : MAIN_CHANNEL_ID;
+                const ch = state.channels[targetId] || state.channels[MAIN_CHANNEL_ID];
+                if (!ch) return;
+
+                const fileName = `Takticka-Karta-RH-${nowTimeFull().replace(/:/g, "-")}.png`;
+                const sender = `${state.operator.rank} ${state.operator.name}`.trim();
+                const time = nowTimeShort();
+                let url = "";
+                try {
+                    const resp = await fetch(`${SOCKET_URL}/api/upload`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "image/png",
+                            "x-file-name": encodeURIComponent(fileName)
+                        },
+                        body: pngBlob
+                    });
+                    const uploaded = await resp.json();
+                    if (resp.ok && uploaded?.ok && uploaded.url) {
+                        url = resolveFileUrl(uploaded.url);
+                    }
+                } catch (_) {}
+
+                if (!url) {
+                    await showAppAlert("Nije moguće prenijeti sliku karte na poslužitelj.", "Greška prijenosa");
+                    return;
+                }
+
+                const sizeKb = Math.max(1, Math.round(pngBlob.size / 1024));
+                const fileMeta = {
+                    name: fileName,
+                    sizeLabel: `${sizeKb} KB • Pohranjeno na serveru`,
+                    url,
+                    sender,
+                    time,
+                    channelName: ch.name
+                };
+                registerSharedFile(fileMeta);
+                ch.messages.push({
+                    author: sender,
+                    initials: state.operator.initials,
+                    time,
+                    own: true,
+                    text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
+                    file: fileMeta
+                });
+                if (socket && socket.connected) {
+                    socket.emit("chat-message", {
+                        channelId: ch.id,
+                        senderId: state.operator.id,
+                        name: state.operator.name,
+                        rank: state.operator.rank,
+                        text: `Snimka taktičke karte RH (${(state.tacticalMap.items || []).length} oznaka)`,
+                        file: fileMeta,
+                        time
+                    });
+                }
+                addSystemLog(`[KARTA] Poslana snimka taktičke karte u kanal "${ch.name}".`);
+                await showAppAlert(`Snimka taktičke karte poslana je u kanal "${ch.name}".`, "Taktička karta");
+            },
+            onConfirm: showAppConfirm,
+            onAlert: showAppAlert
+        })
+        : null;
+
+    if (tacticalMapCtrl && typeof MutationObserver === "function") {
+        const themeObserver = new MutationObserver(() => {
+            tacticalMapCtrl.onThemeChange();
+        });
+        themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
 
     function requestFreshSync() {
         if (socket && socket.connected && state.operator) {
