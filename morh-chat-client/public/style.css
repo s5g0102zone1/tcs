@@ -2515,3 +2515,177 @@ body.tcc-dark .tcc-map-field select option {
 .tcc-shell.map-view-active .tcc-inspector {
     display: none;
 }
+
+/* Leaflet map container & NATO SVG overlays */
+.tcc-leaflet-map {
+    width: 100%;
+    height: 100%;
+    background: #0b1522;
+    z-index: 1;
+}
+
+.tcc-map-zoom-controls {
+    z-index: 650 !important;
+}
+
+.tcc-map-top-overlays {
+    z-index: 650 !important;
+}
+
+.tcc-map-status-bar {
+    z-index: 650 !important;
+}
+
+.tcc-leaflet-map .leaflet-bottom.leaflet-left {
+    bottom: 28px;
+    left: 6px;
+}
+
+.tcc-leaflet-map .leaflet-control-scale-line {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: #f8fafc;
+    color: #f8fafc;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 10.5px;
+    border-radius: 3px;
+}
+
+.tcs-unit-icon-wrap,
+.tcs-text-label-wrap,
+.tcs-vec-lbl-wrap,
+.tcs-arrow-tip-wrap,
+.tcs-mil-site-wrap,
+.tcs-measure-tip-wrap,
+.tcs-vertex-wrap {
+    background: transparent !important;
+    border: none !important;
+}
+
+.tcs-nato-marker {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    user-select: none;
+}
+
+.tcs-nato-marker.is-selected .tcs-nato-svg {
+    filter: drop-shadow(0 0 6px #facc15);
+}
+
+.tcs-unit-heading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.tcs-nato-echelon {
+    font-family: Consolas, monospace;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: -2px;
+    text-shadow: 0 1px 3px #000, 0 0 4px #000;
+    position: relative;
+    z-index: 3;
+}
+
+.tcs-nato-svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.tcs-nato-label {
+    margin-top: 1px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    position: relative;
+    z-index: 3;
+}
+
+.tcs-map-text-badge {
+    transform: translate(-50%, -50%);
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 2px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.tcs-map-text-badge.is-selected,
+.tcs-vec-lbl.is-selected {
+    border-color: #facc15 !important;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+}
+
+.tcs-vec-lbl {
+    transform: translate(-50%, -50%);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tcs-mil-site-pin {
+    transform: translate(-6px, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(5, 46, 22, 0.82);
+    border: 1px solid rgba(74, 222, 128, 0.65);
+    color: #bbf7d0;
+    font-family: Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tcs-mil-site-pin span {
+    color: #4ade80;
+}
+
+.tcs-vertex-handle {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #facc15;
+    border: 2px solid #0f172a;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+    cursor: crosshair;
+}
+
+.tcs-measure-tip {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid #facc15;
+    color: #fde047;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
