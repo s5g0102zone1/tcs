@@ -385,3 +385,8 @@
 [11:51:07] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
 [11:51:12] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: -rpD8z2k_9DD4VoiAAAE)
 [11:51:12] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:52:53] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[11:52:55] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[11:52:59] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[11:53:06] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: BVZCJ75oR58ZwC5wAAAA)
+[11:53:06] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).

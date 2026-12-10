@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T10:50:39.128Z",
+  "savedAt": "2026-12-10T10:52:59.423Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -42,6 +42,7 @@
       }
     }
   ],
+  "channelGroups": [],
   "customChannels": [
     {
       "id": "ch-1796770569795",
@@ -90,7 +91,8 @@
           }
         }
       ],
-      "pin": "1234"
+      "pin": "1234",
+      "groupId": null
     },
     {
       "id": "ch-1796770674996",
@@ -119,7 +121,8 @@
           "file": null
         }
       ],
-      "pin": "3333"
+      "pin": "3333",
+      "groupId": null
     },
     {
       "id": "ch-1796770677750",
@@ -165,7 +168,8 @@
           "file": null
         }
       ],
-      "pin": "5555"
+      "pin": "5555",
+      "groupId": null
     },
     {
       "id": "ch-1796770679715",
@@ -174,7 +178,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770681545",
@@ -183,7 +188,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770687042",
@@ -192,7 +198,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770689307",
@@ -214,7 +221,8 @@
           "file": null
         }
       ],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770693589",
@@ -223,7 +231,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770696980",
@@ -232,7 +241,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770699040",
@@ -241,7 +251,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770701290",
@@ -250,7 +261,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770703408",
@@ -259,7 +271,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770705250",
@@ -268,7 +281,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770707204",
@@ -277,7 +291,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770709075",
@@ -286,7 +301,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     },
     {
       "id": "ch-1796770711395",
@@ -295,7 +311,8 @@
       "isPrivate": false,
       "createdBy": "self-1796770661296",
       "messages": [],
-      "pin": ""
+      "pin": "",
+      "groupId": null
     }
   ],
   "directMessages": {
