@@ -163,3 +163,12 @@
 [01:17:04] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: uss0BpgZZhMe1ZnwAAAC)
 [01:17:04] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [01:17:38] [ZAPOVIJED] [OPERATIVNO] Pozornik Silvio Gajdek → Svi operateri: "test"
+[01:19:54] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "test".
+[01:19:59] [ZAPOVIJED] [HITNO] Pozornik Silvio Gajdek → Svi operateri: "sadasd"
+[01:20:05] [ZAPOVIJED] [INFO] Pozornik Silvio Gajdek → Svi operateri: "sadasdasd"
+[01:20:08] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "sadasdasd".
+[01:20:10] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "sadasd".
+[01:20:11] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:20:22] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: ob4sxirbK8G3Ny1TAAAD)
+[01:20:22] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:20:28] [ZAPOVIJED] [HITNO] Pozornik Silvio Gajdek → Svi operateri: "asdasdas"

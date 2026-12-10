@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T00:17:38.637Z",
+  "savedAt": "2026-12-10T00:20:28.642Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -328,18 +328,18 @@
   ],
   "orders": [
     {
-      "id": "ord-1796861858637-e4e516",
-      "title": "test",
-      "priority": "operativno",
-      "text": "test",
+      "id": "ord-1796862028641-1239be",
+      "title": "asdasdas",
+      "priority": "hitno",
+      "text": "asdasdasd",
       "targetUserKey": "all",
       "targetLabel": "Svi operateri",
       "author": "Pozornik Silvio Gajdek",
       "authorKey": "silvio.gajdek",
       "authorRole": "ADMINISTRATOR",
-      "time": "01:17:38",
+      "time": "01:20:28",
       "date": "2026-12-10",
-      "createdAt": "2026-12-10T00:17:38.637Z",
+      "createdAt": "2026-12-10T00:20:28.641Z",
       "acks": []
     }
   ],
