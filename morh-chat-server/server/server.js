@@ -1248,16 +1248,23 @@ function startServer(onLog, port = 3000) {
                 updatedAt: new Date().toISOString()
             };
 
+            const allowedEchelons = new Set(["", "squad", "platoon", "company", "battalion", "regiment", "brigade", "division"]);
+            const echelon = allowedEchelons.has(String(raw.echelon || "").toLowerCase())
+                ? String(raw.echelon || "").toLowerCase()
+                : "";
+
             if (kind === "unit" || kind === "circle" || kind === "label") {
                 item.lon = Math.round(clampNum(raw.lon, 11.0, 22.0, 15.9819) * 100000) / 100000;
                 item.lat = Math.round(clampNum(raw.lat, 40.5, 48.0, 45.8150) * 100000) / 100000;
                 if (kind === "unit") {
                     item.symbol = symbol;
+                    item.echelon = echelon;
                     item.rotation = Math.round(clampNum(raw.rotation, 0, 359, 0));
                     item.scale = Math.round(clampNum(raw.scale, 0.7, 1.8, 1.0) * 100) / 100;
                     item.showHeading = Boolean(raw.showHeading);
+                    item.altitudeM = Math.round(clampNum(raw.altitudeM, 0, 15000, symbol === "heli" ? 400 : 0));
                 } else if (kind === "circle") {
-                    item.radiusKm = Math.round(clampNum(raw.radiusKm, 0.5, 300, 15) * 10) / 10;
+                    item.radiusKm = Math.round(clampNum(raw.radiusKm, 0.1, 300, 15) * 100) / 100;
                 }
             } else {
                 const pts = Array.isArray(raw.points) ? raw.points : [];

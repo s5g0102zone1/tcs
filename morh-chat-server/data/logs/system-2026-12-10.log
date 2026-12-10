@@ -232,3 +232,17 @@
 [10:01:03] [KARTA] Pozornik Silvio Gajdek postavio uređivanje karte: Svi operateri.
 [10:01:06] [DATOTEKA] Pohranjena datoteka "Takticka-Karta-RH-10-01-05.png" (278 KB) u data/uploads.
 [10:01:06] [PORUKA] Pozornik Silvio Gajdek → Glavni operativni kanal
+[10:02:27] [KARTA] Pozornik Silvio Gajdek dodao element (unit: ZM) na taktičku kartu.
+[10:02:30] [KARTA] Pozornik Silvio Gajdek dodao element (unit: IZV) na taktičku kartu.
+[10:02:32] [KARTA] Pozornik Silvio Gajdek dodao element (unit: LOG) na taktičku kartu.
+[10:02:34] [KARTA] Pozornik Silvio Gajdek dodao element (unit: SAN) na taktičku kartu.
+[10:02:35] [KARTA] Pozornik Silvio Gajdek dodao element (unit: KT) na taktičku kartu.
+[10:02:37] [KARTA] Pozornik Silvio Gajdek dodao element (unit: ZAP) na taktičku kartu.
+[10:02:55] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: ZAP) s karte.
+[10:03:00] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: KT) s karte.
+[10:03:01] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: LOG) s karte.
+[10:03:03] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: SAN) s karte.
+[10:03:04] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: ZM) s karte.
+[10:03:05] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: IZV) s karte.
+[10:03:10] [KARTA] Pozornik Silvio Gajdek dodao element (line: Linija) na taktičku kartu.
+[10:03:13] [KARTA] Pozornik Silvio Gajdek uklonio element (line: Linija) s karte.
