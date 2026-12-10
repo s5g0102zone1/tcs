@@ -496,12 +496,18 @@
                         <section id="viewMap" class="tcc-view tcc-map-view">
                             <div class="tcc-channel-card-header tcc-map-header">
                                 <div>
-                                    <h1>TAKTIČKA KARTA RH <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span></h1>
-                                    <p>Interna offline karta RH • jedinice, vozila, smjerovi i zone u stvarnom vremenu</p>
+                                    <h1>
+                                        TAKTIČKA KARTA RH
+                                        <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span>
+                                        <span id="mapReadOnlyBadge" class="tcc-map-readonly-pill" style="display:none;">🔒 Samo pregled</span>
+                                    </h1>
+                                    <p>Interna offline 2D/3D karta RH • zoom do 250× (50 m) • jedinice, smjerovi i zone u stvarnom vremenu</p>
                                 </div>
                                 <div class="tcc-channel-header-tools">
+                                    <button type="button" id="map3DToggleBtn" class="tcc-map-3d-btn" title="Prebaci između 2D i 3D perspektivnog prikaza terena">🧊 3D Prikaz</button>
+                                    <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">↶ Poništi</button>
                                     <button type="button" id="mapTogglePermBtn" class="tcc-subtle-btn" style="display:none;" title="Dopusti ili ograniči uređivanje karte operaterima">🔓 Uređuju: Svi</button>
-                                    <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 Pošalji u chat</button>
+                                    <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 U chat</button>
                                     <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">📷 PNG</button>
                                     <button type="button" id="mapClearAllBtn" class="tcc-leave-ch-header-btn" style="display:none;" title="Ukloni sve oznake s karte">✕ Očisti</button>
                                 </div>
@@ -509,25 +515,26 @@
 
                             <div class="tcc-map-toolbar">
                                 <div class="tcc-map-tool-group" role="group" aria-label="Alati karte">
-                                    <button type="button" class="tcc-map-tool-btn active" data-map-tool="select" title="Odabir i pomicanje (Esc)">✋ Odabir</button>
+                                    <button type="button" class="tcc-map-tool-btn active" data-map-tool="select" title="Odabir, pomicanje oznaka i vrhova (Esc)">✋ Odabir</button>
                                     <button type="button" class="tcc-map-tool-btn" data-map-tool="unit" title="Postavi ikonu vojnika, tenka, vozila, helikoptera...">🎖️ Jedinica</button>
                                     <button type="button" class="tcc-map-tool-btn" data-map-tool="arrow" title="Nacrtaj smjer kretanja / napada (strelica)">➔ Smjer</button>
                                     <button type="button" class="tcc-map-tool-btn" data-map-tool="line" title="Nacrtaj liniju bojišnice ili faze">╱ Linija</button>
                                     <button type="button" class="tcc-map-tool-btn" data-map-tool="zone" title="Nacrtaj zonu ili sektor (poligon)">⬟ Zona</button>
-                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="circle" title="Postavi kružnu zonu / domet u km">◯ Domet</button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="circle" title="Postavi kružnu zonu / domet (0.1–300 km)">◯ Domet</button>
                                     <button type="button" class="tcc-map-tool-btn" data-map-tool="label" title="Dodaj tekstualnu bilješku na kartu">🏷️ Bilješka</button>
-                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="measure" title="Mjeri udaljenost u km i azimut u stupnjevima">📏 Mjeri</button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="measure" title="Mjeri udaljenost u m/km i azimut u stupnjevima">📏 Mjeri</button>
                                     <button type="button" id="mapFinishDraftBtn" class="tcc-map-finish-btn" style="display:none;" title="Završi crtanje (Enter / dvoklik)">✓ Završi</button>
                                 </div>
 
-                                <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost">
+                                <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost i lokacija">
+                                    <select id="mapJumpSelect" class="tcc-map-jump-select" title="Brzi skok i zumiranje na grad, vojnu lokaciju ili planinu"></select>
                                     <button type="button" class="tcc-map-aff-btn aff-friendly active" data-map-aff="friendly" title="Prijateljske snage (Plavi / HV)">Plavi</button>
                                     <button type="button" class="tcc-map-aff-btn aff-hostile" data-map-aff="hostile" title="Protivničke snage (Crveni)">Crveni</button>
                                     <button type="button" class="tcc-map-aff-btn aff-neutral" data-map-aff="neutral" title="Neutralne / Civilne snage (Zeleni)">Zeleni</button>
                                     <button type="button" class="tcc-map-aff-btn aff-unknown" data-map-aff="unknown" title="Nepoznato (Žuti)">Žuti</button>
                                     <label class="tcc-map-dashed-pill" title="Isprekidana linija za planirane pravce">
                                         <input type="checkbox" id="mapDashedToggle">
-                                        <span>Isprekidano</span>
+                                        <span>Isprek.</span>
                                     </label>
                                 </div>
                             </div>
@@ -541,16 +548,39 @@
                                     <div class="tcc-map-zoom-controls">
                                         <button type="button" id="mapZoomInBtn" title="Povećaj (+)">+</button>
                                         <button type="button" id="mapZoomOutBtn" title="Smanji (−)">−</button>
-                                        <button type="button" id="mapFitBtn" title="Prikaži cijelu Hrvatsku">RH</button>
+                                        <button type="button" id="mapMaxZoomBtn" title="Maksimalni taktički zoom (160×)">MAX</button>
+                                        <button type="button" id="mapFitBtn" title="Prikaži cijelu Hrvatsku (1×)">RH</button>
                                     </div>
 
-                                    <div class="tcc-map-layers-bar">
-                                        <label><input type="checkbox" data-map-layer="counties" checked> Županije</label>
-                                        <label><input type="checkbox" data-map-layer="cities" checked> Gradovi</label>
-                                        <label><input type="checkbox" data-map-layer="military" checked> Vojne lok.</label>
-                                        <label><input type="checkbox" data-map-layer="highways" checked> Prometnice</label>
-                                        <label><input type="checkbox" data-map-layer="rivers" checked> Rijeke</label>
-                                        <label><input type="checkbox" data-map-layer="grid" checked> Mreža</label>
+                                    <div class="tcc-map-top-overlays">
+                                        <div class="tcc-map-layers-bar">
+                                            <label><input type="checkbox" data-map-layer="counties" checked> Županije</label>
+                                            <label><input type="checkbox" data-map-layer="relief" checked> Reljef</label>
+                                            <label><input type="checkbox" data-map-layer="cities" checked> Gradovi</label>
+                                            <label><input type="checkbox" data-map-layer="military" checked> Vojne lok.</label>
+                                            <label><input type="checkbox" data-map-layer="highways" checked> Prometnice</label>
+                                            <label><input type="checkbox" data-map-layer="rivers" checked> Rijeke</label>
+                                            <label><input type="checkbox" data-map-layer="grid" checked> Mreža</label>
+                                            <span class="tcc-map-zoom-slider-wrap" title="Kontinuirani zoom od 0.75× do 250× (50 m)">
+                                                <span>Zoom</span>
+                                                <input type="range" id="mapZoomSlider" min="0" max="100" step="1" value="6">
+                                                <strong id="mapZoomLabel">1.0×</strong>
+                                            </span>
+                                        </div>
+
+                                        <div id="map3DControlsBar" class="tcc-map-3d-bar" style="display:none;">
+                                            <label>
+                                                <span>Nagib 3D</span>
+                                                <input type="range" id="mapPitchSlider" min="18" max="64" step="1" value="48">
+                                                <strong id="mapPitchVal">48°</strong>
+                                            </label>
+                                            <label>
+                                                <span>Rotacija (Q/E)</span>
+                                                <input type="range" id="mapYawSlider" min="0" max="355" step="5" value="0">
+                                                <strong id="mapYawVal">0°</strong>
+                                            </label>
+                                            <button type="button" id="mapReset3DCamBtn" class="tcc-map-mini-btn" title="Vrati 3D kameru na sjever">↺ Reset 3D</button>
+                                        </div>
                                     </div>
 
                                     <div class="tcc-map-status-bar">

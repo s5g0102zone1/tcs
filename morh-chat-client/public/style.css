@@ -2005,6 +2005,57 @@ body.tcc-dark .tcc-ack-chip.pending {
     vertical-align: middle;
 }
 
+.tcc-map-readonly-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    margin-left: 4px;
+    border-radius: 999px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    background: rgba(217, 119, 6, 0.16);
+    color: #d97706;
+    vertical-align: middle;
+}
+
+.tcc-map-3d-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tcc-map-3d-btn.active {
+    background: linear-gradient(135deg, #16a34a, #0ea5e9);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.tcc-map-jump-select {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    max-width: 155px;
+    cursor: pointer;
+}
+
+body.tcc-dark .tcc-map-jump-select option,
+body.tcc-dark .tcc-map-jump-select optgroup {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
 .tcc-map-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -2151,14 +2202,14 @@ body.tcc-dark .tcc-map-canvas-shell {
 }
 
 .tcc-map-zoom-controls button {
-    width: 30px;
-    height: 28px;
+    width: 34px;
+    height: 27px;
     border-radius: 7px;
     border: 1px solid var(--tcc-border);
     background: var(--tcc-surface);
     color: var(--tcc-text);
     font-weight: 800;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
@@ -2167,35 +2218,71 @@ body.tcc-dark .tcc-map-canvas-shell {
     border-color: var(--tcc-accent);
 }
 
-.tcc-map-layers-bar {
+.tcc-map-top-overlays {
     position: absolute;
     top: 12px;
-    left: 52px;
+    left: 56px;
+    right: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.tcc-map-layers-bar,
+.tcc-map-3d-bar {
+    pointer-events: auto;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     padding: 5px 10px;
     border-radius: 8px;
     border: 1px solid var(--tcc-border);
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     color: #0f172a;
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-body.tcc-dark .tcc-map-layers-bar {
-    background: rgba(15, 23, 42, 0.86);
+body.tcc-dark .tcc-map-layers-bar,
+body.tcc-dark .tcc-map-3d-bar {
+    background: rgba(15, 23, 42, 0.88);
     color: #e2e8f0;
 }
 
-.tcc-map-layers-bar label {
+.tcc-map-layers-bar label,
+.tcc-map-3d-bar label {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     cursor: pointer;
     user-select: none;
+}
+
+.tcc-map-zoom-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 8px;
+    border-left: 1px solid var(--tcc-border);
+}
+
+.tcc-map-zoom-slider-wrap input[type="range"],
+.tcc-map-3d-bar input[type="range"] {
+    width: 78px;
+    accent-color: var(--tcc-accent);
+    cursor: pointer;
+}
+
+.tcc-map-zoom-slider-wrap strong,
+.tcc-map-3d-bar strong {
+    font-family: Consolas, monospace;
+    min-width: 32px;
+    color: var(--tcc-accent);
 }
 
 .tcc-map-status-bar {
