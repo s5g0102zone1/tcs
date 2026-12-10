@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T10:56:20.001Z",
+  "savedAt": "2026-12-10T10:58:05.112Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -532,14 +532,16 @@
         "dashed": false,
         "author": "Pozornik Silvio Gajdek",
         "authorKey": "silvio.gajdek",
-        "time": "10:37:10",
-        "updatedAt": "2026-12-10T09:37:10.228Z",
+        "time": "11:58:05",
+        "updatedAt": "2026-12-10T10:58:05.111Z",
         "lon": 15.49351,
         "lat": 45.1004,
         "symbol": "artillery",
+        "echelon": "",
         "rotation": 0,
         "scale": 1,
-        "showHeading": false
+        "showHeading": false,
+        "altitudeM": 0
       },
       {
         "id": "map-1796895432442-36185",
@@ -830,13 +832,13 @@
         "id": "map-1796900174103-05c5b",
         "kind": "unit",
         "affiliation": "friendly",
-        "label": "KT",
+        "label": "Izvidnica Tigrovi",
         "notes": "",
         "dashed": false,
         "author": "Pozornik Silvio Gajdek",
         "authorKey": "silvio.gajdek",
-        "time": "11:56:20",
-        "updatedAt": "2026-12-10T10:56:20.000Z",
+        "time": "11:57:50",
+        "updatedAt": "2026-12-10T10:57:50.945Z",
         "lon": 15.49016,
         "lat": 45.10255,
         "symbol": "checkpoint",
@@ -848,6 +850,6 @@
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T10:56:20.000Z"
+    "updatedAt": "2026-12-10T10:58:05.111Z"
   }
 }
