@@ -394,6 +394,11 @@ function startServer(onLog, port = 3000) {
     const sharedFiles = [];
     const orders = [];
     const boardTasks = [];
+    const tacticalMap = {
+        items: [],
+        allowAllEdit: true,
+        updatedAt: null
+    };
     let totalMessages = 0;
     const startupRecoveryNotices = [];
 
@@ -495,6 +500,19 @@ function startServer(onLog, port = 3000) {
             parsed.boardTasks.slice(0, 150).forEach((t) => {
                 if (t && t.id && t.title) boardTasks.push(t);
             });
+        }
+        if (parsed.tacticalMap && typeof parsed.tacticalMap === "object") {
+            if (Array.isArray(parsed.tacticalMap.items)) {
+                tacticalMap.items = parsed.tacticalMap.items
+                    .filter((it) => it && it.id && it.kind)
+                    .slice(0, 400);
+            }
+            if (typeof parsed.tacticalMap.allowAllEdit === "boolean") {
+                tacticalMap.allowAllEdit = parsed.tacticalMap.allowAllEdit;
+            }
+            if (parsed.tacticalMap.updatedAt) {
+                tacticalMap.updatedAt = parsed.tacticalMap.updatedAt;
+            }
         }
         if (typeof parsed.totalMessages === "number") {
             totalMessages = parsed.totalMessages;
@@ -652,7 +670,8 @@ function startServer(onLog, port = 3000) {
                 directMessages,
                 sharedFiles,
                 orders,
-                boardTasks
+                boardTasks,
+                tacticalMap
             };
             const jsonText = JSON.stringify(payload, null, 2);
             writeFileAtomic(STATE_FILE_PATH, jsonText, "utf8");
@@ -742,6 +761,7 @@ function startServer(onLog, port = 3000) {
             uploadsCount,
             ordersCount: orders.length,
             tasksCount: boardTasks.length,
+            mapItemsCount: tacticalMap.items.length,
             ...getStats()
         });
     });
@@ -821,6 +841,11 @@ function startServer(onLog, port = 3000) {
             sharedFiles: sharedFiles.slice(0, 200),
             orders: orders.slice(0, 100),
             boardTasks: boardTasks.slice(0, 150),
+            tacticalMap: {
+                items: tacticalMap.items.slice(0, 400),
+                allowAllEdit: tacticalMap.allowAllEdit,
+                updatedAt: tacticalMap.updatedAt
+            },
             directMessagesByPeerKey: forUser ? getDmHistoryForUser(forUser) : {}
         };
     }
@@ -880,6 +905,7 @@ function startServer(onLog, port = 3000) {
                     sharedFiles: snapshot.sharedFiles,
                     orders: snapshot.orders,
                     boardTasks: snapshot.boardTasks,
+                    tacticalMap: snapshot.tacticalMap,
                     directMessagesByPeerKey: snapshot.directMessagesByPeerKey
                 });
 
@@ -967,6 +993,7 @@ function startServer(onLog, port = 3000) {
                 sharedFiles: snapshot.sharedFiles,
                 orders: snapshot.orders,
                 boardTasks: snapshot.boardTasks,
+                tacticalMap: snapshot.tacticalMap,
                 directMessagesByPeerKey: snapshot.directMessagesByPeerKey
             });
 
@@ -1178,6 +1205,154 @@ function startServer(onLog, port = 3000) {
             boardTasks.splice(idx, 1);
             saveStateSnapshot(false);
             io.emit("tasks-update", boardTasks);
+        });
+
+        function sanitizeMapItem(raw, current) {
+            if (!raw || typeof raw !== "object") return null;
+            const allowedKinds = new Set(["unit", "arrow", "line", "zone", "circle", "label"]);
+            const kind = String(raw.kind || "").toLowerCase();
+            if (!allowedKinds.has(kind)) return null;
+
+            const allowedAff = new Set(["friendly", "hostile", "neutral", "unknown"]);
+            const affiliation = allowedAff.has(String(raw.affiliation || "").toLowerCase())
+                ? String(raw.affiliation).toLowerCase()
+                : "friendly";
+
+            const allowedSymbols = new Set([
+                "infantry", "armor", "vehicle", "heli", "artillery", "airdef",
+                "hq", "recon", "logistics", "medical", "checkpoint", "hazard"
+            ]);
+            const symbol = allowedSymbols.has(String(raw.symbol || "").toLowerCase())
+                ? String(raw.symbol).toLowerCase()
+                : "infantry";
+
+            const id = String(raw.id || "").trim().slice(0, 64) || `map-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+            const label = String(raw.label || "").trim().slice(0, 80);
+            const notes = String(raw.notes || "").trim().slice(0, 300);
+
+            const clampNum = (v, min, max, fallback) => {
+                const n = Number(v);
+                return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+            };
+
+            const item = {
+                id,
+                kind,
+                affiliation,
+                label,
+                notes,
+                dashed: Boolean(raw.dashed),
+                author: `${current.rank} ${current.name}`.trim(),
+                authorKey: getUserKey(current),
+                time: nowTime(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (kind === "unit" || kind === "circle" || kind === "label") {
+                item.lon = Math.round(clampNum(raw.lon, 11.0, 22.0, 15.9819) * 100000) / 100000;
+                item.lat = Math.round(clampNum(raw.lat, 40.5, 48.0, 45.8150) * 100000) / 100000;
+                if (kind === "unit") {
+                    item.symbol = symbol;
+                    item.rotation = Math.round(clampNum(raw.rotation, 0, 359, 0));
+                    item.scale = Math.round(clampNum(raw.scale, 0.7, 1.8, 1.0) * 100) / 100;
+                    item.showHeading = Boolean(raw.showHeading);
+                } else if (kind === "circle") {
+                    item.radiusKm = Math.round(clampNum(raw.radiusKm, 0.5, 300, 15) * 10) / 10;
+                }
+            } else {
+                const pts = Array.isArray(raw.points) ? raw.points : [];
+                const cleanPts = pts
+                    .slice(0, 60)
+                    .filter((p) => Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])))
+                    .map((p) => [
+                        Math.round(clampNum(p[0], 11.0, 22.0, 16.0) * 100000) / 100000,
+                        Math.round(clampNum(p[1], 40.5, 48.0, 45.0) * 100000) / 100000
+                    ]);
+                if (cleanPts.length < 2) return null;
+                item.points = cleanPts;
+            }
+            return item;
+        }
+
+        function canEditTacticalMap(user) {
+            if (!user) return false;
+            if (user.role === "admin" || user.role === "commander") return true;
+            return Boolean(tacticalMap.allowAllEdit);
+        }
+
+        socket.on("map-item-upsert", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current) return;
+            if (!canEditTacticalMap(current)) {
+                socket.emit("permission-denied", { message: "Uređivanje taktičke karte trenutno je ograničeno na Zapovjednika i Administratora." });
+                return;
+            }
+            const clean = sanitizeMapItem(payload, current);
+            if (!clean) return;
+
+            const idx = tacticalMap.items.findIndex((it) => it.id === clean.id);
+            const isNew = idx === -1;
+            if (isNew) {
+                tacticalMap.items.push(clean);
+                if (tacticalMap.items.length > 400) {
+                    tacticalMap.items = tacticalMap.items.slice(-400);
+                }
+            } else {
+                tacticalMap.items[idx] = clean;
+            }
+            tacticalMap.updatedAt = new Date().toISOString();
+            saveStateSnapshot(false);
+            io.emit("map-update", tacticalMap);
+            if (isNew) {
+                emitLog("KARTA", `${clean.author} dodao element (${clean.kind}${clean.label ? `: ${clean.label}` : ""}) na taktičku kartu.`, "info");
+            }
+        });
+
+        socket.on("map-item-delete", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const itemId = String(payload?.id || "").trim();
+            if (!current || !itemId) return;
+            if (!canEditTacticalMap(current)) {
+                socket.emit("permission-denied", { message: "Nemate ovlasti za brisanje elemenata s karte." });
+                return;
+            }
+            const idx = tacticalMap.items.findIndex((it) => it.id === itemId);
+            if (idx === -1) return;
+            const removed = tacticalMap.items.splice(idx, 1)[0];
+            tacticalMap.updatedAt = new Date().toISOString();
+            saveStateSnapshot(false);
+            io.emit("map-update", tacticalMap);
+            emitLog("KARTA", `${current.rank} ${current.name} uklonio element (${removed.kind}${removed.label ? `: ${removed.label}` : ""}) s karte.`, "warn");
+        });
+
+        socket.on("map-clear", () => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Samo administrator ili zapovjednik može očistiti cijelu taktičku kartu." });
+                return;
+            }
+            tacticalMap.items = [];
+            tacticalMap.updatedAt = new Date().toISOString();
+            saveStateSnapshot(false);
+            io.emit("map-update", tacticalMap);
+            emitLog("KARTA", `${current.rank} ${current.name} očistio sve oznake s taktičke karte.`, "warn");
+        });
+
+        socket.on("map-set-permissions", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Samo administrator ili zapovjednik može mijenjati ovlasti karte." });
+                return;
+            }
+            tacticalMap.allowAllEdit = Boolean(payload?.allowAllEdit);
+            tacticalMap.updatedAt = new Date().toISOString();
+            saveStateSnapshot(false);
+            io.emit("map-update", tacticalMap);
+            emitLog(
+                "KARTA",
+                `${current.rank} ${current.name} postavio uređivanje karte: ${tacticalMap.allowAllEdit ? "Svi operateri" : "Samo ADM/ZAP"}.`,
+                "info"
+            );
         });
 
         socket.on("join-channel", (payload) => {
