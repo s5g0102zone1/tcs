@@ -255,5 +255,23 @@
     "joinedChannelName": null,
     "token": "67bac823dc98ae085eed466c3812b17aa3f93d41ff0fe2ed",
     "expiresAt": 1796949115540
+  },
+  {
+    "id": "self-1796862771836-q7g7pw",
+    "username": "igor.micovski",
+    "name": "Igor Micovski",
+    "rank": "Nadnarednik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "commander",
+    "roleLabel": "ZAPOVJEDNIK",
+    "side": "blue",
+    "sideLabel": "PLAVI",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "09afa30de9f1fb57f097ececdac885006328da5e643ff8fa",
+    "expiresAt": 1796949172158
   }
 ]
