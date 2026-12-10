@@ -13,6 +13,8 @@ app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
 
 let mainWindow = null;
+let mapPopoutWindow = null;
+let pendingMapPopoutInit = null;
 let lastCustomBounds = null;
 let resizeTimer = null;
 let dragTimer = null;
@@ -125,7 +127,95 @@ function createWindow() {
 
     mainWindow.on("closed", () => {
         stopAllWindowMotion();
+        if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+            mapPopoutWindow.close();
+        }
+        mapPopoutWindow = null;
         mainWindow = null;
+    });
+}
+
+function closeMapPopoutWindow() {
+    if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+        mapPopoutWindow.close();
+    }
+    mapPopoutWindow = null;
+}
+
+function openMapPopoutWindow(initPayload = null) {
+    if (initPayload) {
+        pendingMapPopoutInit = initPayload;
+    }
+
+    if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+        if (mapPopoutWindow.isMinimized()) mapPopoutWindow.restore();
+        mapPopoutWindow.focus();
+        if (initPayload) {
+            mapPopoutWindow.webContents.send("map-sync-from-main", { type: "init", ...initPayload });
+        }
+        return;
+    }
+
+    const workArea = screen.getPrimaryDisplay()?.workAreaSize || { width: 1440, height: 900 };
+    const w = Math.min(1440, Math.max(980, Math.round(workArea.width * 0.86)));
+    const h = Math.min(920, Math.max(640, Math.round(workArea.height * 0.86)));
+
+    const popOpts = {
+        width: w,
+        height: h,
+        minWidth: 820,
+        minHeight: 540,
+        title: "TAKTIČKA KARTA RH • TACTICAL CHAT SYSTEM",
+        frame: true,
+        resizable: true,
+        maximizable: true,
+        minimizable: true,
+        fullscreenable: true,
+        backgroundColor: "#0b1522",
+        show: false,
+        autoHideMenuBar: true,
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+            backgroundThrottling: false
+        }
+    };
+
+    if (fs.existsSync(ICON_PATH)) {
+        popOpts.icon = ICON_PATH;
+    }
+
+    mapPopoutWindow = new BrowserWindow(popOpts);
+    mapPopoutWindow.setMenuBarVisibility(false);
+    mapPopoutWindow.loadFile(path.join(__dirname, "public", "map-popout.html"));
+
+    mapPopoutWindow.once("ready-to-show", () => {
+        if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+            mapPopoutWindow.show();
+            mapPopoutWindow.focus();
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send("map-popout-state", { open: true });
+            }
+        }
+    });
+
+    mapPopoutWindow.on("enter-full-screen", () => {
+        if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+            mapPopoutWindow.webContents.send("map-popout-fullscreen-state", true);
+        }
+    });
+
+    mapPopoutWindow.on("leave-full-screen", () => {
+        if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+            mapPopoutWindow.webContents.send("map-popout-fullscreen-state", false);
+        }
+    });
+
+    mapPopoutWindow.on("closed", () => {
+        mapPopoutWindow = null;
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send("map-popout-state", { open: false });
+        }
     });
 }
 
@@ -273,6 +363,7 @@ ipcMain.on("win-enter-chat", () => {
 
 ipcMain.on("win-back-to-login", () => {
     stopAllWindowMotion();
+    closeMapPopoutWindow();
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.setTitle(APP_TITLE);
     mainWindow.setResizable(true);
@@ -299,6 +390,45 @@ ipcMain.on("win-back-to-login", () => {
         mainWindow.center();
     }
     mainWindow.webContents.send("win-maximized-state", false);
+});
+
+ipcMain.on("open-map-popout", (_event, initPayload) => {
+    openMapPopoutWindow(initPayload || null);
+});
+
+ipcMain.on("close-map-popout", () => {
+    closeMapPopoutWindow();
+});
+
+ipcMain.on("map-popout-ready", () => {
+    if (mapPopoutWindow && !mapPopoutWindow.isDestroyed() && pendingMapPopoutInit) {
+        mapPopoutWindow.webContents.send("map-sync-from-main", { type: "init", ...pendingMapPopoutInit });
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("map-popout-request-sync");
+    }
+});
+
+ipcMain.on("map-popout-toggle-fullscreen", () => {
+    if (!mapPopoutWindow || mapPopoutWindow.isDestroyed()) return;
+    const nextFs = !mapPopoutWindow.isFullScreen();
+    mapPopoutWindow.setFullScreen(nextFs);
+    mapPopoutWindow.webContents.send("map-popout-fullscreen-state", nextFs);
+});
+
+ipcMain.on("map-sync-to-popout", (_event, msg) => {
+    if (msg && msg.tacticalMap && pendingMapPopoutInit) {
+        pendingMapPopoutInit.tacticalMap = msg.tacticalMap;
+    }
+    if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {
+        mapPopoutWindow.webContents.send("map-sync-from-main", msg);
+    }
+});
+
+ipcMain.on("map-sync-from-popout", (_event, action) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("map-action-from-popout", action);
+    }
 });
 
 app.whenReady().then(() => {
