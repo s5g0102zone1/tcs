@@ -3099,7 +3099,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             addSystemLog(`[TCS] Ažurirana grupa kanala "${name}".`);
         } else {
-            targetGroupId = "grp-" + Date.now();
+            targetGroupId = "grp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
             state.channelGroups.push({
                 id: targetGroupId,
                 name,
@@ -3229,7 +3229,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `[TCS] Ažuriran kanal "${rawName}" (${isPrivate ? `PRIVATE, PIN ažuriran` : "JAVNI"}).`
             );
         } else {
-            const id = "ch-" + Date.now();
+            const id = "ch-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
             state.channels[id] = {
                 id,
                 name: rawName,
