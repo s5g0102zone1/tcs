@@ -1,5 +1,9 @@
 ﻿**/node_modules/
 **/dist/
 *.exe
+!builds/
+!builds/client/
+!builds/server/
+!builds/**/*.exe
 .DS_Store
 Thumbs.db

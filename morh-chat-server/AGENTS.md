@@ -12,5 +12,6 @@ Run the sync script (with `BypassSandbox: true` since it accesses `C:\Users\Silv
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Silvio\.tcs-git-sync\sync-to-github.ps1" -Message "<concise summary of changes>"
 ```
 
+- Every time you run a client or server build (`npm run build`), ensure the built `.exe` installers from `morh-chat-client/dist/` and `morh-chat-server/dist/` are automatically collected and sorted under `builds/client/` and `builds/server/` in the GitHub repository (`sync-to-github.ps1` mirrors them via Git LFS and updates `builds/README.md`).
 - Always report the resulting commit hash (or `NO_CHANGES`) briefly in your final response.
 - Do not skip pushing unless the user explicitly asks not to push.
