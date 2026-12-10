@@ -366,6 +366,7 @@
                         </button>
                         <span id="headerUserAvatar" class="tcc-user-avatar">OP</span>
                         <span id="headerUserTitle" class="tcc-user-label">OPERATER • TACTICAL CHAT SYSTEM</span>
+                        <span id="headerSideBadge" class="tcc-side-pill side-blue" title="Aktivna strana u vježbi">PLAVI</span>
                         <span class="tcc-header-online-pill">
                             <span class="tcc-online-dot"></span>
                             <span>ONLINE</span>
@@ -447,6 +448,11 @@
                                     <select id="orderTargetSelect" class="tcc-sub-select" title="Kome je zapovijed upućena">
                                         <option value="all">Upućeno: Svi operateri</option>
                                     </select>
+                                    <select id="orderSideSelect" class="tcc-sub-select" style="display:none;" title="Strana za koju vrijedi zapovijed (EXCON)">
+                                        <option value="all">Strana: SVE STRANE</option>
+                                        <option value="blue">Strana: PLAVI</option>
+                                        <option value="red">Strana: CRVENI</option>
+                                    </select>
                                     <select id="orderPrioritySelect" class="tcc-sub-select">
                                         <option value="hitno">⚡ HITNO</option>
                                         <option value="operativno" selected>● OPERATIVNO</option>
@@ -477,6 +483,11 @@
                                         <option value="high">Visok prioritet</option>
                                         <option value="normal" selected>Redovno</option>
                                         <option value="low">Informativno</option>
+                                    </select>
+                                    <select id="taskSideSelect" class="tcc-sub-select" style="display:none;" title="Strana za koju vrijedi zadaća (EXCON)">
+                                        <option value="all">Strana: SVE STRANE</option>
+                                        <option value="blue">Strana: PLAVI</option>
+                                        <option value="red">Strana: CRVENI</option>
                                     </select>
                                     <button type="submit" class="tcc-sub-primary-btn">+ Dodaj</button>
                                 </div>
@@ -566,6 +577,15 @@
 
                 <label class="modal-field-label">Opis kanala</label>
                 <input type="text" id="newChannelDesc" placeholder="Kratki opis namjene kanala">
+
+                <div id="channelSideGroup" style="display:none;flex-direction:column;gap:6px;">
+                    <label class="modal-field-label" for="newChannelSide">Strana kanala (EXCON)</label>
+                    <select id="newChannelSide">
+                        <option value="blue">PLAVI</option>
+                        <option value="red">CRVENI</option>
+                        <option value="all">SVE STRANE (EXCON)</option>
+                    </select>
+                </div>
 
                 <label class="modal-checkbox-row">
                     <input type="checkbox" id="newChannelPrivate">
@@ -659,6 +679,7 @@
                 <button type="button" id="closeSitrepModal" class="modal-close">✕</button>
             </div>
             <form id="sitrepForm" class="modal-form">
+                <div id="sitrepTargetInfo" class="tcc-sitrep-target-info"></div>
                 <label class="modal-field-label" for="sitrepComms">Stanje veze</label>
                 <input type="text" id="sitrepComms" value="Veza stabilna (LAN / AES-256)" maxlength="120" required>
 

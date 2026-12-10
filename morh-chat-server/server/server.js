@@ -594,6 +594,7 @@ function startServer(onLog, port = 3000) {
                         author: `${rec.senderRank || ""} ${rec.senderName || "Operater"}`.trim(),
                         time: rec.time || "00:00",
                         text: rec.text || "",
+                        side: rec.side || "blue",
                         file: rec.file || null
                     };
                     const key = `${storedMsg.author}|${storedMsg.time}|${storedMsg.text}`;
