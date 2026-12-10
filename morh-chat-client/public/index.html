@@ -758,6 +758,8 @@
             let activeResizeHandle = null;
             let isDraggingWindow = false;
 
+            const chatMaxBtnEl = document.getElementById('chatMaxBtn');
+
             function setMaximizedUI(isMax) {
                 const activeMax = Boolean(isMax);
                 document.body.classList.toggle('is-maximized', activeMax);
@@ -767,6 +769,10 @@
                 if (maximizeIcon && restoreIcon) {
                     maximizeIcon.style.display = activeMax ? 'none' : 'block';
                     restoreIcon.style.display = activeMax ? 'block' : 'none';
+                }
+                if (chatMaxBtnEl) {
+                    chatMaxBtnEl.textContent = activeMax ? '❐' : '□';
+                    chatMaxBtnEl.title = activeMax ? 'Vrati prozor (ručni resize)' : 'Povećaj';
                 }
             }
 

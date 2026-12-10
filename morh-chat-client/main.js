@@ -260,7 +260,11 @@ ipcMain.on("win-enter-chat", () => {
         bounds: lastCustomBounds ? { ...lastCustomBounds } : mainWindow.getBounds()
     };
 
-    mainWindow.webContents.send("win-maximized-state", isMaxNow);
+    if (!isMaxNow) {
+        mainWindow.maximize();
+    }
+
+    mainWindow.webContents.send("win-maximized-state", true);
 });
 
 ipcMain.on("win-back-to-login", () => {

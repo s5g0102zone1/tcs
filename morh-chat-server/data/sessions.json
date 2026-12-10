@@ -87,8 +87,8 @@
     "roleLabel": "ADMINISTRATOR",
     "availability": "active",
     "ip": "127.0.0.1",
-    "joinedChannelId": null,
-    "joinedChannelName": null,
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "LS3",
     "token": "7aba71df67db63a7b6b168a210b92ed4ba7b8cbe021c65d7",
     "expiresAt": 1796947586606
   }
