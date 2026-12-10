@@ -181,3 +181,9 @@
 [01:21:52] [ODJAVA] Razvodnik Igor Micovski (asdsad) odspojen iz mreže.
 [01:21:56] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: XR8uW6ZND9XfxCFpAAAG)
 [01:21:56] [PRIJAVA] Razvodnik Igor Micovski (asdsad) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:30:55] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:30:58] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[01:30:58] [ODJAVA] Razvodnik Igor Micovski (asdsad) odspojen iz mreže.
+[01:31:02] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[01:31:14] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: mZf1UHuP95lo4qJ3AAAA)
+[01:31:14] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR • EXCON / NADZOR] prijavljen (LOCAL, IP: 127.0.0.1).
