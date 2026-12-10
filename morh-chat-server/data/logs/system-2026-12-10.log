@@ -159,3 +159,6 @@
 [01:15:45] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "test".
 [01:16:06] [PLOČA] Pozornik Silvio Gajdek dodao zadaću: "test".
 [01:16:15] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
+[01:16:56] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:17:04] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: uss0BpgZZhMe1ZnwAAAC)
+[01:17:04] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
