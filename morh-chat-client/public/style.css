@@ -1987,8 +1987,9 @@ body.tcc-dark .tcc-ack-chip.pending {
 }
 
 .tcc-map-header {
-    padding: 10px 14px;
+    padding: 8px 14px;
     flex-shrink: 0;
+    flex-wrap: nowrap;
 }
 
 .tcc-map-count-pill {
@@ -2207,8 +2208,8 @@ body.tcc-dark .tcc-map-layers-bar {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 4px 12px 4px 190px;
-    background: rgba(15, 23, 42, 0.78);
+    padding: 4px 12px;
+    background: rgba(15, 23, 42, 0.82);
     color: #e2e8f0;
     font-size: 0.69rem;
     pointer-events: none;

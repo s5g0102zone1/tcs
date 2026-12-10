@@ -144,7 +144,7 @@
         let dragMoved = false;
 
         function getBaseScale() {
-            const pad = 28;
+            const pad = 18;
             const availW = Math.max(120, mapState.cssW - pad * 2);
             const availH = Math.max(120, mapState.cssH - pad * 2);
             return Math.min(availW / WORLD_W, availH / WORLD_H);
@@ -971,7 +971,7 @@
 
             ctx.save();
             const bx = 14;
-            const by = mapState.cssH - 18;
+            const by = mapState.cssH - 34;
             ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.86)";
             ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.25)" : "rgba(15, 23, 42, 0.14)";
             ctx.lineWidth = 1;
@@ -1387,6 +1387,7 @@
                 btn.classList.toggle("active", btn.dataset.mapTool === nextTool);
             });
             const unitPaletteWrap = document.getElementById("mapSymbolPaletteWrap");
+            const prevVis = unitPaletteWrap ? unitPaletteWrap.style.display : "";
             if (unitPaletteWrap) {
                 unitPaletteWrap.style.display = nextTool === "unit" ? "flex" : "none";
             }
@@ -1396,7 +1397,11 @@
             }
             canvas.style.cursor = nextTool === "select" ? "grab" : "crosshair";
             updateStatusReadout();
-            render();
+            if (unitPaletteWrap && unitPaletteWrap.style.display !== prevVis) {
+                requestAnimationFrame(() => resize());
+            } else {
+                render();
+            }
         }
 
         function setAffiliation(aff) {
