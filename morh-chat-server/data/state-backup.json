@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T10:49:09.311Z",
+  "savedAt": "2026-12-10T10:49:46.724Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -786,9 +786,31 @@
         "lon": 15.49373,
         "lat": 45.10479,
         "radiusKm": 1.5
+      },
+      {
+        "id": "map-1796899772153-a1ba4",
+        "kind": "line",
+        "affiliation": "hostile",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "11:49:46",
+        "updatedAt": "2026-12-10T10:49:46.724Z",
+        "points": [
+          [
+            15.46309,
+            45.11607
+          ],
+          [
+            15.51973,
+            45.1269
+          ]
+        ]
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T10:49:09.310Z"
+    "updatedAt": "2026-12-10T10:49:46.724Z"
   }
 }
