@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T00:42:06.751Z",
+  "savedAt": "2026-12-10T00:46:02.349Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -19,7 +19,7 @@
   "customChannels": [
     {
       "id": "ch-1796770569795",
-      "name": "LS1",
+      "name": "S1",
       "description": "Operativni kanal • AES-256-GCM",
       "isPrivate": true,
       "createdBy": "self-1796770289735",
@@ -68,7 +68,7 @@
     },
     {
       "id": "ch-1796770674996",
-      "name": "LS2",
+      "name": "S2",
       "description": "Operativni kanal • AES-256-GCM",
       "isPrivate": true,
       "createdBy": "self-1796770661296",
@@ -97,7 +97,7 @@
     },
     {
       "id": "ch-1796770677750",
-      "name": "LS3",
+      "name": "S6",
       "description": "Operativni kanal • AES-256-GCM",
       "isPrivate": true,
       "createdBy": "self-1796770661296",
