@@ -1052,14 +1052,14 @@ body.is-maximized .tcc-shell {
 .tcc-header-menu-btn.is-active {
     border-color: var(--tcc-accent);
     background: var(--tcc-accent-soft);
-    color: var(--tcc-accent);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-user-avatar {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #161a18;
+    background: var(--tcc-accent);
     color: #ffffff;
     font-size: 0.68rem;
     font-weight: 800;
@@ -1081,7 +1081,7 @@ body.is-maximized .tcc-shell {
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--tcc-accent-soft);
-    color: var(--tcc-accent);
+    color: var(--tcc-accent-text);
     font-size: 0.66rem;
     font-weight: 800;
 }
@@ -2190,8 +2190,13 @@ body.tcc-dark .tcc-ack-chip.pending {
     border-right: none;
 }
 
+.tcc-map-style-btn:hover:not(.active) {
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
+}
+
 .tcc-map-style-btn.active {
-    background: #0284c7;
+    background: var(--tcc-accent);
     color: #ffffff;
 }
 
@@ -2203,8 +2208,8 @@ body.tcc-dark .tcc-ack-chip.pending {
     border-radius: 999px;
     font-size: 0.68rem;
     font-weight: 700;
-    background: rgba(22, 163, 74, 0.14);
-    color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
     vertical-align: middle;
 }
 
@@ -2216,8 +2221,9 @@ body.tcc-dark .tcc-ack-chip.pending {
     border-radius: 999px;
     font-size: 0.67rem;
     font-weight: 700;
-    background: rgba(217, 119, 6, 0.16);
-    color: #d97706;
+    background: var(--tcc-warn-soft);
+    color: var(--tcc-warn-text);
+    border: 1px solid var(--tcc-warn-border);
     vertical-align: middle;
 }
 
@@ -2242,8 +2248,8 @@ body.tcc-dark .tcc-ack-chip.pending {
 }
 
 .tcc-map-jump-select {
-    border: 1px solid var(--tcc-border);
-    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
     color: var(--tcc-text);
     border-radius: 7px;
     padding: 3px 7px;
@@ -2251,12 +2257,13 @@ body.tcc-dark .tcc-ack-chip.pending {
     font-weight: 600;
     max-width: 155px;
     cursor: pointer;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-body.tcc-dark .tcc-map-jump-select option,
-body.tcc-dark .tcc-map-jump-select optgroup {
-    background: #0f172a;
-    color: #f8fafc;
+.tcc-map-jump-select:focus {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
 }
 
 .tcc-map-toolbar {
@@ -2282,7 +2289,7 @@ body.tcc-dark .tcc-map-jump-select optgroup {
 .tcc-map-aff-btn,
 .tcc-map-finish-btn {
     border: 1px solid var(--tcc-border);
-    background: transparent;
+    background: var(--tcc-surface-soft);
     color: var(--tcc-text);
     border-radius: 7px;
     padding: 4px 8px;
@@ -2292,11 +2299,14 @@ body.tcc-dark .tcc-map-jump-select optgroup {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.tcc-map-tool-btn:hover,
-.tcc-map-aff-btn:hover {
-    background: rgba(148, 163, 184, 0.14);
+.tcc-map-tool-btn:hover:not(.active),
+.tcc-map-aff-btn:hover:not(.active) {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-map-tool-btn.active {
@@ -2306,9 +2316,14 @@ body.tcc-dark .tcc-map-jump-select optgroup {
 }
 
 .tcc-map-finish-btn {
-    background: #16a34a;
-    border-color: #16a34a;
+    background: var(--tcc-accent);
+    border-color: var(--tcc-accent);
     color: #ffffff;
+}
+
+.tcc-map-finish-btn:hover {
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
 }
 
 .tcc-map-aff-btn.aff-friendly.active { background: #2563eb; border-color: #2563eb; color: #fff; }
@@ -2554,13 +2569,20 @@ body.tcc-dark .tcc-map-3d-bar {
 
 .tcc-map-mini-btn {
     border: 1px solid var(--tcc-border);
-    background: transparent;
+    background: var(--tcc-surface-soft);
     color: var(--tcc-text);
     border-radius: 6px;
     padding: 2px 7px;
     font-size: 0.68rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tcc-map-mini-btn:hover {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-map-field {
@@ -2593,11 +2615,6 @@ body.tcc-dark .tcc-map-3d-bar {
 .tcc-map-field textarea:focus {
     border-color: var(--tcc-accent);
     box-shadow: 0 0 0 3px var(--tcc-focus-ring);
-}
-
-body.tcc-dark .tcc-map-field select option {
-    background: #0f172a;
-    color: #f8fafc;
 }
 
 .tcc-map-check-row {
@@ -2647,37 +2664,36 @@ body.tcc-dark .tcc-map-field select option {
     background: var(--tcc-accent);
     border-color: var(--tcc-accent);
     color: #ffffff;
+    transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .tcc-map-insp-btn.save:hover {
-    filter: brightness(1.06);
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
 }
 
 .tcc-map-insp-btn.copy:hover {
     border-color: var(--tcc-accent);
-    background: rgba(22, 163, 74, 0.08);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-map-insp-btn.delete,
 #mapClearAllBtn {
-    border: 1px solid rgba(220, 38, 38, 0.45);
-    background: rgba(220, 38, 38, 0.1);
-    color: #dc2626;
+    border: 1px solid var(--tcc-danger-border);
+    background: var(--tcc-danger-soft);
+    color: var(--tcc-danger-text);
     border-radius: 7px;
     font-weight: 700;
     cursor: pointer;
-}
-
-body.tcc-dark .tcc-map-insp-btn.delete,
-body.tcc-dark #mapClearAllBtn {
-    border-color: rgba(248, 113, 113, 0.45);
-    background: rgba(220, 38, 38, 0.18);
-    color: #fca5a5;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .tcc-map-insp-btn.delete:hover,
 #mapClearAllBtn:hover {
-    background: rgba(220, 38, 38, 0.22);
+    background: var(--tcc-danger);
+    border-color: var(--tcc-danger);
+    color: #ffffff;
 }
 
 #mapClearAllBtn {
@@ -2942,6 +2958,13 @@ body.tcc-dark #mapClearAllBtn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tcc-board-tab-btn:hover:not(.active) {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-board-tab-btn.active {
@@ -3025,23 +3048,13 @@ body.tcc-dark #mapClearAllBtn {
     font-size: 0.66rem;
     font-weight: 800;
     letter-spacing: 0.04em;
-    background: rgba(22, 163, 74, 0.16);
-    color: #15803d;
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
 }
 
 .tcc-sitrep-dir-pill.sent {
-    background: rgba(37, 99, 235, 0.14);
-    color: #1d4ed8;
-}
-
-body.tcc-dark .tcc-sitrep-dir-pill {
-    background: rgba(34, 197, 94, 0.22);
-    color: #86efac;
-}
-
-body.tcc-dark .tcc-sitrep-dir-pill.sent {
-    background: rgba(59, 130, 246, 0.24);
-    color: #93c5fd;
+    background: var(--tcc-info-soft);
+    color: var(--tcc-info-text);
 }
 
 .tcc-sitrep-target-pill {
@@ -3049,13 +3062,9 @@ body.tcc-dark .tcc-sitrep-dir-pill.sent {
     border-radius: 999px;
     font-size: 0.7rem;
     font-weight: 700;
-    background: rgba(217, 119, 6, 0.14);
-    color: #b45309;
-}
-
-body.tcc-dark .tcc-sitrep-target-pill {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fcd34d;
+    background: var(--tcc-warn-soft);
+    color: var(--tcc-warn-text);
+    border: 1px solid var(--tcc-warn-border);
 }
 
 .tcc-sitrep-grid {
@@ -3253,24 +3262,25 @@ body.tcc-dark .tcc-sitrep-target-pill {
     gap: 5px;
     padding: 5px 11px;
     border-radius: 7px;
-    border: 1px solid #16a34a;
-    background: #16a34a;
+    border: 1px solid var(--tcc-accent);
+    background: var(--tcc-accent);
     color: #ffffff;
     font-size: 0.74rem;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
-    transition: filter 0.14s ease, transform 0.12s ease;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
 }
 
 .tcc-map-popout-cta:hover {
-    filter: brightness(1.08);
+    background: var(--tcc-accent-hover);
+    border-color: var(--tcc-accent-hover);
     transform: translateY(-1px);
 }
 
 .tcc-map-popout-cta.is-open {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--tcc-info);
+    border-color: var(--tcc-info);
     box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
 }
 
@@ -3456,15 +3466,10 @@ body.tcc-popout-body {
     font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 0.04em;
-    background: rgba(22, 163, 74, 0.14);
-    color: #15803d;
-    border: 1px solid rgba(22, 163, 74, 0.3);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-text);
+    border: 1px solid rgba(22, 163, 74, 0.32);
     vertical-align: middle;
-}
-
-body.tcc-dark .tcc-popout-sync-pill {
-    background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
 }
 
 .tcc-popout-sync-dot {
