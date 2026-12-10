@@ -1025,13 +1025,15 @@ function startServer(onLog, port = 3000) {
     function canUserSeeSitrep(sitrep, user) {
         if (!sitrep || !user) return false;
         const myKey = getUserKey(user);
-        if (!myKey) return false;
-        if (sitrep.authorKey && sitrep.authorKey === myKey) return true;
-        if (Array.isArray(sitrep.recipientKeys) && sitrep.recipientKeys.includes(myKey)) {
-            return true;
+        if (myKey && sitrep.authorKey && sitrep.authorKey === myKey) return true;
+        if (sitrep.targetType === "user") {
+            return Boolean(myKey && sitrep.targetKey && sitrep.targetKey === myKey);
         }
-        if (sitrep.targetType === "user" && sitrep.targetKey && sitrep.targetKey === myKey) {
-            return true;
+        if (sitrep.targetType === "channel") {
+            return Boolean(user.joinedChannelId && sitrep.targetChannelId && sitrep.targetChannelId === user.joinedChannelId);
+        }
+        if (sitrep.targetType === "commanders") {
+            return user.role === "admin" || user.role === "commander";
         }
         return false;
     }
@@ -1428,20 +1430,9 @@ function startServer(onLog, port = 3000) {
             const current = connectedUsers.get(socket.id);
             if (!current || !payload) return;
 
-            const myKey = getUserKey(current);
-            const rawKeys = Array.isArray(payload.recipientKeys)
-                ? payload.recipientKeys
-                : (payload.targetKey ? [payload.targetKey] : []);
-            const recipientKeys = Array.from(
-                new Set(
-                    rawKeys
-                        .map((k) => String(k || "").trim().toLowerCase())
-                        .filter((k) => k && k !== myKey)
-                )
-            ).slice(0, 30);
-
-            if (recipientKeys.length === 0) {
-                socket.emit("permission-denied", { message: "Odaberite barem jednu osobu kojoj šaljete SITREP izvješće." });
+            const rawType = String(payload.targetType || "").trim().toLowerCase();
+            if (!["user", "channel", "commanders"].includes(rawType)) {
+                socket.emit("permission-denied", { message: "Odaberite valjanog primatelja za SITREP izvješće." });
                 return;
             }
 
@@ -1451,18 +1442,38 @@ function startServer(onLog, port = 3000) {
             const notes = String(payload.notes || "").trim().slice(0, 400);
             if (!comms && !personnel && !gear && !notes) return;
 
-            const rawLabels = Array.isArray(payload.recipientLabels)
-                ? payload.recipientLabels.map((l) => String(l || "").trim().slice(0, 80)).filter(Boolean).slice(0, 30)
-                : [];
-            const recipientLabels = rawLabels.length > 0 ? rawLabels : recipientKeys;
-            const targetLabel = recipientLabels.join(", ").slice(0, 180);
+            let targetKey = "";
+            let targetChannelId = "";
+            let targetLabel = "";
+
+            if (rawType === "user") {
+                targetKey = String(payload.targetKey || "").trim().toLowerCase();
+                if (!targetKey) {
+                    socket.emit("permission-denied", { message: "Odaberite korisnika kojem šaljete SITREP." });
+                    return;
+                }
+                targetLabel = String(payload.targetLabel || targetKey).trim().slice(0, 120);
+            } else if (rawType === "channel") {
+                targetChannelId = String(payload.targetChannelId || "").trim();
+                const ch = customChannels.get(targetChannelId);
+                if (!ch) {
+                    socket.emit("permission-denied", { message: "Odabrani kanal za SITREP ne postoji." });
+                    return;
+                }
+                if (ch.isPrivate && current.joinedChannelId !== targetChannelId && current.role !== "admin" && current.role !== "commander") {
+                    socket.emit("permission-denied", { message: "Morate biti član zaključanog kanala da biste mu poslali SITREP." });
+                    return;
+                }
+                targetLabel = `Kanal: ${ch.name}${ch.isPrivate ? " (PRIVATE)" : ""}`;
+            } else {
+                targetLabel = "Zapovjednici i Administratori (ZAP / ADM)";
+            }
 
             const record = {
                 id: `sit-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
-                targetType: "users",
-                recipientKeys,
-                recipientLabels,
-                targetKey: recipientKeys[0],
+                targetType: rawType,
+                targetKey,
+                targetChannelId,
                 targetLabel,
                 comms,
                 personnel,
@@ -1470,7 +1481,7 @@ function startServer(onLog, port = 3000) {
                 notes,
                 author: `${current.rank} ${current.name}`.trim(),
                 authorUnit: current.unit || "",
-                authorKey: myKey,
+                authorKey: getUserKey(current),
                 time: nowTime(),
                 date: nowDateStamp(),
                 createdAt: new Date().toISOString()
@@ -1491,10 +1502,9 @@ function startServer(onLog, port = 3000) {
             if (idx === -1) return;
             const target = sitreps[idx];
             const myKey = getUserKey(current);
-            const isRecipient = Array.isArray(target.recipientKeys) && target.recipientKeys.includes(myKey);
-            const canDel = target.authorKey === myKey || isRecipient;
+            const canDel = target.authorKey === myKey || current.role === "admin" || current.role === "commander";
             if (!canDel) {
-                socket.emit("permission-denied", { message: "Možete obrisati samo vlastita ili vama upućena SITREP izvješća." });
+                socket.emit("permission-denied", { message: "Možete obrisati samo vlastita SITREP izvješća." });
                 return;
             }
             sitreps.splice(idx, 1);

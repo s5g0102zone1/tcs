@@ -89,13 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     } catch (_) {}
 
-    const SOCKET_URL = (() => {
-        try {
-            const p = new URLSearchParams(window.location.search).get("server");
-            if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
-        } catch (_) {}
-        return "http://localhost:3000";
-    })();
+    const SOCKET_URL = "http://localhost:3000";
 
     function resolveFileUrl(rawUrl) {
         const val = String(rawUrl || "").trim();
@@ -254,7 +248,6 @@ document.addEventListener("DOMContentLoaded", () => {
         sitreps: [],
         unreadSitreps: 0,
         activeBoardTab: "tasks",
-        activeSitrepFolder: "received",
         tacticalMap: { items: [], allowAllEdit: true, updatedAt: null },
         unreadMapChanges: 0,
         ignoreNextMapUnread: false,
@@ -2435,6 +2428,73 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function switchBoardTab(tabKey) {
+        state.activeBoardTab = tabKey === "sitreps" ? "sitreps" : "tasks";
+        document.querySelectorAll("[data-board-tab]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.boardTab === state.activeBoardTab);
+        });
+        document.getElementById("boardTasksPane")?.classList.toggle("active", state.activeBoardTab === "tasks");
+        document.getElementById("boardSitrepsPane")?.classList.toggle("active", state.activeBoardTab === "sitreps");
+        if (state.activeBoardTab === "sitreps") {
+            state.unreadSitreps = 0;
+            updateRailBadges();
+            renderSitrepsView();
+        }
+    }
+
+    document.querySelectorAll("[data-board-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => switchBoardTab(btn.dataset.boardTab));
+    });
+
+    function renderSitrepsView() {
+        const el = document.getElementById("boardSitrepsList");
+        if (!el) return;
+
+        if (!Array.isArray(state.sitreps) || state.sitreps.length === 0) {
+            el.innerHTML = `<div class="tcc-empty-state">Nema privatnih ni upućenih SITREP izvješća za vas.<br>Kliknite <strong>📋 Novi SITREP</strong> iznad i odaberite kome želite poslati izvješće.</div>`;
+            return;
+        }
+
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
+        el.innerHTML = "";
+
+        state.sitreps.forEach((s) => {
+            const isOwn = Boolean(myKey && s.authorKey === myKey);
+            const canDel = isOwn || isCommanderOrAdmin();
+            const card = document.createElement("div");
+            card.className = `tcc-sitrep-card ${isOwn ? "is-own" : ""}`;
+            card.innerHTML = `
+                <div class="tcc-sitrep-head">
+                    <div class="tcc-sitrep-badges">
+                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "POSLANO" : "PRIMLJENO"}</span>
+                        <span class="tcc-sitrep-target-pill">🔒 ${escapeHtml(s.targetLabel || "Privatno")}</span>
+                        <strong style="font-size:0.8rem;">${escapeHtml(s.author || "")}${s.authorUnit ? ` (${escapeHtml(s.authorUnit)})` : ""}</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="tcc-order-meta">${escapeHtml(s.date || "")} ${escapeHtml(s.time || "")}</span>
+                        ${canDel ? `<button type="button" class="tcc-leave-ch-x-btn del-sitrep-btn" title="Obriši SITREP">✕</button>` : ""}
+                    </div>
+                </div>
+                <div class="tcc-sitrep-grid">
+                    <div class="tcc-sitrep-field"><span>Stanje veze</span><strong>${escapeHtml(s.comms || "—")}</strong></div>
+                    <div class="tcc-sitrep-field"><span>Ljudstvo i pozicija</span><strong>${escapeHtml(s.personnel || "—")}</strong></div>
+                    <div class="tcc-sitrep-field"><span>Tehnika i oprema</span><strong>${escapeHtml(s.gear || "—")}</strong></div>
+                    <div class="tcc-sitrep-field"><span>Izvanredni događaji / Napomena</span><strong>${escapeHtml(s.notes || "—")}</strong></div>
+                </div>
+            `;
+
+            if (canDel) {
+                card.querySelector(".del-sitrep-btn")?.addEventListener("click", async () => {
+                    const ok = await showAppConfirm("Ukloniti ovo SITREP izvješće?", "Brisanje SITREP-a");
+                    if (ok && socket && socket.connected) {
+                        socket.emit("delete-sitrep", { sitrepId: s.id });
+                    }
+                });
+            }
+            el.appendChild(card);
+        });
+    }
+
     function renderBoardView() {
         const el = document.getElementById("boardTasksList");
         if (!el) return;
@@ -2487,18 +2547,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function switchSitrepFolder(folderKey) {
-        state.activeSitrepFolder = folderKey === "sent" ? "sent" : "received";
-        document.querySelectorAll("[data-sitrep-folder]").forEach((btn) => {
-            btn.classList.toggle("active", btn.dataset.sitrepFolder === state.activeSitrepFolder);
-        });
-        renderSitrepsView();
-    }
-
-    document.querySelectorAll("[data-sitrep-folder]").forEach((btn) => {
-        btn.addEventListener("click", () => switchSitrepFolder(btn.dataset.sitrepFolder));
-    });
-
     function switchBoardTab(tabKey) {
         state.activeBoardTab = tabKey === "sitreps" ? "sitreps" : "tasks";
         document.querySelectorAll("[data-board-tab]").forEach((btn) => {
@@ -2521,59 +2569,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const el = document.getElementById("boardSitrepsList");
         if (!el) return;
 
-        const myKey = state.operator ? getPeerKey(state.operator) : "";
-        const all = Array.isArray(state.sitreps) ? state.sitreps : [];
-        const receivedList = all.filter((s) => s && (!myKey || s.authorKey !== myKey));
-        const sentList = all.filter((s) => s && myKey && s.authorKey === myKey);
-
-        const recCountEl = document.getElementById("sitrepReceivedCount");
-        const sentCountEl = document.getElementById("sitrepSentCount");
-        if (recCountEl) recCountEl.textContent = String(receivedList.length);
-        if (sentCountEl) sentCountEl.textContent = String(sentList.length);
-
-        document.querySelectorAll("[data-sitrep-folder]").forEach((btn) => {
-            btn.classList.toggle("active", btn.dataset.sitrepFolder === state.activeSitrepFolder);
-        });
-
-        const visibleList = state.activeSitrepFolder === "sent" ? sentList : receivedList;
-
-        if (visibleList.length === 0) {
-            el.innerHTML = state.activeSitrepFolder === "sent"
-                ? `<div class="tcc-empty-state">Još niste poslali nijedno privatno SITREP izvješće.<br>Kliknite <strong>📋 Novi SITREP</strong> gore desno i odaberite osobu kojoj šaljete izvješće.</div>`
-                : `<div class="tcc-empty-state">Trenutno nemate primljenih SITREP izvješća upućenih vama.<br>${sentList.length > 0 ? `Imate <strong>${sentList.length}</strong> poslanih izvješća u kartici <strong>📤 Moji poslani</strong>.` : `Ovdje se pojavljuju isključivo SITREP izvješća koja je netko poslao osobno vama.`}</div>`;
+        if (!Array.isArray(state.sitreps) || state.sitreps.length === 0) {
+            el.innerHTML = `<div class="tcc-empty-state">Nema privatnih ni upućenih SITREP izvješća za vas.<br>Kliknite <strong>📋 Novi SITREP</strong> iznad i odaberite kome želite poslati izvješće.</div>`;
             return;
         }
 
+        const myKey = state.operator ? getPeerKey(state.operator) : "";
         el.innerHTML = "";
 
-        visibleList.forEach((s) => {
+        state.sitreps.forEach((s) => {
             const isOwn = Boolean(myKey && s.authorKey === myKey);
-            const recKeys = Array.isArray(s.recipientKeys) ? s.recipientKeys : (s.targetKey ? [s.targetKey] : []);
-            const recLabels = Array.isArray(s.recipientLabels) && s.recipientLabels.length > 0
-                ? s.recipientLabels
-                : [s.targetLabel || "Odabrani primatelj"];
-            const recipientsText = recLabels.join(", ");
-            const isRecipient = Boolean(myKey && recKeys.includes(myKey));
-            const canDel = isOwn || isRecipient;
-
-            const privacyLabel = isOwn
-                ? `🔒 Vide samo: Vi i ${recipientsText}`
-                : (recLabels.length > 1
-                    ? `🔒 Privatno • ${s.author || "Pošiljatelj"} + ${recipientsText}`
-                    : `🔒 Privatno • samo ${s.author || "Pošiljatelj"} i Vi`);
-
-            const actorText = isOwn
-                ? `Za: ${recipientsText}`
-                : `Od: ${s.author || ""}${s.authorUnit ? ` (${s.authorUnit})` : ""}`;
-
+            const canDel = isOwn || isCommanderOrAdmin();
             const card = document.createElement("div");
             card.className = `tcc-sitrep-card ${isOwn ? "is-own" : ""}`;
             card.innerHTML = `
                 <div class="tcc-sitrep-head">
                     <div class="tcc-sitrep-badges">
-                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "📤 POSLANO" : "📥 PRIMLJENO ZA VAS"}</span>
-                        <span class="tcc-sitrep-target-pill">${escapeHtml(privacyLabel)}</span>
-                        <strong style="font-size:0.8rem;">${escapeHtml(actorText)}</strong>
+                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "POSLANO" : "PRIMLJENO"}</span>
+                        <span class="tcc-sitrep-target-pill">🔒 ${escapeHtml(s.targetLabel || "Privatno")}</span>
+                        <strong style="font-size:0.8rem;">${escapeHtml(s.author || "")}${s.authorUnit ? ` (${escapeHtml(s.authorUnit)})` : ""}</strong>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span class="tcc-order-meta">${escapeHtml(s.date || "")} ${escapeHtml(s.time || "")}</span>
@@ -2590,7 +2604,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (canDel) {
                 card.querySelector(".del-sitrep-btn")?.addEventListener("click", async () => {
-                    const ok = await showAppConfirm("Ukloniti ovo privatno SITREP izvješće?", "Brisanje SITREP-a");
+                    const ok = await showAppConfirm("Ukloniti ovo SITREP izvješće?", "Brisanje SITREP-a");
                     if (ok && socket && socket.connected) {
                         socket.emit("delete-sitrep", { sitrepId: s.id });
                     }
@@ -2692,9 +2706,6 @@ document.addEventListener("DOMContentLoaded", () => {
         renderLogView();
         renderNetworkView();
         updateRailBadges();
-        if (sitrepModal?.classList.contains("active")) {
-            populateSitrepTargets(true);
-        }
     }
 
     function switchCenterView(viewKey) {
@@ -3260,100 +3271,81 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sitrepModal = document.getElementById("sitrepModal");
 
-    function updateSitrepRecipientsSummary() {
-        const listEl = document.getElementById("sitrepRecipientsList");
-        const summaryEl = document.getElementById("sitrepRecipientsSummary");
-        const submitBtn = document.getElementById("submitSitrepBtn");
-        if (!listEl || !summaryEl) return;
-
-        const checkedInputs = Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked'));
-        listEl.querySelectorAll(".tcc-sitrep-recipient-chip").forEach((lbl) => {
-            const cb = lbl.querySelector('input[type="checkbox"]');
-            lbl.classList.toggle("is-checked", Boolean(cb && cb.checked));
-        });
-
-        if (checkedInputs.length === 0) {
-            summaryEl.className = "tcc-sitrep-recipients-summary is-warn";
-            const hasAny = listEl.querySelectorAll('input[type="checkbox"]').length > 0;
-            summaryEl.textContent = hasAny
-                ? "⚠️ Odaberite barem jednu osobu kojoj šaljete SITREP."
-                : "⚠️ Nema drugih online korisnika. Pričekajte da se primatelj prijavi.";
-            if (submitBtn) submitBtn.disabled = true;
-            return;
-        }
-
-        const names = checkedInputs.map((cb) => cb.dataset.label || cb.value);
-        summaryEl.className = "tcc-sitrep-recipients-summary";
-        summaryEl.textContent = `🔒 Privatno — ovaj SITREP vidjet ćete samo vi i: ${names.join(", ")}`;
-        if (submitBtn) submitBtn.disabled = false;
-    }
-
-    function populateSitrepTargets(preserveSelection = false) {
-        const listEl = document.getElementById("sitrepRecipientsList");
-        if (!listEl) return;
-
+    function populateSitrepTargets() {
+        const sel = document.getElementById("sitrepTargetSelect");
+        if (!sel) return;
         const myKey = state.operator ? getPeerKey(state.operator) : "";
-        const prevChecked = preserveSelection
-            ? new Set(Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map((cb) => cb.value))
-            : new Set();
+        const prevVal = sel.value;
+        sel.innerHTML = "";
 
+        // 1. Individual online users (private!)
         const others = sortUsersByRankDesc(state.onlineUsers || []).filter((u) => u && getPeerKey(u) !== myKey);
-        listEl.innerHTML = "";
-
-        if (others.length === 0) {
-            listEl.innerHTML = `<div class="tcc-sitrep-recipients-empty">Trenutno nema drugih prijavljenih osoba u mreži.</div>`;
-            updateSitrepRecipientsSummary();
-            return;
+        if (others.length > 0) {
+            const grpUsers = document.createElement("optgroup");
+            grpUsers.label = "Privatno — pojedini korisnik";
+            others.forEach((u) => {
+                const key = getPeerKey(u);
+                const opt = document.createElement("option");
+                opt.value = `user::${key}`;
+                opt.dataset.userId = u.id || "";
+                opt.dataset.label = `${u.rank} ${u.name}`.trim();
+                opt.textContent = `👤 ${u.rank} ${u.name}${u.unit ? ` (${u.unit})` : ""}${u.role === "admin" ? " [ADM]" : (u.role === "commander" ? " [ZAP]" : "")}`;
+                grpUsers.appendChild(opt);
+            });
+            sel.appendChild(grpUsers);
         }
 
-        const activeDmUser = state.activeDmUserId ? getDmUserById(state.activeDmUserId) : null;
-        const activeDmKey = activeDmUser ? getPeerKey(activeDmUser) : "";
+        // 2. Channels (custom channels only — never accidentally Glavni kanal!)
+        const customChs = Object.values(state.channels || []).filter((ch) => ch && !ch.isDefault);
+        const allowedChs = customChs.filter((ch) => !ch.isPrivate || state.operator?.joinedChannelId === ch.id || isCommanderOrAdmin());
+        if (allowedChs.length > 0) {
+            const grpCh = document.createElement("optgroup");
+            grpCh.label = "Operativni kanal (samo članovi kanala)";
+            allowedChs.forEach((ch) => {
+                const opt = document.createElement("option");
+                opt.value = `channel::${ch.id}`;
+                opt.dataset.label = `Kanal: ${ch.name}`;
+                opt.textContent = `${ch.isPrivate ? "🔒" : "#"} Kanal: ${ch.name}${ch.isPrivate ? " (PRIVATE)" : ""}`;
+                grpCh.appendChild(opt);
+            });
+            sel.appendChild(grpCh);
+        }
 
-        others.forEach((u) => {
-            const key = getPeerKey(u);
-            const fullLabel = `${u.rank} ${u.name}`.trim();
-            const roleTag = u.role === "admin" ? " [ADM]" : (u.role === "commander" ? " [ZAP]" : "");
-            const shouldCheck = preserveSelection
-                ? prevChecked.has(key)
-                : (activeDmKey ? key === activeDmKey : others.length === 1);
+        // 3. Command chain only (ZAP / ADM)
+        const grpCmd = document.createElement("optgroup");
+        grpCmd.label = "Zapovjedni lanac";
+        const cmdOpt = document.createElement("option");
+        cmdOpt.value = "commanders";
+        cmdOpt.dataset.label = "Zapovjednici i Administratori (ZAP / ADM)";
+        cmdOpt.textContent = "⭐ Samo Zapovjednici i Administratori (ZAP / ADM)";
+        grpCmd.appendChild(cmdOpt);
+        sel.appendChild(grpCmd);
 
-            const chip = document.createElement("label");
-            chip.className = `tcc-sitrep-recipient-chip ${shouldCheck ? "is-checked" : ""}`;
-
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.value = key;
-            cb.dataset.label = fullLabel;
-            cb.dataset.userId = u.id || "";
-            cb.checked = shouldCheck;
-            cb.addEventListener("change", updateSitrepRecipientsSummary);
-
-            const nameSpan = document.createElement("span");
-            nameSpan.textContent = `👤 ${fullLabel}${roleTag}`;
-
-            const metaSpan = document.createElement("span");
-            metaSpan.className = "tcc-sitrep-recipient-meta";
-            metaSpan.textContent = u.unit || "";
-
-            chip.appendChild(cb);
-            chip.appendChild(nameSpan);
-            chip.appendChild(metaSpan);
-            listEl.appendChild(chip);
-        });
-
-        updateSitrepRecipientsSummary();
+        // Smart default: active DM user > joined private/custom channel > previous > first option
+        if (state.activeDmUserId) {
+            const dmUser = getDmUserById(state.activeDmUserId);
+            const dmVal = dmUser ? `user::${getPeerKey(dmUser)}` : "";
+            if (dmVal && Array.from(sel.options).some((o) => o.value === dmVal)) {
+                sel.value = dmVal;
+                return;
+            }
+        }
+        if (state.operator?.joinedChannelId && state.operator.joinedChannelId !== MAIN_CHANNEL_ID) {
+            const chVal = `channel::${state.operator.joinedChannelId}`;
+            if (Array.from(sel.options).some((o) => o.value === chVal)) {
+                sel.value = chVal;
+                return;
+            }
+        }
+        if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+            sel.value = prevVal;
+        }
     }
 
     function openSitrepModal() {
-        ["sitrepComms", "sitrepPersonnel", "sitrepGear", "sitrepNotes"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.value = "";
-        });
-        const alsoChatEl = document.getElementById("sitrepAlsoChatCheck");
-        if (alsoChatEl) alsoChatEl.checked = false;
-
-        populateSitrepTargets(false);
+        populateSitrepTargets();
         sitrepModal?.classList.add("active");
+        document.getElementById("sitrepTargetSelect")?.focus();
     }
 
     document.getElementById("insertSitrepBtn")?.addEventListener("click", openSitrepModal);
@@ -3365,16 +3357,13 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         if (!state.operator) return;
 
-        const listEl = document.getElementById("sitrepRecipientsList");
-        const checkedInputs = Array.from(listEl?.querySelectorAll('input[type="checkbox"]:checked') || []);
-        if (checkedInputs.length === 0) {
-            showAppAlert("Odaberite barem jednu osobu kojoj šaljete SITREP izvješće.", "Primatelj SITREP-a");
+        const targetSel = document.getElementById("sitrepTargetSelect");
+        const rawTarget = String(targetSel?.value || "").trim();
+        const selOpt = targetSel?.selectedOptions?.[0];
+        if (!rawTarget) {
+            showAppAlert("Odaberite kome šaljete SITREP izvješće.", "Primatelj SITREP-a");
             return;
         }
-
-        const recipientKeys = checkedInputs.map((cb) => cb.value).filter(Boolean);
-        const recipientLabels = checkedInputs.map((cb) => cb.dataset.label || cb.value);
-        const targetLabel = recipientLabels.join(", ");
 
         const comms = (document.getElementById("sitrepComms")?.value || "").trim();
         const personnel = (document.getElementById("sitrepPersonnel")?.value || "").trim();
@@ -3382,12 +3371,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const notes = (document.getElementById("sitrepNotes")?.value || "").trim();
         const alsoChat = Boolean(document.getElementById("sitrepAlsoChatCheck")?.checked);
 
+        let targetType = "commanders";
+        let targetKey = "";
+        let targetChannelId = "";
+        let targetLabel = selOpt?.dataset?.label || "Zapovjednici i Administratori (ZAP / ADM)";
+
+        if (rawTarget.startsWith("user::")) {
+            targetType = "user";
+            targetKey = rawTarget.slice("user::".length);
+        } else if (rawTarget.startsWith("channel::")) {
+            targetType = "channel";
+            targetChannelId = rawTarget.slice("channel::".length);
+        }
+
         if (socket && socket.connected) {
             socket.emit("create-sitrep", {
-                targetType: recipientKeys.length === 1 ? "user" : "users",
-                recipientKeys,
-                recipientLabels,
-                targetKey: recipientKeys[0] || "",
+                targetType,
+                targetKey,
+                targetChannelId,
                 targetLabel,
                 comms,
                 personnel,
@@ -3396,9 +3397,9 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // Optional private DM copy strictly to the selected recipient person(s)
-        if (alsoChat) {
-            const parts = [`[PRIVATNI SITREP ${nowTimeShort()}]`];
+        // Optional private chat copy (ONLY to selected user DM or selected custom channel — never broadcast!)
+        if (alsoChat && (targetType === "user" || targetType === "channel")) {
+            const parts = [`[SITREP ${nowTimeShort()}]`];
             if (comms) parts.push(`Veza: ${comms}`);
             if (personnel) parts.push(`Ljudstvo: ${personnel}`);
             if (gear) parts.push(`Tehnika: ${gear}`);
@@ -3407,9 +3408,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const author = `${state.operator.rank} ${state.operator.name}`.trim();
             const time = nowTimeShort();
 
-            checkedInputs.forEach((cb) => {
-                const peerId = cb.dataset.userId || "";
-                const peerKey = cb.value || "";
+            if (targetType === "user") {
+                const peerId = selOpt?.dataset?.userId || "";
                 const dmUser = peerId ? getDmUserById(peerId) : null;
                 if (dmUser) {
                     if (!state.directMessages[dmUser.id]) state.directMessages[dmUser.id] = [];
@@ -3424,7 +3424,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         socket.emit("chat-message", {
                             isPrivateDm: true,
                             toUserId: dmUser.id,
-                            toUserName: peerKey,
+                            toUserName: targetKey,
                             senderId: state.operator.id,
                             name: state.operator.name,
                             rank: state.operator.rank,
@@ -3433,12 +3433,29 @@ document.addEventListener("DOMContentLoaded", () => {
                         });
                     }
                 }
-            });
+            } else if (targetType === "channel" && state.channels[targetChannelId]) {
+                state.channels[targetChannelId].messages.push({
+                    author,
+                    initials: state.operator.initials,
+                    time,
+                    own: true,
+                    text: formatted
+                });
+                if (socket && socket.connected) {
+                    socket.emit("chat-message", {
+                        channelId: targetChannelId,
+                        senderId: state.operator.id,
+                        name: state.operator.name,
+                        rank: state.operator.rank,
+                        text: formatted,
+                        time
+                    });
+                }
+            }
         }
 
-        addSystemLog(`[SITREP] Poslano privatno SITREP izvješće isključivo za: ${targetLabel}.`);
+        addSystemLog(`[SITREP] Poslano zaštićeno SITREP izvješće → ${targetLabel}.`);
         sitrepModal?.classList.remove("active");
-        state.activeSitrepFolder = "sent";
         switchCenterView("board");
         switchBoardTab("sitreps");
     });
