@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-client",
   "productName": "Tactical Chat System - Klijent",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "Klijentska aplikacija za Tactical Chat System (TCS) — sigurna LAN komunikacija, operativni kanali, privatne poruke i razmjena datoteka",
   "author": "Tactical Chat System",
   "main": "main.js",
@@ -20,8 +20,8 @@
     "asar": true,
     "files": [
       "main.js",
-      "preload.js",
       "public/**/*",
+      "!public/app-base.js",
       "build/icon.ico",
       "build/installerSidebar.bmp",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
@@ -55,7 +55,8 @@
       "uninstallerIcon": "build/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/installerSidebar.bmp",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": true,
+      "include": "build/installer.nsh"
     },
     "linux": {
       "target": [
