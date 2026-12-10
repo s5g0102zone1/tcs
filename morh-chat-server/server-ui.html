@@ -283,8 +283,9 @@
 
         .srv-topbar-left h2 {
             font-family: "Plus Jakarta Sans", sans-serif;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 800;
+            white-space: nowrap;
         }
 
         .srv-topbar-badge {
@@ -301,32 +302,36 @@
         .srv-topbar-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .srv-clock {
             font-family: Consolas, monospace;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 999px;
             background: var(--bg-soft);
             border: 1px solid var(--border);
             color: var(--text);
+            white-space: nowrap;
         }
 
         .srv-theme-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             height: 34px;
-            padding: 0 13px;
+            padding: 0 12px;
             border-radius: 999px;
             border: 1px solid var(--border);
             background: var(--bg-soft);
             color: var(--text);
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
             cursor: pointer;
             transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
