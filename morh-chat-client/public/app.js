@@ -2428,73 +2428,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function switchBoardTab(tabKey) {
-        state.activeBoardTab = tabKey === "sitreps" ? "sitreps" : "tasks";
-        document.querySelectorAll("[data-board-tab]").forEach((btn) => {
-            btn.classList.toggle("active", btn.dataset.boardTab === state.activeBoardTab);
-        });
-        document.getElementById("boardTasksPane")?.classList.toggle("active", state.activeBoardTab === "tasks");
-        document.getElementById("boardSitrepsPane")?.classList.toggle("active", state.activeBoardTab === "sitreps");
-        if (state.activeBoardTab === "sitreps") {
-            state.unreadSitreps = 0;
-            updateRailBadges();
-            renderSitrepsView();
-        }
-    }
-
-    document.querySelectorAll("[data-board-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => switchBoardTab(btn.dataset.boardTab));
-    });
-
-    function renderSitrepsView() {
-        const el = document.getElementById("boardSitrepsList");
-        if (!el) return;
-
-        if (!Array.isArray(state.sitreps) || state.sitreps.length === 0) {
-            el.innerHTML = `<div class="tcc-empty-state">Nema privatnih ni upućenih SITREP izvješća za vas.<br>Kliknite <strong>📋 Novi SITREP</strong> iznad i odaberite kome želite poslati izvješće.</div>`;
-            return;
-        }
-
-        const myKey = state.operator ? getPeerKey(state.operator) : "";
-        el.innerHTML = "";
-
-        state.sitreps.forEach((s) => {
-            const isOwn = Boolean(myKey && s.authorKey === myKey);
-            const canDel = isOwn || isCommanderOrAdmin();
-            const card = document.createElement("div");
-            card.className = `tcc-sitrep-card ${isOwn ? "is-own" : ""}`;
-            card.innerHTML = `
-                <div class="tcc-sitrep-head">
-                    <div class="tcc-sitrep-badges">
-                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "POSLANO" : "PRIMLJENO"}</span>
-                        <span class="tcc-sitrep-target-pill">🔒 ${escapeHtml(s.targetLabel || "Privatno")}</span>
-                        <strong style="font-size:0.8rem;">${escapeHtml(s.author || "")}${s.authorUnit ? ` (${escapeHtml(s.authorUnit)})` : ""}</strong>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span class="tcc-order-meta">${escapeHtml(s.date || "")} ${escapeHtml(s.time || "")}</span>
-                        ${canDel ? `<button type="button" class="tcc-leave-ch-x-btn del-sitrep-btn" title="Obriši SITREP">✕</button>` : ""}
-                    </div>
-                </div>
-                <div class="tcc-sitrep-grid">
-                    <div class="tcc-sitrep-field"><span>Stanje veze</span><strong>${escapeHtml(s.comms || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Ljudstvo i pozicija</span><strong>${escapeHtml(s.personnel || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Tehnika i oprema</span><strong>${escapeHtml(s.gear || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Izvanredni događaji / Napomena</span><strong>${escapeHtml(s.notes || "—")}</strong></div>
-                </div>
-            `;
-
-            if (canDel) {
-                card.querySelector(".del-sitrep-btn")?.addEventListener("click", async () => {
-                    const ok = await showAppConfirm("Ukloniti ovo SITREP izvješće?", "Brisanje SITREP-a");
-                    if (ok && socket && socket.connected) {
-                        socket.emit("delete-sitrep", { sitrepId: s.id });
-                    }
-                });
-            }
-            el.appendChild(card);
-        });
-    }
-
     function renderBoardView() {
         const el = document.getElementById("boardTasksList");
         if (!el) return;
@@ -2579,7 +2512,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         state.sitreps.forEach((s) => {
             const isOwn = Boolean(myKey && s.authorKey === myKey);
-            const canDel = isOwn || isCommanderOrAdmin();
+            const canDel = isOwn;
             const card = document.createElement("div");
             card.className = `tcc-sitrep-card ${isOwn ? "is-own" : ""}`;
             card.innerHTML = `
