@@ -6,3 +6,4 @@
 [2026-12-10 00:49] [#ch-1796770677750] Stožerni narednik Igor Micovski (127.0.0.1): asdasdads
 [2026-12-10 01:04] [DM -> self-1796860890664-gfikkx] Nadnarednik Igor Micovski (127.0.0.1): test1
 [2026-12-10 10:01] [#glavni-kanal] Pozornik Silvio Gajdek (127.0.0.1): Snimka taktičke karte RH (0 oznaka) [DATOTEKA: Takticka-Karta-RH-10-01-05.png]
+[2026-12-10 10:45] [#glavni-kanal] Pozornik Silvio Gajdek (127.0.0.1): Snimka taktičke karte RH (18 oznaka) [DATOTEKA: Takticka-Karta-RH-10-45-38.png]

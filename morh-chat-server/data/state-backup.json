@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-10T09:44:39.768Z",
-  "totalMessages": 29,
+  "savedAt": "2026-12-10T09:45:38.586Z",
+  "totalMessages": 30,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -25,6 +25,19 @@
         "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
         "sender": "Pozornik Silvio Gajdek",
         "time": "10:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "10:45",
+      "text": "Snimka taktičke karte RH (18 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-10-45-38.png",
+        "sizeLabel": "2566 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796895938556-c608383c-Takticka-Karta-RH-10-45-38.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "10:45",
         "channelName": "Glavni operativni kanal"
       }
     }
@@ -291,6 +304,14 @@
   },
   "sharedFiles": [
     {
+      "name": "Takticka-Karta-RH-10-45-38.png",
+      "sizeLabel": "2566 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796895938556-c608383c-Takticka-Karta-RH-10-45-38.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "10:45",
+      "channelName": "Glavni operativni kanal"
+    },
+    {
       "name": "Takticka-Karta-RH-10-01-05.png",
       "sizeLabel": "278 KB • Pohranjeno na serveru",
       "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
@@ -522,10 +543,10 @@
         "dashed": false,
         "author": "Pozornik Silvio Gajdek",
         "authorKey": "silvio.gajdek",
-        "time": "10:44:12",
-        "updatedAt": "2026-12-10T09:44:12.761Z",
-        "lon": 15.50085,
-        "lat": 45.10129,
+        "time": "10:45:30",
+        "updatedAt": "2026-12-10T09:45:30.944Z",
+        "lon": 15.50407,
+        "lat": 45.1007,
         "symbol": "medical",
         "rotation": 0,
         "scale": 1,
@@ -706,6 +727,6 @@
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T09:44:12.761Z"
+    "updatedAt": "2026-12-10T09:45:36.094Z"
   }
 }
