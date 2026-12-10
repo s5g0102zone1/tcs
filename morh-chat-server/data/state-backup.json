@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T15:43:27.652Z",
+  "savedAt": "2026-12-10T15:50:46.331Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -852,9 +852,168 @@
             45.11283
           ]
         ]
+      },
+      {
+        "id": "map-1796917740721-3be99",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "OKLOPNO VOZILO (TENK)",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:50:46",
+        "updatedAt": "2026-12-10T15:50:46.330Z",
+        "lon": 21.16044,
+        "lat": 46.00629,
+        "symbol": "armor",
+        "echelon": "",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false,
+        "altitudeM": 0
+      },
+      {
+        "id": "map-1796917749225-1c53d",
+        "kind": "line",
+        "affiliation": "hostile",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:49:18",
+        "updatedAt": "2026-12-10T15:49:18.835Z",
+        "points": [
+          [
+            21.14396,
+            46.0108
+          ],
+          [
+            21.17958,
+            46.01378
+          ],
+          [
+            21.19336,
+            45.99768
+          ],
+          [
+            21.15542,
+            45.99494
+          ],
+          [
+            21.13701,
+            46.00591
+          ],
+          [
+            21.14383,
+            46.01083
+          ]
+        ]
+      },
+      {
+        "id": "map-1796917769058-cb8b8",
+        "kind": "arrow",
+        "affiliation": "friendly",
+        "label": "Smjer kretanja",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:49:32",
+        "updatedAt": "2026-12-10T15:49:32.488Z",
+        "points": [
+          [
+            21.17151,
+            46.00549
+          ],
+          [
+            21.1719,
+            46.00978
+          ]
+        ]
+      },
+      {
+        "id": "map-1796917781434-2337b",
+        "kind": "zone",
+        "affiliation": "friendly",
+        "label": "Operativna zona",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:49:41",
+        "updatedAt": "2026-12-10T15:49:41.437Z",
+        "points": [
+          [
+            21.16615,
+            46.00615
+          ],
+          [
+            21.17023,
+            45.99917
+          ],
+          [
+            21.15113,
+            46.00176
+          ],
+          [
+            21.15636,
+            46.01091
+          ]
+        ]
+      },
+      {
+        "id": "map-1796917786064-3df3f",
+        "kind": "circle",
+        "affiliation": "friendly",
+        "label": "Zona djelovanja",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:49:46",
+        "updatedAt": "2026-12-10T15:49:46.068Z",
+        "lon": 21.17477,
+        "lat": 46.00448,
+        "radiusKm": 1.5
+      },
+      {
+        "id": "map-1796917791934-4127c",
+        "kind": "label",
+        "affiliation": "friendly",
+        "label": "Taktička oznaka",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:49:53",
+        "updatedAt": "2026-12-10T15:49:53.431Z",
+        "lon": 21.14413,
+        "lat": 46.00576
+      },
+      {
+        "id": "map-1796917821738-ec8d5",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "KT",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "16:50:29",
+        "updatedAt": "2026-12-10T15:50:29.077Z",
+        "lon": 21.14774,
+        "lat": 46.00275,
+        "symbol": "checkpoint",
+        "echelon": "",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false,
+        "altitudeM": 0
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T12:03:19.307Z"
+    "updatedAt": "2026-12-10T15:50:46.330Z"
   }
 }
