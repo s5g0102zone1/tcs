@@ -1866,15 +1866,6 @@ body.tcc-dark .tcc-leave-ch-btn:hover {
     margin-top: 2px;
 }
 
-.tcc-dm-inbox-card {
-    cursor: pointer;
-    transition: border-color 0.15s ease;
-}
-
-.tcc-dm-inbox-card:hover {
-    border-color: var(--tcc-accent);
-}
-
 .tcc-net-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));

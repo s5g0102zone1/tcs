@@ -607,7 +607,6 @@ document.addEventListener("DOMContentLoaded", () => {
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
-        renderDmInboxView();
         updateRailBadges();
         document.getElementById("messageInput")?.focus();
     }
@@ -1529,7 +1528,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 playBeepIfEnabled();
                 renderChannelsSidebar();
                 renderInspectorRoster();
-                renderDmInboxView();
                 updateRailBadges();
                 renderActiveChannel();
                 return;
@@ -2113,13 +2111,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateRailBadges() {
-        const dmTotal = Object.values(state.unreadDms || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
-        const dmBadge = document.getElementById("unreadDmTotalBadge");
-        if (dmBadge) {
-            dmBadge.style.display = dmTotal > 0 ? "inline-block" : "none";
-            dmBadge.textContent = String(dmTotal);
-        }
-
         const myKey = state.operator ? getPeerKey(state.operator) : "";
         const unackedCount = (state.orders || []).filter(
             (o) => myKey && !(o.acks || []).some((a) => a.userKey === myKey)
@@ -2163,59 +2154,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (iconOn) iconOn.style.display = isMuted ? "none" : "block";
         if (iconOff) iconOff.style.display = isMuted ? "block" : "none";
-    }
-
-    function renderDmInboxView() {
-        const el = document.getElementById("dmInboxList");
-        if (!el) return;
-        const peers = sortUsersByRankDesc(
-            getAllNetworkUsers().filter((u) => !state.operator || u.id !== state.operator.id)
-        );
-        if (peers.length === 0) {
-            el.innerHTML = `<div class="tcc-empty-state">Trenutno nema drugih online operatera za privatni razgovor.</div>`;
-            return;
-        }
-
-        peers.sort((a, b) => {
-            const ua = state.unreadDms[a.id] || 0;
-            const ub = state.unreadDms[b.id] || 0;
-            if (ub !== ua) return ub - ua;
-            const ma = (state.directMessages[a.id] || []).length;
-            const mb = (state.directMessages[b.id] || []).length;
-            if (mb !== ma) return mb - ma;
-            return getRankScore(a.rank) - getRankScore(b.rank);
-        });
-
-        el.innerHTML = "";
-        peers.forEach((peer) => {
-            const msgs = state.directMessages[peer.id] || [];
-            const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-            const unread = state.unreadDms[peer.id] || 0;
-            const availInfo = AVAILABILITY_META[peer.availability] || AVAILABILITY_META.active;
-
-            const card = document.createElement("div");
-            card.className = "tcc-list-card tcc-dm-inbox-card";
-            card.innerHTML = `
-                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                    <i class="tcc-online-dot status-${availInfo.dotClass}"></i>
-                    <div style="min-width:0;flex:1;">
-                        <strong>${escapeHtml(peer.rank)} ${escapeHtml(peer.name)}</strong>
-                        <span style="font-size:0.7rem;color:var(--tcc-text-muted);"> • ${escapeHtml(peer.unit)} • ${escapeHtml(availInfo.label)}</span>
-                        <div style="font-size:0.74rem;color:var(--tcc-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">
-                            ${lastMsg ? `${escapeHtml(lastMsg.author)}: ${escapeHtml(lastMsg.text)}` : "Kliknite za početak privatnog razgovora"}
-                        </div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    ${lastMsg ? `<small style="font-family:Consolas,monospace;color:var(--tcc-text-muted);">${escapeHtml(lastMsg.time)}</small>` : ""}
-                    ${unread > 0 ? `<span class="tcc-dm-unread-pill">${unread}</span>` : `<span class="tcc-subtle-btn">Otvori →</span>`}
-                </div>
-            `;
-            card.addEventListener("click", () => {
-                openDirectMessage(peer.id);
-            });
-            el.appendChild(card);
-        });
     }
 
     function renderOrdersView() {
@@ -2425,7 +2363,6 @@ document.addEventListener("DOMContentLoaded", () => {
         renderChannelsSidebar();
         renderActiveChannel();
         renderInspectorRoster();
-        renderDmInboxView();
         renderOrdersView();
         renderBoardView();
         renderFilesView();
@@ -2447,8 +2384,6 @@ document.addEventListener("DOMContentLoaded", () => {
             renderChannelsSidebar();
             renderActiveChannel();
             renderInspectorRoster();
-        } else if (viewKey === "dms") {
-            renderDmInboxView();
         } else if (viewKey === "orders") {
             renderOrdersView();
         } else if (viewKey === "board") {
@@ -2464,7 +2399,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const map = {
             channels: "viewChannels",
-            dms: "viewDms",
             orders: "viewOrders",
             board: "viewBoard",
             files: "viewFiles",
@@ -3067,7 +3001,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         syncQuickRailControls();
         renderInspectorRoster();
-        renderDmInboxView();
         if (socket && socket.connected) {
             socket.emit("update-status", { availability: nextStatus });
         }
