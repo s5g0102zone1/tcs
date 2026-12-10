@@ -3994,7 +3994,12 @@ document.addEventListener("DOMContentLoaded", () => {
             requirePinOnEveryEntry: true
         };
         localStorage.setItem("tocTheme", "light");
-        document.body.classList.remove("tcc-dark");
+        if (typeof window.__tcsApplyTheme === "function") {
+            window.__tcsApplyTheme(false);
+        } else {
+            document.body.classList.remove("tcc-dark");
+            document.getElementById("loginScreen")?.classList.remove("dark-theme");
+        }
         syncSettingsInputs();
         renderActiveChannel();
     });
@@ -4017,7 +4022,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const wantsDark = Boolean(document.getElementById("optDarkTheme")?.checked);
         localStorage.setItem("tocTheme", wantsDark ? "dark" : "light");
-        document.body.classList.toggle("tcc-dark", wantsDark);
+        if (typeof window.__tcsApplyTheme === "function") {
+            window.__tcsApplyTheme(wantsDark);
+        } else {
+            document.body.classList.toggle("tcc-dark", wantsDark);
+            document.getElementById("loginScreen")?.classList.toggle("dark-theme", wantsDark);
+        }
 
         settingsModal?.classList.remove("active");
         syncQuickRailControls();

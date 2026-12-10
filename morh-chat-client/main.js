@@ -171,7 +171,7 @@ function openMapPopoutWindow(initPayload = null) {
         maximizable: true,
         minimizable: true,
         fullscreenable: true,
-        backgroundColor: "#0b1522",
+        backgroundColor: (pendingMapPopoutInit && pendingMapPopoutInit.isDark) ? "#0c110e" : "#f2f5f3",
         show: false,
         autoHideMenuBar: true,
         webPreferences: {

@@ -94,6 +94,7 @@ function createWindow() {
         minWidth: 980,
         minHeight: 620,
         title: APP_TITLE,
+        backgroundColor: "#f2f5f3",
         autoHideMenuBar: true,
         webPreferences: {
             nodeIntegration: true,

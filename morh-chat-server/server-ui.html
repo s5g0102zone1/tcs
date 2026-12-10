@@ -648,7 +648,7 @@
         }
     </style>
 </head>
-<body class="srv-dark">
+<body>
     <div class="srv-layout">
         <aside class="srv-sidebar">
             <div class="srv-sidebar-overlay"></div>
@@ -694,7 +694,7 @@
                         <span class="pulse-dot"></span>
                         <span>ZATVORENA LAN MREŽA • AES-256</span>
                     </div>
-                    <div class="srv-version">TCS Poslužitelj v2.11</div>
+                    <div class="srv-version">TCS Poslužitelj v2.13</div>
                 </div>
             </div>
         </aside>
@@ -717,8 +717,8 @@
                         <span>Friški start</span>
                     </button>
                     <button type="button" id="themeToggleBtn" class="srv-theme-btn" title="Promijeni temu">
-                        <span id="themeIcon">☀️</span>
-                        <span id="themeText">Svijetla tema</span>
+                        <span id="themeIcon">🌙</span>
+                        <span id="themeText">Tamna tema</span>
                     </button>
                 </div>
             </header>
@@ -851,7 +851,7 @@
             }
 
             const savedTheme = localStorage.getItem("tocServerTheme");
-            applyTheme(savedTheme !== "light");
+            applyTheme(savedTheme === "dark");
 
             themeToggleBtn.addEventListener("click", () => {
                 const nextDark = !document.body.classList.contains("srv-dark");
