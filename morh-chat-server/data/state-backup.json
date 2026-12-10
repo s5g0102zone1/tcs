@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T00:06:10.887Z",
+  "savedAt": "2026-12-10T00:07:55.072Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -17,29 +17,6 @@
     }
   ],
   "customChannels": [
-    {
-      "id": "ch-1796770136094",
-      "name": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)",
-      "description": "Operativni kanal • AES-256-GCM",
-      "isPrivate": false,
-      "createdBy": "self-1796770126133",
-      "messages": [
-        {
-          "author": "Pozornik Silvio Gajdek",
-          "time": "00:32",
-          "text": "Priložen dokument: Snimka zaslona 2026-12-08 212900.png",
-          "file": {
-            "name": "Snimka zaslona 2026-12-08 212900.png",
-            "sizeLabel": "355 KB • Kriptirano",
-            "url": "blob:file:///5f0c2cdb-ea5e-4046-b56f-28bce4a0983c",
-            "sender": "Pozornik Silvio Gajdek",
-            "time": "00:32",
-            "channelName": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)"
-          }
-        }
-      ],
-      "pin": ""
-    },
     {
       "id": "ch-1796770569795",
       "name": "LS1",
