@@ -1052,7 +1052,7 @@
             if (slider) slider.value = String(z);
             const lbl = document.getElementById("mapZoomLabel");
             if (lbl) lbl.textContent = `Z${z}`;
-            if (lastCursorLatLng) updateCoordsReadout(lastCursorLatLng);
+            updateCoordsReadout(lastCursorLatLng || map.getCenter());
         }
 
         function updateCoordsReadout(latlng) {

@@ -169,8 +169,8 @@
                 this._canvas.style.top = "0";
                 this._canvas.style.left = "0";
                 this._canvas.style.pointerEvents = "none";
-                this._canvas.style.zIndex = "350";
-                map.getPane("overlayPane").parentNode.appendChild(this._canvas);
+                this._canvas.style.zIndex = "410";
+                map.getContainer().appendChild(this._canvas);
                 this._ctx = this._canvas.getContext("2d");
 
                 map.on("move zoom resize viewreset", this._redraw, this);
@@ -321,13 +321,13 @@
                             if (midLl[1] >= zWest && midLl[1] <= zEast) {
                                 const topScreenPt = map.latLngToContainerPoint([bounds.getNorth(), midLl[1]]);
                                 const lx = topScreenPt.x;
-                                if (lx >= 48 && lx <= size.x - 56 && usedTopLabelXs.every((ox) => Math.abs(ox - lx) >= 48)) {
+                                if (lx >= 52 && lx <= size.x - 42 && usedTopLabelXs.every((ox) => Math.abs(ox - lx) >= 54)) {
                                     let lbl = "";
                                     if (effStep >= 100000) lbl = `${Math.floor(e / 100000)}00k`;
                                     else if (effStep === 10000) lbl = String(Math.floor((e % 100000) / 1000)).padStart(2, "0");
                                     else if (effStep === 1000) lbl = String(Math.floor((e % 100000) / 1000)).padStart(2, "0");
                                     else lbl = `${String(Math.floor((e % 100000) / 1000)).padStart(2, "0")}.${Math.floor((e % 1000) / 100)}`;
-                                    drawEdgeLabel(lbl, lx, 14, "center", is100k ? "#4ade80" : textFill);
+                                    drawEdgeLabel(lbl, lx, 12, "center", is100k ? "#4ade80" : textFill);
                                     usedTopLabelXs.push(lx);
                                 }
                             }
