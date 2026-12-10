@@ -391,6 +391,7 @@ function startServer(onLog, port = 3000) {
     const startedAt = Date.now();
     const connectedUsers = new Map();
     const sessionTokens = new Map();
+    const channelGroups = new Map();
     const customChannels = new Map();
     const mainChannelMessages = [];
     const directMessages = {};
@@ -465,12 +466,27 @@ function startServer(onLog, port = 3000) {
         if (Array.isArray(parsed.mainChannelMessages)) {
             mainChannelMessages.push(...parsed.mainChannelMessages);
         }
+        if (Array.isArray(parsed.channelGroups)) {
+            parsed.channelGroups.forEach((grp, idx) => {
+                if (grp && grp.id && grp.name) {
+                    channelGroups.set(String(grp.id), {
+                        id: String(grp.id),
+                        name: String(grp.name).trim().slice(0, 60),
+                        order: typeof grp.order === "number" ? grp.order : idx,
+                        createdBy: grp.createdBy || null,
+                        createdAt: grp.createdAt || new Date().toISOString()
+                    });
+                }
+            });
+        }
         if (Array.isArray(parsed.customChannels)) {
             parsed.customChannels.forEach((ch) => {
                 if (ch && ch.id && ch.id !== "glavni-kanal") {
                     const isPriv = Boolean(ch.isPrivate);
+                    const rawGrpId = ch.groupId ? String(ch.groupId) : null;
                     customChannels.set(ch.id, {
                         ...ch,
+                        groupId: rawGrpId && channelGroups.has(rawGrpId) ? rawGrpId : null,
                         isPrivate: isPriv,
                         pin: normalizeServerPin(ch.pin, isPriv),
                         messages: Array.isArray(ch.messages) ? ch.messages : []
@@ -675,6 +691,7 @@ function startServer(onLog, port = 3000) {
                 savedAt: new Date().toISOString(),
                 totalMessages,
                 mainChannelMessages,
+                channelGroups: Array.from(channelGroups.values()),
                 customChannels: Array.from(customChannels.values()),
                 directMessages,
                 sharedFiles,
@@ -1049,9 +1066,24 @@ function startServer(onLog, port = 3000) {
         }
     }
 
+    function getSortedChannelGroups() {
+        return Array.from(channelGroups.values()).sort((a, b) => {
+            const ao = typeof a.order === "number" ? a.order : 0;
+            const bo = typeof b.order === "number" ? b.order : 0;
+            if (ao !== bo) return ao - bo;
+            return String(a.name || "").localeCompare(String(b.name || ""), "hr");
+        });
+    }
+
+    function normalizeGroupId(rawGroupId) {
+        const gid = String(rawGroupId || "").trim();
+        return gid && channelGroups.has(gid) ? gid : null;
+    }
+
     function buildSyncSnapshot(forUser = null) {
         return {
             users: Array.from(connectedUsers.values()),
+            channelGroups: getSortedChannelGroups(),
             channels: Array.from(customChannels.values()),
             mainMessages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT),
             sharedFiles: sharedFiles.slice(0, 200),
@@ -1117,6 +1149,7 @@ function startServer(onLog, port = 3000) {
                     adAccount: user.adAccount,
                     sessionToken,
                     users: snapshot.users,
+                    channelGroups: snapshot.channelGroups,
                     channels: snapshot.channels,
                     mainMessages: snapshot.mainMessages,
                     sharedFiles: snapshot.sharedFiles,
@@ -1206,6 +1239,7 @@ function startServer(onLog, port = 3000) {
             socket.emit("session-resumed", {
                 joinedChannelId: validCh,
                 users: snapshot.users,
+                channelGroups: snapshot.channelGroups,
                 channels: snapshot.channels,
                 mainMessages: snapshot.mainMessages,
                 sharedFiles: snapshot.sharedFiles,
@@ -1755,6 +1789,93 @@ function startServer(onLog, port = 3000) {
             broadcastUsers();
         });
 
+        socket.on("create-channel-group", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                emitLog("SIGURNOST", `Odbijeno kreiranje grupe (${current?.name || socket.id} nema ovlasti).`, "warn");
+                socket.emit("permission-denied", { message: "Nemate ovlasti za kreiranje grupa kanala." });
+                return;
+            }
+            const name = String(payload?.name || "").trim().slice(0, 60);
+            if (!name) return;
+
+            const id = String(payload?.id || "").trim().slice(0, 64) || `grp-${Date.now()}-${crypto.randomBytes(2).toString("hex")}`;
+            const maxOrder = Array.from(channelGroups.values()).reduce((m, g) => Math.max(m, typeof g.order === "number" ? g.order : 0), -1);
+            const record = {
+                id,
+                name,
+                order: maxOrder + 1,
+                createdBy: current.id,
+                createdAt: new Date().toISOString()
+            };
+            channelGroups.set(id, record);
+            saveStateSnapshot(false);
+            io.emit("channel-groups-update", getSortedChannelGroups());
+            emitLog("KANAL", `${current.rank} ${current.name} kreirao grupu kanala: "${name}".`, "channel");
+        });
+
+        socket.on("update-channel-group", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Nemate ovlasti za uređivanje grupa kanala." });
+                return;
+            }
+            const gid = String(payload?.id || payload?.groupId || "").trim();
+            const existing = gid ? channelGroups.get(gid) : null;
+            const name = String(payload?.name || "").trim().slice(0, 60);
+            if (!existing || !name) return;
+
+            existing.name = name;
+            channelGroups.set(gid, existing);
+            saveStateSnapshot(false);
+            io.emit("channel-groups-update", getSortedChannelGroups());
+            emitLog("KANAL", `${current.rank} ${current.name} preimenovao grupu kanala u "${name}".`, "channel");
+        });
+
+        socket.on("delete-channel-group", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Nemate ovlasti za brisanje grupa kanala." });
+                return;
+            }
+            const gid = String(payload?.id || payload?.groupId || "").trim();
+            const existing = gid ? channelGroups.get(gid) : null;
+            if (!existing) return;
+
+            channelGroups.delete(gid);
+            const affectedChannels = [];
+            for (const [chId, ch] of customChannels.entries()) {
+                if (ch.groupId === gid) {
+                    ch.groupId = null;
+                    customChannels.set(chId, ch);
+                    affectedChannels.push(ch);
+                }
+            }
+            saveStateSnapshot(false);
+            io.emit("channel-groups-update", getSortedChannelGroups());
+            affectedChannels.forEach((ch) => io.emit("channel-updated", ch));
+            emitLog("KANAL", `${current.rank} ${current.name} obrisao grupu "${existing.name}" (kanali su sačuvani kao samostalni).`, "warn");
+        });
+
+        socket.on("assign-channel-group", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || (current.role !== "admin" && current.role !== "commander")) {
+                socket.emit("permission-denied", { message: "Nemate ovlasti za dodjeljivanje kanala grupama." });
+                return;
+            }
+            const chId = String(payload?.channelId || payload?.id || "").trim();
+            const existing = chId ? customChannels.get(chId) : null;
+            if (!existing) return;
+
+            const nextGroupId = normalizeGroupId(payload?.groupId);
+            existing.groupId = nextGroupId;
+            customChannels.set(chId, existing);
+            saveStateSnapshot(false);
+            io.emit("channel-updated", existing);
+            const grpName = nextGroupId ? channelGroups.get(nextGroupId)?.name || nextGroupId : "Bez grupe";
+            emitLog("KANAL", `${current.rank} ${current.name} dodijelio kanal "${existing.name}" → ${grpName}.`, "channel");
+        });
+
         socket.on("create-channel", (chData) => {
             if (!chData || !chData.id) return;
             const current = connectedUsers.get(socket.id);
@@ -1765,8 +1886,10 @@ function startServer(onLog, port = 3000) {
             }
 
             const isPrivate = Boolean(chData.isPrivate);
+            const groupId = normalizeGroupId(chData.groupId);
             const channelRecord = {
                 ...chData,
+                groupId,
                 isPrivate,
                 pin: normalizeServerPin(chData.pin, isPrivate),
                 createdBy: current.id,
@@ -1778,7 +1901,7 @@ function startServer(onLog, port = 3000) {
             io.emit("channel-created", channelRecord);
             emitLog(
                 "KANAL",
-                `${current.name} kreirao kanal: "${chData.name}"${isPrivate ? " (PRIVATE)" : ""}.`,
+                `${current.name} kreirao kanal: "${chData.name}"${isPrivate ? " (PRIVATE)" : ""}${groupId ? ` [Grupa: ${channelGroups.get(groupId)?.name}]` : ""}.`,
                 "channel",
                 "channel-create"
             );
@@ -1805,12 +1928,14 @@ function startServer(onLog, port = 3000) {
             const nextPrivate = Boolean(chData.isPrivate);
             const nextPin = normalizeServerPin(chData.pin !== undefined ? chData.pin : prevPin, nextPrivate);
             const pinChanged = nextPrivate && prevPin !== nextPin;
+            const nextGroupId = chData.groupId !== undefined ? normalizeGroupId(chData.groupId) : (existing.groupId || null);
 
             const updated = {
                 ...existing,
                 id: targetId,
                 name: chData.name || existing.name,
                 description: chData.description || existing.description,
+                groupId: nextGroupId,
                 isPrivate: nextPrivate,
                 pin: nextPin
             };
