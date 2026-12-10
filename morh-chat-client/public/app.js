@@ -89,7 +89,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     } catch (_) {}
 
-    const SOCKET_URL = "http://localhost:3000";
+    const SOCKET_URL = (() => {
+        try {
+            const p = new URLSearchParams(window.location.search).get("server");
+            if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
+        } catch (_) {}
+        return "http://localhost:3000";
+    })();
 
     function resolveFileUrl(rawUrl) {
         const val = String(rawUrl || "").trim();
@@ -3378,7 +3384,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (socket && socket.connected) {
             socket.emit("create-sitrep", {
-                targetType: "users",
+                targetType: recipientKeys.length === 1 ? "user" : "users",
                 recipientKeys,
                 recipientLabels,
                 targetKey: recipientKeys[0] || "",
