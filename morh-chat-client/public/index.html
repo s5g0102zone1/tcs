@@ -502,7 +502,15 @@
                             </div>
                             <div id="boardSitrepsPane" class="tcc-board-pane">
                                 <div class="tcc-sitrep-privacy-banner">
-                                    🔒 Prikazuju se isključivo SITREP izvješća koja ste vi poslali ili koja su izravno upućena vama, vašem aktivnom kanalu ili zapovjednom lancu (ZAP/ADM). Ostali korisnici ih ne vide.
+                                    🔒 Privatna SITREP izvješća — svako izvješće vide isključivo pošiljatelj i odabrana osoba/osobe. Nitko drugi u mreži nema uvid.
+                                </div>
+                                <div class="tcc-sitrep-subtabs" role="tablist">
+                                    <button type="button" class="tcc-sitrep-subtab-btn active" data-sitrep-folder="received">
+                                        📥 Primljeno za mene <span id="sitrepReceivedCount" class="tcc-sitrep-subcount">0</span>
+                                    </button>
+                                    <button type="button" class="tcc-sitrep-subtab-btn" data-sitrep-folder="sent">
+                                        📤 Moji poslani <span id="sitrepSentCount" class="tcc-sitrep-subcount">0</span>
+                                    </button>
                                 </div>
                                 <div id="boardSitrepsList" class="tcc-subview-scroll"></div>
                             </div>
@@ -773,29 +781,30 @@
                 <button type="button" id="closeSitrepModal" class="modal-close">✕</button>
             </div>
             <form id="sitrepForm" class="modal-body-form">
-                <label class="modal-field-label" for="sitrepTargetSelect">🔒 Kome šaljete SITREP (tko smije vidjeti)</label>
-                <select id="sitrepTargetSelect" required></select>
+                <label class="modal-field-label">🔒 Kome šaljete SITREP (odaberite osobu / osobe — samo oni ga vide)</label>
+                <div id="sitrepRecipientsList" class="tcc-sitrep-recipients-list"></div>
+                <div id="sitrepRecipientsSummary" class="tcc-sitrep-recipients-summary"></div>
 
                 <label class="modal-field-label" for="sitrepComms">Stanje veze</label>
-                <input type="text" id="sitrepComms" value="Veza stabilna (LAN / AES-256)" maxlength="200" required>
+                <input type="text" id="sitrepComms" placeholder="npr. Veza stabilna (LAN / AES-256)" maxlength="200" autocomplete="off" required>
 
                 <label class="modal-field-label" for="sitrepPersonnel">Ljudstvo i pozicija</label>
-                <input type="text" id="sitrepPersonnel" value="Ljudstvo na poziciji, u punom sastavu" maxlength="250" required>
+                <input type="text" id="sitrepPersonnel" placeholder="npr. Ljudstvo na poziciji, u punom sastavu" maxlength="250" autocomplete="off" required>
 
                 <label class="modal-field-label" for="sitrepGear">Tehnika i oprema</label>
-                <input type="text" id="sitrepGear" value="Ispravno, spremno za uporabu" maxlength="250">
+                <input type="text" id="sitrepGear" placeholder="npr. Ispravno, spremno za uporabu" maxlength="250" autocomplete="off">
 
                 <label class="modal-field-label" for="sitrepNotes">Izvanredni događaji / Napomena</label>
-                <input type="text" id="sitrepNotes" value="Bez izvanrednih događaja" maxlength="400">
+                <input type="text" id="sitrepNotes" placeholder="npr. Bez izvanrednih događaja" maxlength="400" autocomplete="off">
 
                 <label class="tcc-map-check-row" style="margin-top:2px;">
                     <input type="checkbox" id="sitrepAlsoChatCheck">
-                    <span>Pošalji kopiju i u chat (privatna poruka / odabrani kanal)</span>
+                    <span>Pošalji kopiju i u privatni razgovor (DM) odabranim osobama</span>
                 </label>
 
                 <div class="modal-actions-row">
                     <button type="button" id="cancelSitrepBtn" class="modal-btn-secondary">Odustani</button>
-                    <button type="submit" class="modal-btn">Pošalji SITREP →</button>
+                    <button type="submit" id="submitSitrepBtn" class="modal-btn">Pošalji SITREP →</button>
                 </div>
             </form>
         </div>
