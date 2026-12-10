@@ -305,3 +305,7 @@
 [11:08:26] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: udgfOyNakHPQp2LcAAAA)
 [11:08:26] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [11:09:41] [SITREP] Pozornik Silvio Gajdek poslao privatni SITREP → Kanal: S6 (PRIVATE).
+[11:12:42] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S6".
+[11:12:56] [SITREP] Pozornik Silvio Gajdek poslao privatni SITREP → Kanal: S6 (PRIVATE).
+[11:12:56] [PORUKA] Pozornik Silvio Gajdek → S6
+[11:13:22] [PLOČA] Pozornik Silvio Gajdek dodao zadaću: "sdfsdfsdf".

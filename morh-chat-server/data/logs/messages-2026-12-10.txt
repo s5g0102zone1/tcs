@@ -7,3 +7,4 @@
 [2026-12-10 01:04] [DM -> self-1796860890664-gfikkx] Nadnarednik Igor Micovski (127.0.0.1): test1
 [2026-12-10 10:01] [#glavni-kanal] Pozornik Silvio Gajdek (127.0.0.1): Snimka taktičke karte RH (0 oznaka) [DATOTEKA: Takticka-Karta-RH-10-01-05.png]
 [2026-12-10 10:45] [#glavni-kanal] Pozornik Silvio Gajdek (127.0.0.1): Snimka taktičke karte RH (18 oznaka) [DATOTEKA: Takticka-Karta-RH-10-45-38.png]
+[2026-12-10 11:12] [#ch-1796770677750] Pozornik Silvio Gajdek (127.0.0.1): [SITREP 11:12] • Veza: sadfsadfsad • Ljudstvo: sadfasdfasdf • Tehnika: asdfasdfasdf • Napomena: asdfasdfsadf

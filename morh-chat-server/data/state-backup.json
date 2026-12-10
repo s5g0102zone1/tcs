@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-10T10:09:41.904Z",
-  "totalMessages": 30,
+  "savedAt": "2026-12-10T10:13:28.121Z",
+  "totalMessages": 31,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -156,6 +156,12 @@
           "author": "Stožerni narednik Igor Micovski",
           "time": "00:49",
           "text": "asdasdads",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "11:12",
+          "text": "[SITREP 11:12] • Veza: sadfsadfsad • Ljudstvo: sadfasdfasdf • Tehnika: asdfasdfasdf • Napomena: asdfasdfsadf",
           "file": null
         }
       ],
@@ -369,8 +375,38 @@
     }
   ],
   "orders": [],
-  "boardTasks": [],
+  "boardTasks": [
+    {
+      "id": "tsk-1796897602624-9e4e91",
+      "title": "sdfsdfsdf",
+      "priority": "high",
+      "assignee": "sdfsdfdsf",
+      "author": "Pozornik Silvio Gajdek",
+      "authorKey": "silvio.gajdek",
+      "createdAt": "11:13:22",
+      "done": true,
+      "doneBy": "Pozornik Silvio Gajdek",
+      "doneAt": "11:13:28"
+    }
+  ],
   "sitreps": [
+    {
+      "id": "sit-1796897576078-058f04",
+      "targetType": "channel",
+      "targetKey": "",
+      "targetChannelId": "ch-1796770677750",
+      "targetLabel": "Kanal: S6 (PRIVATE)",
+      "comms": "sadfsadfsad",
+      "personnel": "sadfasdfasdf",
+      "gear": "asdfasdfasdf",
+      "notes": "asdfasdfsadf",
+      "author": "Pozornik Silvio Gajdek",
+      "authorUnit": "1.MB Tigrovi",
+      "authorKey": "silvio.gajdek",
+      "time": "11:12:56",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:12:56.078Z"
+    },
     {
       "id": "sit-1796897381904-1df79d",
       "targetType": "channel",
