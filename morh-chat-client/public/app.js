@@ -89,7 +89,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     } catch (_) {}
 
-    const SOCKET_URL = "http://localhost:3000";
+    const SOCKET_URL = (() => {
+        try {
+            const p = new URLSearchParams(window.location.search).get("server");
+            if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
+        } catch (_) {}
+        return "http://localhost:3000";
+    })();
 
     function resolveFileUrl(rawUrl) {
         const val = String(rawUrl || "").trim();
@@ -229,6 +235,16 @@ document.addEventListener("DOMContentLoaded", () => {
         directMessages: {},
         dmHistoryByPeerKey: {},
         unreadDms: {},
+        channelGroups: [],
+        collapsedGroups: (() => {
+            try {
+                const raw = localStorage.getItem("tcs_collapsed_groups_v1");
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr : []);
+            } catch (_) {
+                return new Set();
+            }
+        })(),
         channels: {
             [MAIN_CHANNEL_ID]: {
                 id: MAIN_CHANNEL_ID,
@@ -526,9 +542,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function applyRolePermissionsToUI() {
+        const headerActions = document.getElementById("channelHeaderActions");
+        const createGroupBtn = document.getElementById("openCreateGroupBtn");
         const createBtn = document.getElementById("openCreateChannelBtn");
         const clearBtn = document.getElementById("clearChannelBtn");
 
+        if (headerActions) {
+            headerActions.style.display = isCommanderOrAdmin() ? "inline-flex" : "none";
+        }
+        if (createGroupBtn) {
+            createGroupBtn.style.display = isCommanderOrAdmin() ? "inline-flex" : "none";
+        }
         if (createBtn) {
             createBtn.style.display = isCommanderOrAdmin() ? "inline-flex" : "none";
         }
@@ -947,6 +971,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!chData || !chData.id) return false;
         const isPrivate = Boolean(chData.isPrivate);
         const resolvedPin = normalizePin(chData.pin, isPrivate);
+        const resolvedGroupId = chData.groupId ? String(chData.groupId) : null;
 
         let changed = false;
         if (!state.channels[chData.id]) {
@@ -954,6 +979,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: chData.id,
                 name: chData.name,
                 description: chData.description || "Operativni kanal • AES-256-GCM",
+                groupId: resolvedGroupId,
                 isPrivate,
                 pin: resolvedPin,
                 isDefault: false,
@@ -966,14 +992,17 @@ document.addEventListener("DOMContentLoaded", () => {
             const existing = state.channels[chData.id];
             const nextName = chData.name || existing.name;
             const nextDesc = chData.description || existing.description;
+            const nextGroupId = chData.groupId !== undefined ? resolvedGroupId : (existing.groupId || null);
             if (
                 existing.name !== nextName ||
                 existing.description !== nextDesc ||
+                (existing.groupId || null) !== nextGroupId ||
                 existing.isPrivate !== isPrivate ||
                 existing.pin !== resolvedPin
             ) {
                 existing.name = nextName;
                 existing.description = nextDesc;
+                existing.groupId = nextGroupId;
                 existing.isPrivate = isPrivate;
                 existing.pin = resolvedPin;
                 changed = true;
@@ -1172,6 +1201,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!snapshot || typeof snapshot !== "object") return;
         let changed = false;
 
+        if (Array.isArray(snapshot.channelGroups)) {
+            const prevGrpSig = JSON.stringify(state.channelGroups);
+            const nextGrpSig = JSON.stringify(snapshot.channelGroups);
+            if (prevGrpSig !== nextGrpSig) {
+                state.channelGroups = snapshot.channelGroups;
+                changed = true;
+            }
+        }
+
         if (Array.isArray(snapshot.channels)) {
             const incomingIds = new Set(snapshot.channels.map((c) => c?.id).filter(Boolean));
             Object.keys(state.channels).forEach((chId) => {
@@ -1275,6 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
         state.orders = [];
         state.boardTasks = [];
         state.sitreps = [];
+        state.channelGroups = [];
         state.unreadSitreps = 0;
         state.activeBoardTab = "tasks";
         state.tacticalMap = { items: [], allowAllEdit: true, updatedAt: null };
@@ -1283,6 +1322,9 @@ document.addEventListener("DOMContentLoaded", () => {
         state.availability = "active";
 
         if (initialPayload && typeof initialPayload === "object") {
+            if (Array.isArray(initialPayload.channelGroups)) {
+                state.channelGroups = initialPayload.channelGroups;
+            }
             if (Array.isArray(initialPayload.channels)) {
                 initialPayload.channels.forEach((ch) => upsertServerChannel(ch));
             }
@@ -1555,6 +1597,17 @@ document.addEventListener("DOMContentLoaded", () => {
             renderAll();
         });
 
+        socket.on("channel-groups-update", (groupsList) => {
+            state.channelGroups = Array.isArray(groupsList) ? groupsList : [];
+            const validIds = new Set(state.channelGroups.map((g) => g.id));
+            Object.values(state.channels).forEach((ch) => {
+                if (ch && ch.groupId && !validIds.has(ch.groupId)) {
+                    ch.groupId = null;
+                }
+            });
+            renderChannelsSidebar();
+        });
+
         socket.on("channel-created", (rawData) => {
             if (upsertServerChannel(rawData)) {
                 renderChannelsSidebar();
@@ -1571,6 +1624,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     id: chData.id,
                     name: chData.name || "Operativni kanal",
                     description: chData.description || "Operativni kanal • AES-256-GCM",
+                    groupId: chData.groupId ? String(chData.groupId) : null,
                     isPrivate: isPriv,
                     pin: normalizePin(chData.pin, isPriv),
                     isDefault: false,
@@ -1590,6 +1644,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             ch.name = chData.name || ch.name;
             ch.description = chData.description || ch.description;
+            if (chData.groupId !== undefined) {
+                ch.groupId = chData.groupId ? String(chData.groupId) : null;
+            }
             ch.isPrivate = nextPrivate;
             ch.pin = nextPin;
 
@@ -1787,6 +1844,177 @@ document.addEventListener("DOMContentLoaded", () => {
         completeChannelEntry(ch);
     }
 
+    function saveCollapsedGroups() {
+        try {
+            localStorage.setItem("tcs_collapsed_groups_v1", JSON.stringify(Array.from(state.collapsedGroups)));
+        } catch (_) {}
+    }
+
+    function buildChannelBlock(ch) {
+        const isMainChannel = ch.id === MAIN_CHANNEL_ID;
+        const isJoined = !isMainChannel && state.operator && state.operator.joinedChannelId === ch.id;
+        const isActive = isMainChannel
+            ? Boolean(state.peekMainChannel)
+            : (!state.peekMainChannel && !state.activeDmUserId && isJoined && ch.id === state.activeChannelId);
+        const isTargeted = !isMainChannel && !state.peekMainChannel && !state.activeDmUserId && isJoined && ch.id === state.targetChannelId;
+        const canManage = canManageChannel(ch);
+
+        const block = document.createElement("div");
+        block.className = "tcc-channel-block";
+
+        const row = document.createElement("div");
+        row.className = `tcc-nav-row ${isMainChannel ? "main-chat-row" : ""} ${isActive ? "active" : ""} ${isTargeted ? "targeted" : ""}`;
+        row.title = isMainChannel
+            ? "Glavni operativni kanal — jedan klik za prikaz poruka u sredini (bez prebacivanja korisnika)"
+            : (ch.isPrivate && (!canEnterChannel(ch) || state.settings.requirePinOnEveryEntry)
+                ? "Zaključan kanal — potreban PIN pri svakom ulasku"
+                : "Dvoklik na kanal za ulazak i pregled razgovora");
+
+        const actionsHtml = ch.isDefault
+            ? (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : "")
+            : (canManage
+                ? `<div class="tcc-ch-actions" onclick="event.stopPropagation()">
+                       <button type="button" class="tcc-ch-mini-btn edit-ch" title="Uredi kanal / dodijeli grupi">✎</button>
+                       <button type="button" class="tcc-ch-mini-btn del del-ch" title="Obriši kanal">✕</button>
+                   </div>`
+                : (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : ""));
+
+        row.innerHTML = `
+            <div class="tcc-nav-row-left">
+                <span>${ch.isPrivate ? "🔒" : "#"}</span>
+                <span class="tcc-nav-row-name">${escapeHtml(ch.name)}</span>
+                ${ch.isPrivate ? `<span class="tcc-lock-tag">PRIVATE</span>` : ""}
+            </div>
+            ${actionsHtml}
+        `;
+
+        if (isMainChannel) {
+            row.addEventListener("click", (e) => {
+                e.stopPropagation();
+                showMainChannelCenter();
+            });
+            row.addEventListener("dblclick", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                showMainChannelCenter();
+            });
+        } else {
+            row.addEventListener("click", () => {
+                if (!hasChannelAccessByHierarchy(ch)) return;
+
+                const alreadyJoinedThisChannel = Boolean(
+                    state.operator && state.operator.joinedChannelId === ch.id
+                );
+
+                if (alreadyJoinedThisChannel) {
+                    if (ch.isPrivate) {
+                        state.unlockedChannels.add(ch.id);
+                    }
+                    state.peekMainChannel = false;
+                    state.activeDmUserId = null;
+                    state.activeChannelId = ch.id;
+                    state.targetChannelId = ch.id;
+                    ch.unread = 0;
+                    switchCenterView("channels");
+                    applyRolePermissionsToUI();
+                    renderChannelsSidebar();
+                    renderActiveChannel();
+                    renderInspectorRoster();
+                    document.getElementById("messageInput")?.focus();
+                    return;
+                }
+
+                if (ch.isPrivate) {
+                    if (state.settings.requirePinOnEveryEntry) {
+                        state.unlockedChannels.delete(ch.id);
+                    }
+                    if (!canEnterChannel(ch)) {
+                        openChannelPinModal(ch, (enteredPin) => {
+                            completeChannelEntry(ch, enteredPin);
+                        });
+                        return;
+                    }
+                }
+                if (state.peekMainChannel) {
+                    state.peekMainChannel = false;
+                    switchCenterView("channels");
+                    applyRolePermissionsToUI();
+                    renderChannelsSidebar();
+                    renderActiveChannel();
+                    renderInspectorRoster();
+                    return;
+                }
+            });
+
+            row.addEventListener("dblclick", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                enterAndTargetChannel(ch.id);
+            });
+        }
+
+        if (canManage) {
+            row.querySelector(".edit-ch")?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openEditChannelModal(ch);
+            });
+            row.querySelector(".del-ch")?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                deleteCustomChannel(ch.id);
+            });
+        }
+
+        block.appendChild(row);
+
+        if (!isMainChannel) {
+            const members = sortUsersByRankDesc(getParticipantsForChannel(ch));
+            if (members.length > 0) {
+                const tree = document.createElement("div");
+                tree.className = "tcc-channel-members-tree";
+
+                members.forEach((m) => {
+                    const isSelf = state.operator && m.id === state.operator.id;
+                    const isDmActive = !isSelf && state.activeDmUserId === m.id;
+                    const unreadDm = !isSelf ? (state.unreadDms[m.id] || 0) : 0;
+
+                    const item = document.createElement("div");
+                    item.className = `tcc-channel-member-item ${isSelf ? "" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
+                    item.title = isSelf
+                        ? "Vaš profil"
+                        : `Dvoklik za privatni razgovor (${m.rank} ${m.name})`;
+
+                    item.innerHTML = `
+                        <span class="tcc-member-dot"></span>
+                        <span class="tcc-member-name">${escapeHtml(m.name)}${isSelf ? " (vi)" : ""}</span>
+                        ${unreadDm > 0
+                            ? `<span class="tcc-dm-unread-pill">${unreadDm}</span>`
+                            : `<span class="tcc-member-rank">${escapeHtml(m.rank)}</span>`
+                        }
+                        ${isSelf ? `<button type="button" class="tcc-leave-ch-x-btn" title="Izađi iz kanala" aria-label="Izađi iz kanala">✕</button>` : ""}
+                    `;
+
+                    if (isSelf) {
+                        item.querySelector(".tcc-leave-ch-x-btn")?.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            leaveCurrentChannel();
+                        });
+                    } else {
+                        item.addEventListener("dblclick", (e) => {
+                            e.stopPropagation();
+                            openDirectMessage(m.id);
+                        });
+                    }
+
+                    tree.appendChild(item);
+                });
+
+                block.appendChild(tree);
+            }
+        }
+
+        return block;
+    }
+
     function renderChannelsSidebar() {
         const query = (document.getElementById("sidebarSearchInput")?.value || "").trim().toLowerCase();
         const channelsEl = document.getElementById("channelsList");
@@ -1795,173 +2023,114 @@ document.addEventListener("DOMContentLoaded", () => {
         channelsEl.innerHTML = "";
         let totalUnread = 0;
 
-        Object.values(state.channels)
-            .filter((c) => (!query || c.name.toLowerCase().includes(query)) && (c.id === MAIN_CHANNEL_ID || hasChannelAccessByHierarchy(c)))
-            .forEach((ch) => {
-                totalUnread += ch.unread || 0;
-                const isMainChannel = ch.id === MAIN_CHANNEL_ID;
-                const isJoined = !isMainChannel && state.operator && state.operator.joinedChannelId === ch.id;
-                const isActive = isMainChannel
-                    ? Boolean(state.peekMainChannel)
-                    : (!state.peekMainChannel && !state.activeDmUserId && isJoined && ch.id === state.activeChannelId);
-                const isTargeted = !isMainChannel && !state.peekMainChannel && !state.activeDmUserId && isJoined && ch.id === state.targetChannelId;
-                const canManage = canManageChannel(ch);
+        const allVisibleChannels = Object.values(state.channels).filter(
+            (c) => c && (c.id === MAIN_CHANNEL_ID || hasChannelAccessByHierarchy(c))
+        );
+        allVisibleChannels.forEach((c) => {
+            totalUnread += c.unread || 0;
+        });
 
-                const block = document.createElement("div");
-                block.className = "tcc-channel-block";
+        const matchesQuery = (c) => !query || String(c.name || "").toLowerCase().includes(query);
 
-                const row = document.createElement("div");
-                row.className = `tcc-nav-row ${isMainChannel ? "main-chat-row" : ""} ${isActive ? "active" : ""} ${isTargeted ? "targeted" : ""}`;
-                row.title = isMainChannel
-                    ? "Glavni operativni kanal — jedan klik za prikaz poruka u sredini (bez prebacivanja korisnika)"
-                    : (ch.isPrivate && (!canEnterChannel(ch) || state.settings.requirePinOnEveryEntry)
-                        ? "Zaključan kanal — potreban PIN pri svakom ulasku"
-                        : "Dvoklik na kanal za ulazak i pregled razgovora");
+        // 1. Always render Glavni operativni kanal at top
+        const mainCh = state.channels[MAIN_CHANNEL_ID];
+        if (mainCh && matchesQuery(mainCh)) {
+            channelsEl.appendChild(buildChannelBlock(mainCh));
+        }
 
-                const actionsHtml = ch.isDefault
-                    ? (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : "")
-                    : (canManage
-                        ? `<div class="tcc-ch-actions" onclick="event.stopPropagation()">
-                               <button type="button" class="tcc-ch-mini-btn edit-ch" title="Uredi / zaključaj kanal">✎</button>
-                               <button type="button" class="tcc-ch-mini-btn del del-ch" title="Obriši kanal">✕</button>
-                           </div>`
-                        : (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : ""));
+        const groups = Array.isArray(state.channelGroups) ? state.channelGroups : [];
+        const validGroupIds = new Set(groups.map((g) => g.id));
+        const customVisible = allVisibleChannels.filter((c) => c.id !== MAIN_CHANNEL_ID);
+        const canManageGroups = isCommanderOrAdmin();
 
-                row.innerHTML = `
-                    <div class="tcc-nav-row-left">
-                        <span>${ch.isPrivate ? "🔒" : "#"}</span>
-                        <span class="tcc-nav-row-name">${escapeHtml(ch.name)}</span>
-                        ${ch.isPrivate ? `<span class="tcc-lock-tag">PRIVATE</span>` : ""}
-                    </div>
-                    ${actionsHtml}
-                `;
+        // 2. Render each channel group with its assigned channels
+        groups.forEach((grp) => {
+            const grpNameMatches = query && String(grp.name || "").toLowerCase().includes(query);
+            const grpAllChannels = customVisible.filter((c) => c.groupId === grp.id);
+            const grpChannels = grpNameMatches ? grpAllChannels : grpAllChannels.filter(matchesQuery);
 
-                if (isMainChannel) {
-                    row.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        showMainChannelCenter();
-                    });
-                    row.addEventListener("dblclick", (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        showMainChannelCenter();
-                    });
+            if (query && !grpNameMatches && grpChannels.length === 0) return;
+
+            const isCollapsed = !query && state.collapsedGroups.has(grp.id);
+            const section = document.createElement("div");
+            section.className = `tcc-ch-group-section ${isCollapsed ? "is-collapsed" : ""}`;
+
+            const header = document.createElement("div");
+            header.className = "tcc-ch-group-header";
+            header.title = isCollapsed ? `Proširi grupu "${grp.name}"` : `Sažmi grupu "${grp.name}"`;
+
+            const groupActionsHtml = canManageGroups
+                ? `<div class="tcc-ch-group-actions" onclick="event.stopPropagation()">
+                       <button type="button" class="tcc-ch-mini-btn add-ch-to-grp" title="Novi kanal u ovoj grupi">+</button>
+                       <button type="button" class="tcc-ch-mini-btn edit-grp" title="Uredi grupu i dodijeli kanale">✎</button>
+                       <button type="button" class="tcc-ch-mini-btn del del-grp" title="Obriši grupu (kanali ostaju)">✕</button>
+                   </div>`
+                : "";
+
+            header.innerHTML = `
+                <div class="tcc-ch-group-left">
+                    <span class="tcc-ch-group-chevron">${isCollapsed ? "▸" : "▾"}</span>
+                    <span>📁</span>
+                    <span class="tcc-ch-group-title">${escapeHtml(grp.name)}</span>
+                    <span class="tcc-ch-group-count">${grpAllChannels.length}</span>
+                </div>
+                ${groupActionsHtml}
+            `;
+
+            header.addEventListener("click", () => {
+                if (state.collapsedGroups.has(grp.id)) {
+                    state.collapsedGroups.delete(grp.id);
                 } else {
-                    row.addEventListener("click", () => {
-                        if (!hasChannelAccessByHierarchy(ch)) return;
-
-                        const alreadyJoinedThisChannel = Boolean(
-                            state.operator && state.operator.joinedChannelId === ch.id
-                        );
-
-                        if (alreadyJoinedThisChannel) {
-                            if (ch.isPrivate) {
-                                state.unlockedChannels.add(ch.id);
-                            }
-                            state.peekMainChannel = false;
-                            state.activeDmUserId = null;
-                            state.activeChannelId = ch.id;
-                            state.targetChannelId = ch.id;
-                            ch.unread = 0;
-                            switchCenterView("channels");
-                            applyRolePermissionsToUI();
-                            renderChannelsSidebar();
-                            renderActiveChannel();
-                            renderInspectorRoster();
-                            document.getElementById("messageInput")?.focus();
-                            return;
-                        }
-
-                        if (ch.isPrivate) {
-                            if (state.settings.requirePinOnEveryEntry) {
-                                state.unlockedChannels.delete(ch.id);
-                            }
-                            if (!canEnterChannel(ch)) {
-                                openChannelPinModal(ch, (enteredPin) => {
-                                    completeChannelEntry(ch, enteredPin);
-                                });
-                                return;
-                            }
-                        }
-                        if (state.peekMainChannel) {
-                            state.peekMainChannel = false;
-                            switchCenterView("channels");
-                            applyRolePermissionsToUI();
-                            renderChannelsSidebar();
-                            renderActiveChannel();
-                            renderInspectorRoster();
-                            return;
-                        }
-                    });
-
-                    row.addEventListener("dblclick", (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        enterAndTargetChannel(ch.id);
-                    });
+                    state.collapsedGroups.add(grp.id);
                 }
-
-                if (canManage) {
-                    row.querySelector(".edit-ch")?.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        openEditChannelModal(ch);
-                    });
-                    row.querySelector(".del-ch")?.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        deleteCustomChannel(ch.id);
-                    });
-                }
-
-                block.appendChild(row);
-
-                if (!isMainChannel) {
-                    const members = sortUsersByRankDesc(getParticipantsForChannel(ch));
-                    if (members.length > 0) {
-                        const tree = document.createElement("div");
-                        tree.className = "tcc-channel-members-tree";
-
-                        members.forEach((m) => {
-                            const isSelf = state.operator && m.id === state.operator.id;
-                            const isDmActive = !isSelf && state.activeDmUserId === m.id;
-                            const unreadDm = !isSelf ? (state.unreadDms[m.id] || 0) : 0;
-
-                            const item = document.createElement("div");
-                            item.className = `tcc-channel-member-item ${isSelf ? "" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
-                            item.title = isSelf
-                                ? "Vaš profil"
-                                : `Dvoklik za privatni razgovor (${m.rank} ${m.name})`;
-
-                            item.innerHTML = `
-                                <span class="tcc-member-dot"></span>
-                                <span class="tcc-member-name">${escapeHtml(m.name)}${isSelf ? " (vi)" : ""}</span>
-                                ${unreadDm > 0
-                                    ? `<span class="tcc-dm-unread-pill">${unreadDm}</span>`
-                                    : `<span class="tcc-member-rank">${escapeHtml(m.rank)}</span>`
-                                }
-                                ${isSelf ? `<button type="button" class="tcc-leave-ch-x-btn" title="Izađi iz kanala" aria-label="Izađi iz kanala">✕</button>` : ""}
-                            `;
-
-                            if (isSelf) {
-                                item.querySelector(".tcc-leave-ch-x-btn")?.addEventListener("click", (e) => {
-                                    e.stopPropagation();
-                                    leaveCurrentChannel();
-                                });
-                            } else {
-                                item.addEventListener("dblclick", (e) => {
-                                    e.stopPropagation();
-                                    openDirectMessage(m.id);
-                                });
-                            }
-
-                            tree.appendChild(item);
-                        });
-
-                        block.appendChild(tree);
-                    }
-                }
-
-                channelsEl.appendChild(block);
+                saveCollapsedGroups();
+                renderChannelsSidebar();
             });
+
+            if (canManageGroups) {
+                header.querySelector(".add-ch-to-grp")?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openCreateChannelModal(grp.id);
+                });
+                header.querySelector(".edit-grp")?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openEditGroupModal(grp);
+                });
+                header.querySelector(".del-grp")?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    deleteChannelGroup(grp);
+                });
+            }
+
+            section.appendChild(header);
+
+            if (!isCollapsed) {
+                const body = document.createElement("div");
+                body.className = "tcc-ch-group-body";
+                if (grpChannels.length === 0) {
+                    body.innerHTML = `<div class="tcc-ch-group-empty">Nema dodijeljenih kanala</div>`;
+                } else {
+                    grpChannels.forEach((ch) => body.appendChild(buildChannelBlock(ch)));
+                }
+                section.appendChild(body);
+            }
+
+            channelsEl.appendChild(section);
+        });
+
+        // 3. Render ungrouped custom channels below groups
+        const ungroupedChannels = customVisible.filter(
+            (c) => (!c.groupId || !validGroupIds.has(c.groupId)) && matchesQuery(c)
+        );
+        if (ungroupedChannels.length > 0) {
+            if (groups.length > 0) {
+                const lbl = document.createElement("div");
+                lbl.className = "tcc-ch-ungrouped-label";
+                lbl.textContent = "OSTALI KANALI";
+                channelsEl.appendChild(lbl);
+            }
+            ungroupedChannels.forEach((ch) => channelsEl.appendChild(buildChannelBlock(ch)));
+        }
 
         const unreadBadge = document.getElementById("unreadTotalBadge");
         if (unreadBadge) {
@@ -2751,7 +2920,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const createChannelForm = document.getElementById("createChannelForm");
     ensurePinInputField(createChannelForm);
 
-    document.getElementById("openCreateChannelBtn")?.addEventListener("click", () => {
+    function populateChannelGroupSelect(selectedGroupId = "") {
+        const sel = document.getElementById("newChannelGroup");
+        if (!sel) return;
+        sel.innerHTML = `<option value="">— Bez grupe (samostalni kanal) —</option>`;
+        (state.channelGroups || []).forEach((g) => {
+            const opt = document.createElement("option");
+            opt.value = g.id;
+            opt.textContent = `📁 ${g.name}`;
+            sel.appendChild(opt);
+        });
+        sel.value = selectedGroupId && Array.from(sel.options).some((o) => o.value === selectedGroupId)
+            ? selectedGroupId
+            : "";
+    }
+
+    function openCreateChannelModal(presetGroupId = "") {
         if (!isCommanderOrAdmin()) {
             showAppAlert("Nemate ovlasti za kreiranje novih kanala.", "Ovlasti");
             return;
@@ -2760,11 +2944,16 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("channelModalTitle").textContent = "Novi operativni kanal";
         document.getElementById("channelModalSubmitBtn").textContent = "Otvori kanal";
         createChannelForm?.reset();
+        populateChannelGroupSelect(presetGroupId);
         const pinInput = ensurePinInputField(createChannelForm);
         if (pinInput) pinInput.value = DEFAULT_LOCKED_CHANNEL_PIN;
         syncChannelPinFieldVisibility();
         createChannelModal?.classList.add("active");
         document.getElementById("newChannelName")?.focus();
+    }
+
+    document.getElementById("openCreateChannelBtn")?.addEventListener("click", () => {
+        openCreateChannelModal("");
     });
 
     function openEditChannelModal(ch) {
@@ -2777,6 +2966,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("channelModalSubmitBtn").textContent = "Spremi promjene";
         document.getElementById("newChannelName").value = ch.name;
         document.getElementById("newChannelDesc").value = ch.description;
+        populateChannelGroupSelect(ch.groupId || "");
         document.getElementById("newChannelPrivate").checked = Boolean(ch.isPrivate);
 
         const pinInput = ensurePinInputField(createChannelForm);
@@ -2786,6 +2976,165 @@ document.addEventListener("DOMContentLoaded", () => {
         syncChannelPinFieldVisibility();
         createChannelModal?.classList.add("active");
     }
+
+    // ==================== MODAL: GRUPE KANALA I DODJELA ====================
+    const channelGroupModal = document.getElementById("channelGroupModal");
+    const channelGroupForm = document.getElementById("channelGroupForm");
+
+    function renderGroupMembersChecklist(editingGroupId = "") {
+        const listEl = document.getElementById("channelGroupMembersList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+
+        const customChs = Object.values(state.channels || {}).filter((c) => c && !c.isDefault);
+        if (customChs.length === 0) {
+            listEl.innerHTML = `<div class="tcc-group-assign-empty">Još nema kreiranih kanala. Možete ih dodijeliti naknadno pri kreiranju ili uređivanju kanala.</div>`;
+            return;
+        }
+
+        const groupNameById = new Map((state.channelGroups || []).map((g) => [g.id, g.name]));
+        customChs.forEach((ch) => {
+            const isInThisGroup = Boolean(editingGroupId && ch.groupId === editingGroupId);
+            const otherGroupName = ch.groupId && ch.groupId !== editingGroupId ? groupNameById.get(ch.groupId) : "";
+
+            const row = document.createElement("label");
+            row.className = `tcc-group-assign-row ${isInThisGroup ? "is-checked" : ""}`;
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.value = ch.id;
+            cb.checked = isInThisGroup;
+            cb.addEventListener("change", () => {
+                row.classList.toggle("is-checked", cb.checked);
+            });
+
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = `${ch.isPrivate ? "🔒" : "#"} ${ch.name}`;
+
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "tcc-group-assign-tag";
+            tagSpan.textContent = otherGroupName ? `trenutno u: ${otherGroupName}` : (isInThisGroup ? "u ovoj grupi" : "bez grupe");
+
+            row.appendChild(cb);
+            row.appendChild(nameSpan);
+            row.appendChild(tagSpan);
+            listEl.appendChild(row);
+        });
+    }
+
+    function openCreateGroupModal() {
+        if (!isCommanderOrAdmin()) {
+            showAppAlert("Nemate ovlasti za kreiranje grupa kanala.", "Ovlasti");
+            return;
+        }
+        document.getElementById("editingGroupId").value = "";
+        document.getElementById("channelGroupModalTitle").textContent = "Nova grupa kanala";
+        document.getElementById("channelGroupSubmitBtn").textContent = "Kreiraj grupu";
+        const nameEl = document.getElementById("channelGroupNameInput");
+        if (nameEl) nameEl.value = "";
+        renderGroupMembersChecklist("");
+        channelGroupModal?.classList.add("active");
+        nameEl?.focus();
+    }
+
+    function openEditGroupModal(grp) {
+        if (!isCommanderOrAdmin() || !grp) {
+            showAppAlert("Nemate ovlasti za uređivanje grupa kanala.", "Ovlasti");
+            return;
+        }
+        document.getElementById("editingGroupId").value = grp.id;
+        document.getElementById("channelGroupModalTitle").textContent = "Uredi grupu i dodijeli kanale";
+        document.getElementById("channelGroupSubmitBtn").textContent = "Spremi promjene";
+        const nameEl = document.getElementById("channelGroupNameInput");
+        if (nameEl) nameEl.value = grp.name || "";
+        renderGroupMembersChecklist(grp.id);
+        channelGroupModal?.classList.add("active");
+        nameEl?.focus();
+    }
+
+    async function deleteChannelGroup(grp) {
+        if (!isCommanderOrAdmin() || !grp) return;
+        const ok = await showAppConfirm(
+            `Obrisati grupu "${grp.name}"? Svi kanali unutar nje ostaju sačuvani kao samostalni kanali.`,
+            "Brisanje grupe kanala"
+        );
+        if (!ok) return;
+
+        state.channelGroups = state.channelGroups.filter((g) => g.id !== grp.id);
+        Object.values(state.channels).forEach((ch) => {
+            if (ch && ch.groupId === grp.id) ch.groupId = null;
+        });
+        state.collapsedGroups.delete(grp.id);
+        saveCollapsedGroups();
+
+        if (socket && socket.connected) {
+            socket.emit("delete-channel-group", { groupId: grp.id });
+        }
+        addSystemLog(`[TCS] Obrisana grupa kanala "${grp.name}".`);
+        renderChannelsSidebar();
+    }
+
+    document.getElementById("openCreateGroupBtn")?.addEventListener("click", openCreateGroupModal);
+    document.getElementById("closeChannelGroupModal")?.addEventListener("click", () => channelGroupModal?.classList.remove("active"));
+    document.getElementById("cancelChannelGroupBtn")?.addEventListener("click", () => channelGroupModal?.classList.remove("active"));
+
+    channelGroupForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isCommanderOrAdmin()) return;
+
+        const name = (document.getElementById("channelGroupNameInput")?.value || "").trim();
+        if (!name) return;
+
+        const editId = (document.getElementById("editingGroupId")?.value || "").trim();
+        const checkedChannelIds = new Set(
+            Array.from(document.querySelectorAll('#channelGroupMembersList input[type="checkbox"]:checked')).map((cb) => cb.value)
+        );
+
+        let targetGroupId = editId;
+        if (editId) {
+            const existing = state.channelGroups.find((g) => g.id === editId);
+            if (existing) existing.name = name;
+            if (socket && socket.connected) {
+                socket.emit("update-channel-group", { groupId: editId, name });
+            }
+            addSystemLog(`[TCS] Ažurirana grupa kanala "${name}".`);
+        } else {
+            targetGroupId = "grp-" + Date.now();
+            state.channelGroups.push({
+                id: targetGroupId,
+                name,
+                order: state.channelGroups.length,
+                createdBy: state.operator?.id || null
+            });
+            if (socket && socket.connected) {
+                socket.emit("create-channel-group", { id: targetGroupId, name });
+            }
+            addSystemLog(`[TCS] Kreirana nova grupa kanala "${name}".`);
+        }
+
+        // Apply channel-to-group assignments for checked / unchecked channels
+        Object.values(state.channels).forEach((ch) => {
+            if (!ch || ch.isDefault) return;
+            const shouldBeInGroup = checkedChannelIds.has(ch.id);
+            const wasInGroup = ch.groupId === targetGroupId;
+            if (shouldBeInGroup && !wasInGroup) {
+                ch.groupId = targetGroupId;
+                if (socket && socket.connected) {
+                    socket.emit("assign-channel-group", { channelId: ch.id, groupId: targetGroupId });
+                }
+            } else if (!shouldBeInGroup && wasInGroup) {
+                ch.groupId = null;
+                if (socket && socket.connected) {
+                    socket.emit("assign-channel-group", { channelId: ch.id, groupId: null });
+                }
+            }
+        });
+
+        state.collapsedGroups.delete(targetGroupId);
+        saveCollapsedGroups();
+        channelGroupModal?.classList.remove("active");
+        renderChannelsSidebar();
+    });
 
     function deleteCustomChannel(chId) {
         const ch = state.channels[chId];
@@ -2834,6 +3183,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const editId = document.getElementById("editingChannelId").value;
         const desc = document.getElementById("newChannelDesc").value.trim() || "Operativni kanal • AES-256-GCM";
+        const selectedGroupId = (document.getElementById("newChannelGroup")?.value || "").trim() || null;
         const isPrivate = Boolean(document.getElementById("newChannelPrivate").checked);
         const pinInput = ensurePinInputField(createChannelForm);
         const requestedPin = isPrivate ? normalizePin(pinInput?.value, true) : "";
@@ -2852,6 +3202,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             existingCh.name = rawName;
             existingCh.description = desc;
+            existingCh.groupId = selectedGroupId;
             existingCh.isPrivate = isPrivate;
             existingCh.pin = nextPin;
 
@@ -2868,6 +3219,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     channelId: editId,
                     name: rawName,
                     description: desc,
+                    groupId: selectedGroupId,
                     isPrivate,
                     pin: nextPin
                 });
@@ -2882,6 +3234,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id,
                 name: rawName,
                 description: desc,
+                groupId: selectedGroupId,
                 isPrivate,
                 pin: requestedPin,
                 isDefault: false,
@@ -2897,6 +3250,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     id,
                     name: rawName,
                     description: desc,
+                    groupId: selectedGroupId,
                     isPrivate,
                     pin: requestedPin
                 });
