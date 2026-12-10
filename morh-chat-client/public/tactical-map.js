@@ -238,6 +238,9 @@
             }
         };
 
+        // Interaction / rebuild guard
+        let suppressInspectorRebuildUntil = 0;
+
         // Undo stack
         const undoStack = [];
         function pushUndo(entry) {
@@ -1208,7 +1211,7 @@
             const circleExtra = item.kind === "circle" ? `
                 <label class="tcc-map-field">
                     <span>Radijus zone (km, min 0.1)</span>
-                    <input type="number" id="mapEditRadius" min="0.1" max="300" step="0.5" value="${item.radiusKm || 15}" ${dis}>
+                    <input type="number" id="mapEditRadius" min="0.1" max="300" step="any" value="${item.radiusKm || 15}" ${dis}>
                 </label>
             ` : "";
 
@@ -1263,9 +1266,9 @@
                 </div>
                 ${canEdit ? `
                     <div class="tcc-map-insp-actions">
-                        <button type="button" id="mapSaveEditBtn" class="tcc-sub-primary-btn">Spremi</button>
-                        <button type="button" id="mapDuplicateSelectedBtn" class="tcc-subtle-btn" title="Dupliciraj oznaku">⧉ Kopiraj</button>
-                        <button type="button" id="mapDeleteSelectedBtn" class="tcc-leave-ch-header-btn">Obriši</button>
+                        <button type="button" id="mapSaveEditBtn" class="tcc-map-insp-btn save">Spremi</button>
+                        <button type="button" id="mapDuplicateSelectedBtn" class="tcc-map-insp-btn copy" title="Dupliciraj oznaku">Kopiraj</button>
+                        <button type="button" id="mapDeleteSelectedBtn" class="tcc-map-insp-btn delete">Obriši</button>
                     </div>
                 ` : `<div class="tcc-map-empty-hint">Samo pregled (uređivanje zaključano).</div>`}
             `;
@@ -1276,7 +1279,7 @@
                 renderTacticalItems();
             });
 
-            const beforeEditSnap = JSON.parse(JSON.stringify(item));
+            let beforeEditSnap = JSON.parse(JSON.stringify(item));
             const applyLiveEdit = (persist = false, fromRotation = false) => {
                 if (!canEdit) return;
                 item.label = (document.getElementById("mapEditLabel")?.value || "").trim().slice(0, 80);
@@ -1298,14 +1301,22 @@
                     if (sv) sv.textContent = `${item.scale.toFixed(1)}×`;
                 }
                 if (item.kind === "circle") {
-                    item.radiusKm = Math.max(0.1, Math.min(300, Number(document.getElementById("mapEditRadius")?.value || 15)));
+                    const parsedRad = Number(String(document.getElementById("mapEditRadius")?.value || "15").replace(",", "."));
+                    if (Number.isFinite(parsedRad)) {
+                        item.radiusKm = Math.round(Math.max(0.1, Math.min(300, parsedRad)) * 100) / 100;
+                    }
                 }
                 if (["arrow", "line", "zone", "circle"].includes(item.kind)) {
                     item.dashed = Boolean(document.getElementById("mapEditDashed")?.checked);
                 }
                 renderTacticalItems();
                 if (persist) {
-                    pushUndo({ type: "update", prevItem: beforeEditSnap, nextItem: JSON.parse(JSON.stringify(item)) });
+                    const nextSnap = JSON.parse(JSON.stringify(item));
+                    if (JSON.stringify(beforeEditSnap) !== JSON.stringify(nextSnap)) {
+                        pushUndo({ type: "update", prevItem: beforeEditSnap, nextItem: nextSnap });
+                        beforeEditSnap = nextSnap;
+                    }
+                    suppressInspectorRebuildUntil = Date.now() + 600;
                     onUpsertItem(item);
                 }
             };
@@ -1500,13 +1511,24 @@
         return {
             setServerState(serverMap) {
                 if (!serverMap || typeof serverMap !== "object") return;
+                const prevSelectedId = mapState.selectedId;
                 mapState.items = Array.isArray(serverMap.items) ? serverMap.items.map((x) => ({ ...x })) : [];
                 if (typeof serverMap.allowAllEdit === "boolean") mapState.allowAllEdit = serverMap.allowAllEdit;
                 mapState.updatedAt = serverMap.updatedAt || null;
                 if (mapState.selectedId && !mapState.items.some((it) => it.id === mapState.selectedId)) {
                     mapState.selectedId = null;
                 }
-                syncInspectorPanel();
+                const inspBox = document.getElementById("mapInspectorContent");
+                const isEditingSameItem =
+                    Boolean(mapState.selectedId) &&
+                    mapState.selectedId === prevSelectedId &&
+                    (
+                        Date.now() < suppressInspectorRebuildUntil ||
+                        Boolean(inspBox && document.activeElement && inspBox.contains(document.activeElement))
+                    );
+                if (!isEditingSameItem) {
+                    syncInspectorPanel();
+                }
                 renderTacticalItems();
             },
             resize() {

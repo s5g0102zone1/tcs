@@ -246,6 +246,8 @@ document.addEventListener("DOMContentLoaded", () => {
         orders: [],
         boardTasks: [],
         tacticalMap: { items: [], allowAllEdit: true, updatedAt: null },
+        unreadMapChanges: 0,
+        ignoreNextMapUnread: false,
         availability: "active",
         lastPingMs: null,
         serverHealth: null,
@@ -1261,6 +1263,8 @@ document.addEventListener("DOMContentLoaded", () => {
         state.orders = [];
         state.boardTasks = [];
         state.tacticalMap = { items: [], allowAllEdit: true, updatedAt: null };
+        state.unreadMapChanges = 0;
+        state.ignoreNextMapUnread = false;
         state.availability = "active";
 
         if (initialPayload && typeof initialPayload === "object") {
@@ -1456,12 +1460,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
         socket.on("map-update", (mapPayload) => {
             if (!mapPayload || typeof mapPayload !== "object") return;
+            const prevSig = JSON.stringify(state.tacticalMap?.items || []);
+            const nextItems = Array.isArray(mapPayload.items) ? mapPayload.items : [];
+            const nextSig = JSON.stringify(nextItems);
+            const mapChanged = prevSig !== nextSig;
+
             state.tacticalMap = {
-                items: Array.isArray(mapPayload.items) ? mapPayload.items : [],
+                items: nextItems,
                 allowAllEdit: mapPayload.allowAllEdit !== false,
                 updatedAt: mapPayload.updatedAt || null
             };
             if (tacticalMapCtrl) tacticalMapCtrl.setServerState(state.tacticalMap);
+
+            const isViewingMap = document.getElementById("viewMap")?.classList.contains("active");
+            if (state.ignoreNextMapUnread) {
+                state.ignoreNextMapUnread = false;
+            } else if (mapChanged && !isViewingMap) {
+                state.unreadMapChanges = (state.unreadMapChanges || 0) + 1;
+            }
             updateRailBadges();
         });
 
@@ -2224,11 +2240,11 @@ document.addEventListener("DOMContentLoaded", () => {
             tasksBadge.textContent = String(openTasksCount);
         }
 
-        const mapCount = (state.tacticalMap?.items || []).length;
+        const unreadMapCount = state.unreadMapChanges || 0;
         const mapBadge = document.getElementById("mapItemsRailBadge");
         if (mapBadge) {
-            mapBadge.style.display = mapCount > 0 ? "inline-block" : "none";
-            mapBadge.textContent = String(mapCount);
+            mapBadge.style.display = unreadMapCount > 0 ? "inline-block" : "none";
+            mapBadge.textContent = String(unreadMapCount);
         }
 
         syncQuickRailControls();
@@ -2552,8 +2568,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const target = document.getElementById(map[viewKey] || "viewChannels");
         if (target) target.classList.add("active");
 
-        if (viewKey === "map" && tacticalMapCtrl) {
-            setTimeout(() => tacticalMapCtrl.resize(), 30);
+        if (viewKey === "map") {
+            state.unreadMapChanges = 0;
+            updateRailBadges();
+            if (tacticalMapCtrl) {
+                setTimeout(() => tacticalMapCtrl.resize(), 30);
+            }
         }
     }
 
@@ -3327,6 +3347,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (idx === -1) list.push(item);
                 else list[idx] = item;
                 state.tacticalMap.items = list;
+                state.ignoreNextMapUnread = true;
                 tacticalMapCtrl.setServerState(state.tacticalMap);
                 updateRailBadges();
                 if (socket && socket.connected) {
@@ -3335,6 +3356,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             onDeleteItem: (itemId) => {
                 state.tacticalMap.items = (state.tacticalMap.items || []).filter((x) => x.id !== itemId);
+                state.ignoreNextMapUnread = true;
                 tacticalMapCtrl.setServerState(state.tacticalMap);
                 updateRailBadges();
                 if (socket && socket.connected) {
@@ -3343,6 +3365,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             onClearMap: () => {
                 state.tacticalMap.items = [];
+                state.ignoreNextMapUnread = true;
                 tacticalMapCtrl.setServerState(state.tacticalMap);
                 updateRailBadges();
                 if (socket && socket.connected) {
