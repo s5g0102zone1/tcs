@@ -533,5 +533,53 @@
     "joinedChannelName": "S6",
     "token": "5db1d8ef63de63f06354898f7f7d111cf918a778bb12c775",
     "expiresAt": 1796984377242
+  },
+  {
+    "id": "self-1796898019135-edm71x",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "3dfb63d77550ec7574177b6ce5af9ef813a9b80a00b126cc",
+    "expiresAt": 1796984419458
+  },
+  {
+    "id": "self-1796898020270-usrvnl",
+    "username": "marko.horvat",
+    "name": "Marko Horvat",
+    "rank": "Bojnik",
+    "unit": "Zapovjedništvo",
+    "adAccount": null,
+    "role": "commander",
+    "roleLabel": "ZAPOVJEDNIK",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "880bcd854a15faff267ca1a08c0886c1fd9279bcfe78ce93",
+    "expiresAt": 1796984420603
+  },
+  {
+    "id": "self-1796898021258-svhh7g",
+    "username": "ivan.kovač",
+    "name": "Ivan Kovač",
+    "rank": "Desetnik",
+    "unit": "2. Satnija",
+    "adAccount": null,
+    "role": "operator",
+    "roleLabel": "OPERATER",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "5970d26a091b4c4e269c75eb6022d5a7cba73103d00b9fba",
+    "expiresAt": 1796984421582
   }
 ]

@@ -322,3 +322,12 @@
 [11:19:37] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: GJBbaFPOw1E-CvnLAAAD)
 [11:19:37] [PRIJAVA] Nadnarednik Igor Micovski (1.MB TIgrovi) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
 [11:19:51] [KANAL] Nadnarednik Igor Micovski ušao u kanal "S6".
+[11:20:19] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: _xsRXFlC4eOE_8EmAAAE)
+[11:20:19] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:20:20] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: dHf7dIKhgb2E9jJeAAAF)
+[11:20:20] [PRIJAVA] Bojnik Marko Horvat (Zapovjedništvo) [ZAPOVJEDNIK] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:20:21] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: TJABtv1zGfj6RHpMAAAG)
+[11:20:21] [PRIJAVA] Desetnik Ivan Kovač (2. Satnija) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:20:22] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[11:20:22] [ODJAVA] Desetnik Ivan Kovač (2. Satnija) odspojen iz mreže.
+[11:20:22] [ODJAVA] Bojnik Marko Horvat (Zapovjedništvo) odspojen iz mreže.
