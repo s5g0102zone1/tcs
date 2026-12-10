@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T10:30:39.132Z",
+  "savedAt": "2026-12-10T10:32:17.894Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -389,7 +389,25 @@
       "doneAt": "11:13:28"
     }
   ],
-  "sitreps": [],
+  "sitreps": [
+    {
+      "id": "sit-1796898737893-c3d7a0",
+      "targetType": "user",
+      "targetKey": "silvio.gajdek",
+      "targetChannelId": "",
+      "targetLabel": "Pozornik Silvio Gajdek",
+      "comms": "asdasdsa",
+      "personnel": "asdasdasd",
+      "gear": "asdasdasdsa",
+      "notes": "asdasdasdasd",
+      "author": "Desetnik Sven Čakarić",
+      "authorUnit": "1.MB Tigrovi",
+      "authorKey": "sven.čakarić",
+      "time": "11:32:17",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:32:17.893Z"
+    }
+  ],
   "tacticalMap": {
     "items": [
       {
