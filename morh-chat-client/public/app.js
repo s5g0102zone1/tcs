@@ -2258,7 +2258,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const myKey = state.operator ? getPeerKey(state.operator) : "";
-        const networkUsers = getAllNetworkUsers();
 
         el.innerHTML = "";
         state.orders.forEach((order) => {
@@ -2267,60 +2266,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const targetKey = String(order.targetUserKey || "all").toLowerCase();
             const isTargeted = targetKey !== "all";
             const targetLabel = order.targetLabel || (isTargeted ? targetKey : "Svi operateri");
-            const isIssuer = Boolean(myKey && order.authorKey === myKey);
-            const addressedToMe = isOrderAddressedToMe(order, myKey);
             const iAcked = Boolean(myKey && ackedKeys.has(myKey));
-
-            const onlineRecipients = isTargeted
-                ? networkUsers.filter((u) => getPeerKey(u) === targetKey)
-                : sortUsersByRankDesc(networkUsers.filter((u) => getPeerKey(u) !== order.authorKey));
-            const recipientsOnline = isTargeted ? 1 : onlineRecipients.length;
-
-            const pendingList = isTargeted
-                ? (acks.length === 0 ? [targetLabel] : [])
-                : onlineRecipients
-                    .filter((u) => !ackedKeys.has(getPeerKey(u)))
-                    .map((u) => `${u.rank} ${u.name}`.trim());
 
             const prio = order.priority || "operativno";
             const prioLabel = prio === "hitno" ? "⚡ HITNO" : (prio === "info" ? "ℹ INFO" : "● OPERATIVNO");
 
-            let actionHtml = "";
-            if (addressedToMe && !iAcked) {
-                actionHtml = `<button type="button" class="tcc-ack-btn do-ack-btn">✓ Potvrdi primitak (ACK)</button>`;
-            } else if (addressedToMe && iAcked) {
-                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Potvrđeno (ACK)</button>`;
-            } else if (isTargeted && acks.length > 0) {
-                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Primatelj potvrdio (ACK)</button>`;
-            } else if (!isTargeted && recipientsOnline > 0 && pendingList.length === 0) {
-                actionHtml = `<button type="button" class="tcc-ack-btn confirmed" disabled>✓ Svi potvrdili (ACK)</button>`;
-            } else if (pendingList.length > 0) {
-                const pendingNames = pendingList.length <= 2
-                    ? pendingList.join(", ")
-                    : `${pendingList.slice(0, 2).join(", ")} (+${pendingList.length - 2})`;
-                actionHtml = `<button type="button" class="tcc-ack-btn pending" disabled>⏳ Čeka: ${escapeHtml(pendingNames)}</button>`;
-            } else {
-                const fallbackPending = isIssuer ? "⏳ Čeka prijavu primatelja" : "⏳ Čeka potvrdu";
-                actionHtml = `<button type="button" class="tcc-ack-btn pending" disabled>${fallbackPending}</button>`;
-            }
+            const statusSummary = acks.length > 0
+                ? `Upoznati sa zapovijedi (<strong>${acks.length}</strong>):`
+                : `Nitko još nije označio da je upoznat sa zapovijedi.`;
 
-            let statusSummary = "";
-            if (isTargeted) {
-                statusSummary = acks.length > 0
-                    ? `Primatelj <strong>${escapeHtml(targetLabel)}</strong> je potvrdio primitak.`
-                    : `Čeka se potvrda od: <strong>${escapeHtml(targetLabel)}</strong>`;
-            } else if (recipientsOnline === 0) {
-                statusSummary = `Potvrdilo primitak: <strong>${acks.length}</strong> • Trenutno nema drugih online primatelja.`;
-            } else if (pendingList.length === 0) {
-                statusSummary = `Svi online primatelji potvrdili primitak (<strong>${acks.length}</strong> / ${recipientsOnline}).`;
-            } else {
-                statusSummary = `Potvrdilo: <strong>${acks.length}</strong> / ${recipientsOnline} • Čeka se: <strong>${pendingList.map((n) => escapeHtml(n)).join(", ")}</strong>`;
-            }
-
-            const chipsHtml = [
-                ...acks.map((a) => `<span class="tcc-ack-chip done">✓ ${escapeHtml(a.rank || "")} ${escapeHtml(a.name || "")} (${escapeHtml(a.time || "")})</span>`),
-                ...pendingList.map((name) => `<span class="tcc-ack-chip pending">⏳ Čeka: ${escapeHtml(name)}</span>`)
-            ].join("");
+            const chipsHtml = acks
+                .map((a) => `<span class="tcc-ack-chip done">✓ ${escapeHtml(a.rank || "")} ${escapeHtml(a.name || "")} (${escapeHtml(a.time || "")})</span>`)
+                .join("");
 
             const card = document.createElement("div");
             card.className = `tcc-order-card priority-${prio}`;
@@ -2338,15 +2295,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="tcc-order-body">${escapeHtml(order.text)}</div>
                 <div class="tcc-order-footer">
-                    <div style="font-size:0.73rem;color:var(--tcc-text-muted);">${statusSummary}</div>
-                    ${actionHtml}
+                    <div style="font-size:0.74rem;color:var(--tcc-text-muted);">${statusSummary}</div>
+                    <label class="tcc-ack-checkbox-label ${iAcked ? "checked" : ""}">
+                        <input type="checkbox" class="tcc-ack-checkbox" ${iAcked ? "checked" : ""}>
+                        <span>${iAcked ? "Upoznat/a sam" : "Označi da si upoznat/a"}</span>
+                    </label>
                 </div>
                 ${chipsHtml ? `<div class="tcc-ack-chips">${chipsHtml}</div>` : ""}
             `;
 
-            card.querySelector(".do-ack-btn")?.addEventListener("click", () => {
+            card.querySelector(".tcc-ack-checkbox")?.addEventListener("change", (e) => {
                 if (socket && socket.connected) {
-                    socket.emit("ack-order", { orderId: order.id });
+                    socket.emit("ack-order", { orderId: order.id, checked: Boolean(e.target.checked) });
                 }
             });
             if (isCommanderOrAdmin()) {

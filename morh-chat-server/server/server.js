@@ -1079,17 +1079,11 @@ function startServer(onLog, port = 3000) {
             if (!target) return;
             const myKey = getUserKey(current);
 
-            if (target.authorKey && myKey === target.authorKey) {
-                socket.emit("permission-denied", { message: "Izdavač ne može sam potvrditi vlastitu zapovijed." });
-                return;
-            }
-            if (target.targetUserKey && target.targetUserKey !== "all" && myKey !== target.targetUserKey) {
-                socket.emit("permission-denied", { message: "Samo adresirani primatelj može potvrditi ovu zapovijed." });
-                return;
-            }
-
             if (!Array.isArray(target.acks)) target.acks = [];
-            if (!target.acks.some((a) => a.userKey === myKey)) {
+            const existingIdx = target.acks.findIndex((a) => a.userKey === myKey);
+            const wantsChecked = payload?.checked !== undefined ? Boolean(payload.checked) : existingIdx === -1;
+
+            if (wantsChecked && existingIdx === -1) {
                 target.acks.push({
                     userKey: myKey,
                     name: current.name,
@@ -1099,7 +1093,11 @@ function startServer(onLog, port = 3000) {
                 });
                 saveStateSnapshot(false);
                 io.emit("orders-update", orders);
-                emitLog("ACK", `${current.rank} ${current.name} potvrdio primitak: "${target.title}".`, "success");
+                emitLog("ACK", `${current.rank} ${current.name} označio da je upoznat sa zapovijedi: "${target.title}".`, "success");
+            } else if (!wantsChecked && existingIdx !== -1) {
+                target.acks.splice(existingIdx, 1);
+                saveStateSnapshot(false);
+                io.emit("orders-update", orders);
             }
         });
 
