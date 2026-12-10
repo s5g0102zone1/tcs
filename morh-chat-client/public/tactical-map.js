@@ -216,8 +216,10 @@
         const onClearMap = opts.onClearMap || (() => {});
         const onTogglePermissions = opts.onTogglePermissions || (() => {});
         const onSharePngToChat = opts.onSharePngToChat || null;
+        const onViewStateChange = typeof opts.onViewStateChange === "function" ? opts.onViewStateChange : null;
         const onConfirm = opts.onConfirm || ((msg) => Promise.resolve(window.confirm(msg)));
         const onAlert = opts.onAlert || ((msg) => Promise.resolve(window.alert(msg)));
+        let isApplyingExternalView = false;
 
         const mapState = {
             items: [],
@@ -383,7 +385,31 @@
                 btn.classList.toggle("active", btn.dataset.mapStyle === safeKey);
             });
             updateStatusReadout();
+            emitCurrentViewState();
         }
+
+        function getCurrentViewState() {
+            const c = map.getCenter();
+            return {
+                center: [c.lat, c.lng],
+                zoom: map.getZoom(),
+                baseStyle: mapState.baseStyle,
+                layers: {
+                    mgrs: Boolean(mapState.layers.mgrsGrid),
+                    military: Boolean(mapState.layers.military),
+                    counties: Boolean(mapState.layers.counties)
+                }
+            };
+        }
+
+        function emitCurrentViewState() {
+            if (!onViewStateChange || isApplyingExternalView) return;
+            onViewStateChange(getCurrentViewState());
+        }
+
+        map.on("moveend zoomend", () => {
+            emitCurrentViewState();
+        });
 
         // ==================== RENDER TACTICAL ITEMS ====================
 
@@ -1435,18 +1461,21 @@
             document.getElementById("layerMgrsGridChk")?.addEventListener("change", (e) => {
                 mapState.layers.mgrsGrid = Boolean(e.target.checked);
                 mgrsGridLayer.setEnabled(mapState.layers.mgrsGrid);
+                emitCurrentViewState();
             });
 
             document.getElementById("layerCountiesChk")?.addEventListener("change", (e) => {
                 mapState.layers.counties = Boolean(e.target.checked);
                 if (mapState.layers.counties) countiesGroup.addTo(map);
                 else map.removeLayer(countiesGroup);
+                emitCurrentViewState();
             });
 
             document.getElementById("layerMilitaryChk")?.addEventListener("change", (e) => {
                 mapState.layers.military = Boolean(e.target.checked);
                 if (mapState.layers.military) militaryGroup.addTo(map);
                 else map.removeLayer(militaryGroup);
+                emitCurrentViewState();
             });
 
             document.getElementById("mapDashedToggle")?.addEventListener("change", (e) => {
@@ -1547,44 +1576,46 @@
                 mgrsGridLayer._redraw();
             },
             getViewState() {
-                const c = map.getCenter();
-                return {
-                    center: [c.lat, c.lng],
-                    zoom: map.getZoom(),
-                    baseStyle: mapState.baseStyle,
-                    layers: {
-                        mgrs: Boolean(document.getElementById("layerMgrsGridChk")?.checked),
-                        military: Boolean(document.getElementById("layerMilitaryChk")?.checked),
-                        counties: Boolean(document.getElementById("layerCountiesChk")?.checked)
-                    }
-                };
+                return getCurrentViewState();
             },
-            applyViewState(vs) {
+            applyViewState(vs, { followCamera = true } = {}) {
                 if (!vs || typeof vs !== "object") return;
-                if (vs.baseStyle && MAP_STYLES[vs.baseStyle] && vs.baseStyle !== mapState.baseStyle) {
-                    setBaseStyle(vs.baseStyle);
-                }
-                if (vs.layers && typeof vs.layers === "object") {
-                    const mgrsEl = document.getElementById("layerMgrsGridChk");
-                    const milEl = document.getElementById("layerMilitaryChk");
-                    const cntEl = document.getElementById("layerCountiesChk");
-                    if (mgrsEl && typeof vs.layers.mgrs === "boolean" && mgrsEl.checked !== vs.layers.mgrs) {
-                        mgrsEl.checked = vs.layers.mgrs;
-                        mgrsEl.dispatchEvent(new Event("change"));
+                isApplyingExternalView = true;
+                try {
+                    if (vs.baseStyle && MAP_STYLES[vs.baseStyle] && vs.baseStyle !== mapState.baseStyle) {
+                        setBaseStyle(vs.baseStyle);
                     }
-                    if (milEl && typeof vs.layers.military === "boolean" && milEl.checked !== vs.layers.military) {
-                        milEl.checked = vs.layers.military;
-                        milEl.dispatchEvent(new Event("change"));
+                    if (vs.layers && typeof vs.layers === "object") {
+                        const mgrsEl = document.getElementById("layerMgrsGridChk");
+                        const milEl = document.getElementById("layerMilitaryChk");
+                        const cntEl = document.getElementById("layerCountiesChk");
+                        if (typeof vs.layers.mgrs === "boolean" && mapState.layers.mgrsGrid !== vs.layers.mgrs) {
+                            mapState.layers.mgrsGrid = vs.layers.mgrs;
+                            if (mgrsEl) mgrsEl.checked = vs.layers.mgrs;
+                            mgrsGridLayer.setEnabled(vs.layers.mgrs);
+                        }
+                        if (typeof vs.layers.military === "boolean" && mapState.layers.military !== vs.layers.military) {
+                            mapState.layers.military = vs.layers.military;
+                            if (milEl) milEl.checked = vs.layers.military;
+                            if (vs.layers.military) militaryGroup.addTo(map);
+                            else map.removeLayer(militaryGroup);
+                        }
+                        if (typeof vs.layers.counties === "boolean" && mapState.layers.counties !== vs.layers.counties) {
+                            mapState.layers.counties = vs.layers.counties;
+                            if (cntEl) cntEl.checked = vs.layers.counties;
+                            if (vs.layers.counties) countiesGroup.addTo(map);
+                            else map.removeLayer(countiesGroup);
+                        }
                     }
-                    if (cntEl && typeof vs.layers.counties === "boolean" && cntEl.checked !== vs.layers.counties) {
-                        cntEl.checked = vs.layers.counties;
-                        cntEl.dispatchEvent(new Event("change"));
+                    if (followCamera && Array.isArray(vs.center) && vs.center.length === 2 && Number.isFinite(vs.zoom)) {
+                        map.setView(vs.center, vs.zoom, { animate: false });
+                        syncZoomUI();
+                        mgrsGridLayer._redraw();
                     }
-                }
-                if (Array.isArray(vs.center) && vs.center.length === 2 && Number.isFinite(vs.zoom)) {
-                    map.setView(vs.center, vs.zoom, { animate: false });
-                    syncZoomUI();
-                    mgrsGridLayer._redraw();
+                } finally {
+                    setTimeout(() => {
+                        isApplyingExternalView = false;
+                    }, 80);
                 }
             }
         };

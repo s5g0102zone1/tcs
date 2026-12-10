@@ -32,7 +32,12 @@
                     </div>
                     <button type="button" id="mapCacheRegionBtn" class="tcc-subtle-btn" title="Spremi pločice trenutnog područja (+2 razine zuma) na TCS poslužitelj za offline LAN rad">⬇ Cache regiju</button>
                     <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">↶ Poništi</button>
-                    <button type="button" id="mapFullscreenBtn" class="tcc-subtle-btn tcc-map-popout-btn" title="Puni zaslon / izlaz iz punog zaslona (F11)">⛶ Puni zaslon</button>
+                    <label class="tcc-popout-follow-pill" title="Automatski prati pomak, zoom, podlogu i slojeve iz glavnog prozora">
+                        <input type="checkbox" id="popoutFollowViewChk" checked>
+                        <span>Prati pogled</span>
+                    </label>
+                    <button type="button" id="popoutCleanModeBtn" class="tcc-subtle-btn" title="Sakrij trake i prikaži samo čistu kartu preko cijelog prozora">👁 Samo karta</button>
+                    <button type="button" id="mapFullscreenBtn" class="tcc-map-popout-cta" title="Puni zaslon / izlaz iz punog zaslona (F11)">⛶ Puni zaslon</button>
                     <button type="button" id="popoutThemeBtn" class="tcc-subtle-btn" title="Promijeni Dark / Light temu">◐ Tema</button>
                     <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">📤 U chat</button>
                     <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">📷 PNG</button>
@@ -96,6 +101,8 @@
                         <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>
                         <strong id="mapCoordsReadout">MGRS 33T WL 7628 7396 | Z7</strong>
                     </div>
+
+                    <button type="button" id="popoutExitCleanBtn" class="tcc-popout-exit-clean-btn" title="Vrati alatne trake (Esc)">↩ Prikaži trake</button>
                 </div>
 
                 <aside class="tcc-map-inspector">

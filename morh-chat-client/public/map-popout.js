@@ -101,12 +101,23 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         : null;
 
+    const popoutShell = document.querySelector(".tcc-popout-shell");
+    const followViewChk = document.getElementById("popoutFollowViewChk");
     const fsBtn = document.getElementById("mapFullscreenBtn");
     function updateFullscreenBtn(isFs) {
         if (!fsBtn) return;
         fsBtn.textContent = isFs ? "⤢ Izađi (F11)" : "⛶ Puni zaslon";
         fsBtn.classList.toggle("is-open", Boolean(isFs));
     }
+
+    function setCleanMode(enabled) {
+        if (!popoutShell) return;
+        popoutShell.classList.toggle("clean-map-mode", Boolean(enabled));
+        if (mapCtrl) mapCtrl.resize();
+    }
+
+    document.getElementById("popoutCleanModeBtn")?.addEventListener("click", () => setCleanMode(true));
+    document.getElementById("popoutExitCleanBtn")?.addEventListener("click", () => setCleanMode(false));
 
     fsBtn?.addEventListener("click", () => {
         if (ipcRenderer) ipcRenderer.send("map-popout-toggle-fullscreen");
@@ -116,6 +127,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.key === "F11") {
             e.preventDefault();
             if (ipcRenderer) ipcRenderer.send("map-popout-toggle-fullscreen");
+        } else if (e.key === "Escape" && popoutShell?.classList.contains("clean-map-mode")) {
+            setCleanMode(false);
         }
     });
 
@@ -146,8 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 popoutState.updatedAt = msg.tacticalMap.updatedAt || null;
                 if (mapCtrl) mapCtrl.setServerState(popoutState);
             }
-            if (msg.type === "init" && msg.viewState && mapCtrl && typeof mapCtrl.applyViewState === "function") {
-                mapCtrl.applyViewState(msg.viewState);
+            if (msg.viewState && mapCtrl && typeof mapCtrl.applyViewState === "function") {
+                const shouldFollow = msg.type === "init" || Boolean(followViewChk?.checked);
+                mapCtrl.applyViewState(msg.viewState, { followCamera: shouldFollow });
             }
         });
 

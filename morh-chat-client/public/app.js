@@ -4109,12 +4109,15 @@ document.addEventListener("DOMContentLoaded", () => {
             onClearMap: () => applyLocalMapClear(true),
             onTogglePermissions: () => {},
             onSharePngToChat: shareMapPngBlobToChat,
+            onViewStateChange: (viewState) => {
+                syncMapToPopout({ type: "view", viewState });
+            },
             onConfirm: showAppConfirm,
             onAlert: showAppAlert
         })
         : null;
 
-    document.getElementById("mapPopoutBtn")?.addEventListener("click", () => {
+    function openTacticalMapPopout() {
         if (!isAdmin()) return;
         if (!ipcRenderer) {
             showAppAlert("Izdvojeni prozor karte dostupan je u desktop aplikaciji (TCS Klijent).", "Taktička karta");
@@ -4128,15 +4131,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? tacticalMapCtrl.getViewState()
                 : null
         });
-    });
+    }
+
+    document.getElementById("mapPopoutBtn")?.addEventListener("click", openTacticalMapPopout);
+    document.getElementById("mapPopoutOverlayBtn")?.addEventListener("click", openTacticalMapPopout);
 
     if (ipcRenderer) {
         ipcRenderer.on("map-popout-state", (_e, info) => {
-            const btn = document.getElementById("mapPopoutBtn");
-            if (!btn) return;
             const isOpen = Boolean(info && info.open);
-            btn.classList.toggle("is-open", isOpen);
-            btn.textContent = isOpen ? "🗗 Prozor aktivan" : "🗗 Izdvoji prozor";
+            const btn = document.getElementById("mapPopoutBtn");
+            if (btn) {
+                btn.classList.toggle("is-open", isOpen);
+                const lbl = btn.querySelector("span");
+                if (lbl) lbl.textContent = isOpen ? "Prozor aktivan" : "Otvori u prozoru";
+            }
+            const floatBtn = document.getElementById("mapPopoutOverlayBtn");
+            if (floatBtn) {
+                floatBtn.classList.toggle("is-open", isOpen);
+                const lbl = floatBtn.querySelector("span");
+                if (lbl) lbl.textContent = isOpen ? "Pop-out aktivan (fokus)" : "Izdvoji kartu (Pop-out)";
+            }
         });
 
         ipcRenderer.on("map-popout-request-sync", () => {
