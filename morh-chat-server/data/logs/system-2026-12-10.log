@@ -204,3 +204,5 @@
 [01:38:17] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
 [01:38:28] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: Zf79M8kpFRPhfRl6AAAA)
 [01:38:28] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[01:38:58] [ZAPOVIJED] Silvio Gajdek uklonio zapovijed "asdasdas".
+[01:39:10] [KANAL] Pozornik Silvio Gajdek ušao u kanal "LS3".
