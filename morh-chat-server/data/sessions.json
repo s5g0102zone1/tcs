@@ -721,8 +721,8 @@
     "roleLabel": "OPERATER",
     "availability": "active",
     "ip": "127.0.0.1",
-    "joinedChannelId": null,
-    "joinedChannelName": null,
+    "joinedChannelId": "ch-1796770674996",
+    "joinedChannelName": "S2",
     "token": "862eb11e9adfc6084fb620671f4d95de7b73a79e1ebdd3f1",
     "expiresAt": 1796985222677
   }
