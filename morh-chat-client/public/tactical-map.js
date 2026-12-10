@@ -209,7 +209,7 @@
             return { setServerState() {}, resize() {}, render() {}, onThemeChange() {} };
         }
 
-        const tileBaseUrl = String(opts.tileBaseUrl || "http://localhost:3000").replace(/\/+$/, "");
+        let tileBaseUrl = String(opts.tileBaseUrl || "http://localhost:3000").replace(/\/+$/, "");
         const getPermissions = opts.getPermissions || (() => ({ canEdit: true, isCommanderOrAdmin: false }));
         const onUpsertItem = opts.onUpsertItem || (() => {});
         const onDeleteItem = opts.onDeleteItem || (() => {});
@@ -1574,6 +1574,11 @@
             },
             onThemeChange() {
                 mgrsGridLayer._redraw();
+            },
+            setTileBaseUrl(nextUrl) {
+                if (nextUrl && /^https?:\/\//i.test(String(nextUrl))) {
+                    tileBaseUrl = String(nextUrl).replace(/\/+$/, "");
+                }
             },
             getViewState() {
                 return getCurrentViewState();

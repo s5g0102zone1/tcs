@@ -187,7 +187,10 @@ function openMapPopoutWindow(initPayload = null) {
 
     mapPopoutWindow = new BrowserWindow(popOpts);
     mapPopoutWindow.setMenuBarVisibility(false);
-    mapPopoutWindow.loadFile(path.join(__dirname, "public", "map-popout.html"));
+    const popQuery = pendingMapPopoutInit && pendingMapPopoutInit.tileBaseUrl
+        ? { server: String(pendingMapPopoutInit.tileBaseUrl) }
+        : undefined;
+    mapPopoutWindow.loadFile(path.join(__dirname, "public", "map-popout.html"), popQuery ? { query: popQuery } : undefined);
 
     mapPopoutWindow.once("ready-to-show", () => {
         if (mapPopoutWindow && !mapPopoutWindow.isDestroyed()) {

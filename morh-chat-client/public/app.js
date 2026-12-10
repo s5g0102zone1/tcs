@@ -89,10 +89,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     } catch (_) {}
 
-    const SOCKET_URL = (() => {
+    function normalizeServerUrl(raw) {
+        const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+        if (!cleaned) return "http://localhost:3000";
+        if (/^https?:\/\//i.test(cleaned)) return cleaned;
+        if (/:\d+$/.test(cleaned)) return `http://${cleaned}`;
+        return `http://${cleaned}:3000`;
+    }
+
+    let SOCKET_URL = (() => {
         try {
             const p = new URLSearchParams(window.location.search).get("server");
-            if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
+            if (p && /^https?:\/\//i.test(p)) return normalizeServerUrl(p);
+        } catch (_) {}
+        try {
+            const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+            if (saved && saved.serverUrl) return normalizeServerUrl(saved.serverUrl);
         } catch (_) {}
         return "http://localhost:3000";
     })();
@@ -779,14 +791,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 1000);
 
     try {
+        const serverUrlEl = document.getElementById("serverUrlInput");
+        if (serverUrlEl) {
+            serverUrlEl.value = SOCKET_URL.replace(/^http:\/\//i, "");
+        }
         const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
         if (saved) {
             const nameEl = document.getElementById("nameInput");
             const rankEl = document.getElementById("rankSelect");
             const unitEl = document.getElementById("unitInput");
+            const rememberEl = document.getElementById("rememberCredentialsCheck");
             if (saved.name && nameEl) nameEl.value = saved.name;
             if (saved.rank && rankEl) rankEl.value = saved.rank;
             if (saved.unit && unitEl) unitEl.value = saved.unit;
+            if (saved.serverUrl && serverUrlEl && !new URLSearchParams(window.location.search).get("server")) {
+                serverUrlEl.value = String(saved.serverUrl).replace(/^http:\/\//i, "");
+            }
+            if (rememberEl) rememberEl.checked = true;
         }
     } catch (_) {}
 
@@ -833,10 +854,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (errorEl) errorEl.textContent = "";
 
+            const serverUrlEl = document.getElementById("serverUrlInput");
+            const rawServer = (serverUrlEl?.value || "").trim();
+            if (!new URLSearchParams(window.location.search).get("server")) {
+                SOCKET_URL = normalizeServerUrl(rawServer);
+                if (tacticalMapCtrl && typeof tacticalMapCtrl.setTileBaseUrl === "function") {
+                    tacticalMapCtrl.setTileBaseUrl(SOCKET_URL);
+                }
+            }
+
             const remember = document.getElementById("rememberCredentialsCheck")?.checked;
             try {
                 if (remember) {
-                    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, rank, unit }));
+                    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, rank, unit, serverUrl: SOCKET_URL }));
                 } else {
                     localStorage.removeItem(PROFILE_KEY);
                 }
@@ -910,7 +940,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         const timer = setTimeout(() => {
-            failLogin("Server na http://localhost:3000 ne odgovara (timeout).");
+            failLogin(`Server na ${SOCKET_URL} ne odgovara (timeout).`);
         }, 5000);
 
         attachActiveSocketListeners();
@@ -1231,13 +1261,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (Array.isArray(snapshot.mainMessages)) {
-            if (mergeChannelHistory(MAIN_CHANNEL_ID, snapshot.mainMessages)) {
+            if (snapshot.mainMessages.length === 0 && (state.channels[MAIN_CHANNEL_ID]?.messages?.length || 0) > 0) {
+                state.channels[MAIN_CHANNEL_ID].messages = [];
+                changed = true;
+            } else if (mergeChannelHistory(MAIN_CHANNEL_ID, snapshot.mainMessages)) {
                 changed = true;
             }
         }
 
         if (Array.isArray(snapshot.sharedFiles)) {
-            if (mergeSharedFilesFromServer(snapshot.sharedFiles)) {
+            const normalizedServerFiles = snapshot.sharedFiles
+                .filter((raw) => raw && raw.name)
+                .map((raw) => normalizeIncomingFile(raw));
+            const prevFilesSig = JSON.stringify(state.files);
+            const nextFilesSig = JSON.stringify(normalizedServerFiles);
+            if (prevFilesSig !== nextFilesSig) {
+                state.files = normalizedServerFiles;
+                savePersistedFiles(state.files);
                 changed = true;
             }
         }
@@ -1316,7 +1356,12 @@ document.addEventListener("DOMContentLoaded", () => {
         state.activeDmUserId = null;
         state.peekMainChannel = false;
         state.unlockedChannels.clear();
-        state.files = loadPersistedFiles();
+        state.files = [];
+        state.channels[MAIN_CHANNEL_ID].messages = [];
+        Object.keys(state.channels).forEach((chId) => {
+            if (chId !== MAIN_CHANNEL_ID) delete state.channels[chId];
+        });
+        state.directMessages = {};
         state.dmHistoryByPeerKey = {};
         state.orders = [];
         state.boardTasks = [];
@@ -1340,7 +1385,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 mergeChannelHistory(MAIN_CHANNEL_ID, initialPayload.mainMessages);
             }
             if (Array.isArray(initialPayload.sharedFiles)) {
-                mergeSharedFilesFromServer(initialPayload.sharedFiles);
+                state.files = initialPayload.sharedFiles
+                    .filter((raw) => raw && raw.name)
+                    .map((raw) => normalizeIncomingFile(raw));
+                savePersistedFiles(state.files);
             }
             if (Array.isArray(initialPayload.orders)) {
                 state.orders = initialPayload.orders;

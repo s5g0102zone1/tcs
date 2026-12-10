@@ -43,7 +43,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const showAppAlert = (msg, title = "Obavijest") => openInAppDialog(msg, { title, isConfirm: false, okText: "U redu" });
     const showAppConfirm = (msg, title = "Potvrda") => openInAppDialog(msg, { title, isConfirm: true, okText: "Potvrdi" });
 
-    let tileBaseUrl = "http://localhost:3000";
+    let tileBaseUrl = (() => {
+        try {
+            const p = new URLSearchParams(window.location.search).get("server");
+            if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
+        } catch (_) {}
+        return "http://localhost:3000";
+    })();
     const popoutState = {
         items: [],
         allowAllEdit: false,
