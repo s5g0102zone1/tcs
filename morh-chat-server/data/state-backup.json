@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T09:54:38.767Z",
+  "savedAt": "2026-12-10T10:09:41.904Z",
   "totalMessages": 30,
   "mainChannelMessages": [
     {
@@ -370,6 +370,25 @@
   ],
   "orders": [],
   "boardTasks": [],
+  "sitreps": [
+    {
+      "id": "sit-1796897381904-1df79d",
+      "targetType": "channel",
+      "targetKey": "",
+      "targetChannelId": "ch-1796770677750",
+      "targetLabel": "Kanal: S6 (PRIVATE)",
+      "comms": "asdasd",
+      "personnel": "asdasdas",
+      "gear": "asdasd",
+      "notes": "asdasd",
+      "author": "Pozornik Silvio Gajdek",
+      "authorUnit": "1.MB Tigrovi",
+      "authorKey": "silvio.gajdek",
+      "time": "11:09:41",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:09:41.904Z"
+    }
+  ],
   "tacticalMap": {
     "items": [
       {

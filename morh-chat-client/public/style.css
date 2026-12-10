@@ -2744,3 +2744,173 @@ body.tcc-dark #mapClearAllBtn {
     white-space: nowrap;
 }
 
+/* ==================== BOARD TABS & PRIVATNI SITREP ==================== */
+.tcc-board-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--tcc-border);
+    background: var(--tcc-surface);
+    flex-shrink: 0;
+}
+
+.tcc-board-tab-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcc-board-tab-btn.active {
+    background: var(--tcc-accent);
+    border-color: var(--tcc-accent);
+    color: #ffffff;
+}
+
+.tcc-board-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: #f97316;
+    color: #ffffff;
+}
+
+.tcc-board-tab-btn.active .tcc-board-tab-badge {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.tcc-board-pane {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tcc-board-pane.active {
+    display: flex;
+}
+
+.tcc-sitrep-privacy-banner {
+    padding: 8px 16px;
+    font-size: 0.74rem;
+    color: var(--tcc-text-muted);
+    background: rgba(22, 163, 74, 0.08);
+    border-bottom: 1px solid var(--tcc-border);
+    flex-shrink: 0;
+}
+
+.tcc-sitrep-card {
+    background: var(--tcc-surface);
+    border: 1px solid var(--tcc-border);
+    border-left: 4px solid var(--tcc-accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tcc-sitrep-card.is-own {
+    border-left-color: #2563eb;
+}
+
+.tcc-sitrep-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tcc-sitrep-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tcc-sitrep-dir-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: rgba(22, 163, 74, 0.16);
+    color: #15803d;
+}
+
+.tcc-sitrep-dir-pill.sent {
+    background: rgba(37, 99, 235, 0.14);
+    color: #1d4ed8;
+}
+
+body.tcc-dark .tcc-sitrep-dir-pill {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+}
+
+body.tcc-dark .tcc-sitrep-dir-pill.sent {
+    background: rgba(59, 130, 246, 0.24);
+    color: #93c5fd;
+}
+
+.tcc-sitrep-target-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+}
+
+body.tcc-dark .tcc-sitrep-target-pill {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+}
+
+.tcc-sitrep-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 0.78rem;
+}
+
+.tcc-sitrep-field {
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    border-radius: 7px;
+    padding: 6px 9px;
+}
+
+.tcc-sitrep-field span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tcc-text-muted);
+    margin-bottom: 2px;
+}
+
+.tcc-sitrep-field strong {
+    font-weight: 600;
+    color: var(--tcc-text);
+    word-break: break-word;
+}
+
+

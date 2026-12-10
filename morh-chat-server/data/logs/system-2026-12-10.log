@@ -296,3 +296,12 @@
 [10:48:49] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: t5IICfuKaBafEgbYAAAF)
 [10:48:49] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [10:49:22] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[11:02:50] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: zppDt3P7Ykj-LuHzAAAG)
+[11:02:50] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:03:24] [PLOČA] Pozornik Silvio Gajdek dodao zadaću: "asdasd".
+[11:06:34] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[11:06:36] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[11:08:15] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[11:08:26] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: udgfOyNakHPQp2LcAAAA)
+[11:08:26] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:09:41] [SITREP] Pozornik Silvio Gajdek poslao privatni SITREP → Kanal: S6 (PRIVATE).

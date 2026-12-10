@@ -397,6 +397,7 @@ function startServer(onLog, port = 3000) {
     const sharedFiles = [];
     const orders = [];
     const boardTasks = [];
+    const sitreps = [];
     const tacticalMap = {
         items: [],
         allowAllEdit: true,
@@ -502,6 +503,11 @@ function startServer(onLog, port = 3000) {
         if (Array.isArray(parsed.boardTasks)) {
             parsed.boardTasks.slice(0, 150).forEach((t) => {
                 if (t && t.id && t.title) boardTasks.push(t);
+            });
+        }
+        if (Array.isArray(parsed.sitreps)) {
+            parsed.sitreps.slice(0, 200).forEach((s) => {
+                if (s && s.id && s.targetType) sitreps.push(s);
             });
         }
         if (parsed.tacticalMap && typeof parsed.tacticalMap === "object") {
@@ -674,6 +680,7 @@ function startServer(onLog, port = 3000) {
                 sharedFiles,
                 orders,
                 boardTasks,
+                sitreps,
                 tacticalMap
             };
             const jsonText = JSON.stringify(payload, null, 2);
@@ -1015,6 +1022,33 @@ function startServer(onLog, port = 3000) {
         return result;
     }
 
+    function canUserSeeSitrep(sitrep, user) {
+        if (!sitrep || !user) return false;
+        const myKey = getUserKey(user);
+        if (myKey && sitrep.authorKey && sitrep.authorKey === myKey) return true;
+        if (sitrep.targetType === "user") {
+            return Boolean(myKey && sitrep.targetKey && sitrep.targetKey === myKey);
+        }
+        if (sitrep.targetType === "channel") {
+            return Boolean(user.joinedChannelId && sitrep.targetChannelId && sitrep.targetChannelId === user.joinedChannelId);
+        }
+        if (sitrep.targetType === "commanders") {
+            return user.role === "admin" || user.role === "commander";
+        }
+        return false;
+    }
+
+    function getVisibleSitrepsForUser(user) {
+        if (!user) return [];
+        return sitreps.filter((s) => canUserSeeSitrep(s, user)).slice(0, 150);
+    }
+
+    function broadcastSitrepsPerUser() {
+        for (const [sockId, user] of connectedUsers.entries()) {
+            io.to(sockId).emit("sitreps-update", getVisibleSitrepsForUser(user));
+        }
+    }
+
     function buildSyncSnapshot(forUser = null) {
         return {
             users: Array.from(connectedUsers.values()),
@@ -1023,6 +1057,7 @@ function startServer(onLog, port = 3000) {
             sharedFiles: sharedFiles.slice(0, 200),
             orders: orders.slice(0, 100),
             boardTasks: boardTasks.slice(0, 150),
+            sitreps: forUser ? getVisibleSitrepsForUser(forUser) : [],
             tacticalMap: {
                 items: tacticalMap.items.slice(0, 400),
                 allowAllEdit: tacticalMap.allowAllEdit,
@@ -1087,6 +1122,7 @@ function startServer(onLog, port = 3000) {
                     sharedFiles: snapshot.sharedFiles,
                     orders: snapshot.orders,
                     boardTasks: snapshot.boardTasks,
+                    sitreps: snapshot.sitreps,
                     tacticalMap: snapshot.tacticalMap,
                     directMessagesByPeerKey: snapshot.directMessagesByPeerKey
                 });
@@ -1175,6 +1211,7 @@ function startServer(onLog, port = 3000) {
                 sharedFiles: snapshot.sharedFiles,
                 orders: snapshot.orders,
                 boardTasks: snapshot.boardTasks,
+                sitreps: snapshot.sitreps,
                 tacticalMap: snapshot.tacticalMap,
                 directMessagesByPeerKey: snapshot.directMessagesByPeerKey
             });
@@ -1389,6 +1426,92 @@ function startServer(onLog, port = 3000) {
             io.emit("tasks-update", boardTasks);
         });
 
+        socket.on("create-sitrep", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || !payload) return;
+
+            const rawType = String(payload.targetType || "").trim().toLowerCase();
+            if (!["user", "channel", "commanders"].includes(rawType)) {
+                socket.emit("permission-denied", { message: "Odaberite valjanog primatelja za SITREP izvješće." });
+                return;
+            }
+
+            const comms = String(payload.comms || "").trim().slice(0, 200);
+            const personnel = String(payload.personnel || "").trim().slice(0, 250);
+            const gear = String(payload.gear || "").trim().slice(0, 250);
+            const notes = String(payload.notes || "").trim().slice(0, 400);
+            if (!comms && !personnel && !gear && !notes) return;
+
+            let targetKey = "";
+            let targetChannelId = "";
+            let targetLabel = "";
+
+            if (rawType === "user") {
+                targetKey = String(payload.targetKey || "").trim().toLowerCase();
+                if (!targetKey) {
+                    socket.emit("permission-denied", { message: "Odaberite korisnika kojem šaljete SITREP." });
+                    return;
+                }
+                targetLabel = String(payload.targetLabel || targetKey).trim().slice(0, 120);
+            } else if (rawType === "channel") {
+                targetChannelId = String(payload.targetChannelId || "").trim();
+                const ch = customChannels.get(targetChannelId);
+                if (!ch) {
+                    socket.emit("permission-denied", { message: "Odabrani kanal za SITREP ne postoji." });
+                    return;
+                }
+                if (ch.isPrivate && current.joinedChannelId !== targetChannelId && current.role !== "admin" && current.role !== "commander") {
+                    socket.emit("permission-denied", { message: "Morate biti član zaključanog kanala da biste mu poslali SITREP." });
+                    return;
+                }
+                targetLabel = `Kanal: ${ch.name}${ch.isPrivate ? " (PRIVATE)" : ""}`;
+            } else {
+                targetLabel = "Zapovjednici i Administratori (ZAP / ADM)";
+            }
+
+            const record = {
+                id: `sit-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+                targetType: rawType,
+                targetKey,
+                targetChannelId,
+                targetLabel,
+                comms,
+                personnel,
+                gear,
+                notes,
+                author: `${current.rank} ${current.name}`.trim(),
+                authorUnit: current.unit || "",
+                authorKey: getUserKey(current),
+                time: nowTime(),
+                date: nowDateStamp(),
+                createdAt: new Date().toISOString()
+            };
+
+            sitreps.unshift(record);
+            if (sitreps.length > 200) sitreps.length = 200;
+            saveStateSnapshot(false);
+            broadcastSitrepsPerUser();
+            emitLog("SITREP", `${record.author} poslao privatni SITREP → ${record.targetLabel}.`, "info");
+        });
+
+        socket.on("delete-sitrep", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            const sitrepId = String(payload?.sitrepId || "").trim();
+            if (!current || !sitrepId) return;
+            const idx = sitreps.findIndex((s) => s.id === sitrepId);
+            if (idx === -1) return;
+            const target = sitreps[idx];
+            const myKey = getUserKey(current);
+            const canDel = target.authorKey === myKey || current.role === "admin" || current.role === "commander";
+            if (!canDel) {
+                socket.emit("permission-denied", { message: "Možete obrisati samo vlastita SITREP izvješća." });
+                return;
+            }
+            sitreps.splice(idx, 1);
+            saveStateSnapshot(false);
+            broadcastSitrepsPerUser();
+        });
+
         function sanitizeMapItem(raw, current) {
             if (!raw || typeof raw !== "object") return null;
             const allowedKinds = new Set(["unit", "arrow", "line", "zone", "circle", "label"]);
@@ -1596,6 +1719,7 @@ function startServer(onLog, port = 3000) {
                 "channel",
                 "channel-join"
             );
+            socket.emit("sitreps-update", getVisibleSitrepsForUser(current));
             broadcastUsers();
         });
 
@@ -1627,6 +1751,7 @@ function startServer(onLog, port = 3000) {
                 "channel",
                 "channel-leave"
             );
+            socket.emit("sitreps-update", getVisibleSitrepsForUser(current));
             broadcastUsers();
         });
 
