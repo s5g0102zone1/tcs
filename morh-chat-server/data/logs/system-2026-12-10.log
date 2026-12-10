@@ -363,3 +363,5 @@
 [11:33:42] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: arv4dDkjdzY-WtPJAAAC)
 [11:33:42] [PRIJAVA] Razvodnik Zoran Balžević (1.MB Tigrovi) [OPERATER] prijavljen (LOCAL, IP: 127.0.0.1).
 [11:34:05] [KANAL] Razvodnik Zoran Balžević ušao u kanal "S2".
+[11:41:25] [ZAPOVIJED] [OPERATIVNO] Pozornik Silvio Gajdek → Svi operateri: "dsafsadfsdaf"
+[11:41:46] [ACK] Desetnik Sven Čakarić označio da je upoznat sa zapovijedi: "dsafsadfsdaf".
