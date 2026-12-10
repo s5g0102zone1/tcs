@@ -1839,6 +1839,24 @@ body.tcc-dark .tcc-ack-btn.pending {
     color: var(--tcc-text-muted);
 }
 
+.tcc-ack-chip.done {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: var(--tcc-accent);
+    font-weight: 600;
+}
+
+.tcc-ack-chip.pending {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #d97706;
+    font-weight: 600;
+}
+
+body.tcc-dark .tcc-ack-chip.pending {
+    color: #fbbf24;
+}
+
 .tcc-task-card {
     background: var(--tcc-surface);
     border: 1px solid var(--tcc-border);
