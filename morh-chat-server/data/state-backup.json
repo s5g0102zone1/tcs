@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T08:57:18.082Z",
+  "savedAt": "2026-12-10T08:59:39.724Z",
   "totalMessages": 28,
   "mainChannelMessages": [
     {
@@ -327,5 +327,10 @@
     }
   ],
   "orders": [],
-  "boardTasks": []
+  "boardTasks": [],
+  "tacticalMap": {
+    "items": [],
+    "allowAllEdit": true,
+    "updatedAt": null
+  }
 }
