@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T12:02:56.119Z",
+  "savedAt": "2026-12-10T12:03:19.308Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -800,11 +800,11 @@
         "dashed": false,
         "author": "Pozornik Silvio Gajdek",
         "authorKey": "silvio.gajdek",
-        "time": "10:38:37",
-        "updatedAt": "2026-12-10T09:38:37.892Z",
+        "time": "13:03:19",
+        "updatedAt": "2026-12-10T12:03:19.307Z",
         "lon": 15.49373,
         "lat": 45.10479,
-        "radiusKm": 1.5
+        "radiusKm": 2.13
       },
       {
         "id": "map-1796899772153-a1ba4",
@@ -884,6 +884,6 @@
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T12:02:56.118Z"
+    "updatedAt": "2026-12-10T12:03:19.307Z"
   }
 }
