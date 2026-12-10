@@ -199,3 +199,8 @@
 [01:34:40] [PRIJAVA] Natporučnik Ivan Horvat (1.MB TIgrovi) [ZAPOVJEDNIK • PLAVI] prijavljen (LOCAL, IP: 127.0.0.1).
 [01:36:21] [ODJAVA] Natporučnik Ivan Horvat (1.MB TIgrovi) odspojen iz mreže.
 [01:36:22] [ODJAVA] Nadnarednik Igor Micovski (1.MB Tigrovi) odspojen iz mreže.
+[01:38:11] [ODJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) odspojen iz mreže.
+[01:38:12] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[01:38:17] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
+[01:38:28] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: Zf79M8kpFRPhfRl6AAAA)
+[01:38:28] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
