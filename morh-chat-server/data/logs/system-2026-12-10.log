@@ -434,3 +434,4 @@
 [16:03:57] [KANAL] Pozornik Silvio Gajdek ušao u kanal "S1".
 [16:10:13] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
 [16:16:25] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[16:18:27] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
