@@ -226,3 +226,9 @@
 [09:59:39] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.18:3000 (S5G0102ZONE) [AUTH_MODE=local]
 [09:59:47] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: e0wHvQHrbnd6-1dAAAAA)
 [09:59:47] [PRIJAVA] Pozornik Silvio Gajdek (1.MB Tigrovi) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[10:00:44] [KARTA] Pozornik Silvio Gajdek dodao element (unit: PJE) na taktičku kartu.
+[10:00:52] [KARTA] Pozornik Silvio Gajdek uklonio element (unit: PJE) s karte.
+[10:01:02] [KARTA] Pozornik Silvio Gajdek postavio uređivanje karte: Samo ADM/ZAP.
+[10:01:03] [KARTA] Pozornik Silvio Gajdek postavio uređivanje karte: Svi operateri.
+[10:01:06] [DATOTEKA] Pohranjena datoteka "Takticka-Karta-RH-10-01-05.png" (278 KB) u data/uploads.
+[10:01:06] [PORUKA] Pozornik Silvio Gajdek → Glavni operativni kanal

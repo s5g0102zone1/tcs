@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-10T08:59:39.724Z",
-  "totalMessages": 28,
+  "savedAt": "2026-12-10T09:01:06.063Z",
+  "totalMessages": 29,
   "mainChannelMessages": [
     {
       "author": "Pozornik Silvio Gajdek",
@@ -12,6 +12,19 @@
         "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
         "sender": "Pozornik Silvio Gajdek",
         "time": "00:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "text": "Snimka taktičke karte RH (0 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-10-01-05.png",
+        "sizeLabel": "278 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "10:01",
         "channelName": "Glavni operativni kanal"
       }
     }
@@ -278,6 +291,14 @@
   },
   "sharedFiles": [
     {
+      "name": "Takticka-Karta-RH-10-01-05.png",
+      "sizeLabel": "278 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "channelName": "Glavni operativni kanal"
+    },
+    {
       "name": "icon (1).ico",
       "sizeLabel": "264 KB • Kriptirano",
       "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
@@ -331,6 +352,6 @@
   "tacticalMap": {
     "items": [],
     "allowAllEdit": true,
-    "updatedAt": null
+    "updatedAt": "2026-12-10T09:01:03.817Z"
   }
 }
