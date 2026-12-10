@@ -73,54 +73,10 @@ let activeServerInfo = null;
 const AUTH_MODE = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
 
 const ACCESS_PASSWORDS = {
-    "ADMIN2026":      { role: "admin",     side: "excon" },
-    "ZAPOVJEDNIK2026":{ role: "commander", side: "blue" },
-    "ZAP-PLAVI2026":  { role: "commander", side: "blue" },
-    "MORH2026":       { role: "operator",  side: "blue" },
-    "PLAVI2026":      { role: "operator",  side: "blue" },
-    "ZAP-CRVENI2026": { role: "commander", side: "red" },
-    "CRVENI2026":     { role: "operator",  side: "red" }
+    "ADMIN2026": "admin",
+    "ZAPOVJEDNIK2026": "commander",
+    "MORH2026": "operator"
 };
-
-const SIDE_LABELS = {
-    blue: "PLAVI",
-    red: "CRVENI",
-    excon: "EXCON / NADZOR",
-    all: "SVE STRANE"
-};
-
-function normalizeSide(rawSide, fallback = "blue") {
-    const val = String(rawSide || "").trim().toLowerCase();
-    if (val === "blue" || val === "plavi" || val === "bluefor") return "blue";
-    if (val === "red" || val === "crveni" || val === "opfor") return "red";
-    if (val === "excon" || val === "nadzor" || val === "admin") return "excon";
-    if (val === "all" || val === "svi") return "all";
-    return fallback;
-}
-
-function canUserSeeSide(user, itemSide) {
-    if (!user) return false;
-    if (user.side === "excon") return true;
-    const norm = normalizeSide(itemSide, "blue");
-    if (norm === "all") return true;
-    return user.side === norm;
-}
-
-function canUserSeeUser(viewer, other) {
-    if (!viewer || !other) return false;
-    if (viewer.side === "excon") return true;
-    if (other.side === "excon") return true;
-    return viewer.side === other.side;
-}
-
-function resolveSideForCreator(creator, requestedSide, exconDefault = "all") {
-    if (!creator) return "blue";
-    if (creator.side === "excon") {
-        const req = normalizeSide(requestedSide, exconDefault);
-        return req === "excon" ? exconDefault : req;
-    }
-    return creator.side === "red" ? "red" : "blue";
-}
 
 const AD_CONFIG = {
     url: process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636",
@@ -335,24 +291,17 @@ function escapeLdapFilter(val) {
     return String(val || "").replace(/([\\*()\/\0])/g, (ch) => "\\" + ch.charCodeAt(0).toString(16).padStart(2, "0"));
 }
 
-function mapGroupsToRoleAndSide(memberOfList) {
+function mapGroupsToRole(memberOfList) {
     const groups = Array.isArray(memberOfList) ? memberOfList : (memberOfList ? [memberOfList] : []);
     const normalized = groups.map((g) => String(g).toLowerCase());
 
-    let role = "operator";
     if (normalized.some((dn) => dn.startsWith(AD_CONFIG.groups.admin.toLowerCase()))) {
-        role = "admin";
-    } else if (normalized.some((dn) => dn.startsWith(AD_CONFIG.groups.commander.toLowerCase()))) {
-        role = "commander";
+        return "admin";
     }
-
-    let side = "blue";
-    if (role === "admin" || normalized.some((dn) => dn.includes("excon"))) {
-        side = "excon";
-    } else if (normalized.some((dn) => dn.includes("tcc-red") || dn.includes("crveni") || dn.includes("opfor"))) {
-        side = "red";
+    if (normalized.some((dn) => dn.startsWith(AD_CONFIG.groups.commander.toLowerCase()))) {
+        return "commander";
     }
-    return { role, side };
+    return "operator";
 }
 
 async function authenticateAgainstSambaAd(usernameInput, password) {
@@ -401,7 +350,7 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         await lookupClient.unbind().catch(() => {});
     }
 
-    const { role, side } = mapGroupsToRoleAndSide(entry?.memberOf);
+    const role = mapGroupsToRole(entry?.memberOf);
 
     return {
         upn,
@@ -409,29 +358,23 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         adDisplayName: entry?.displayName ? String(entry.displayName) : null,
         adDepartment: entry?.department ? String(entry.department) : null,
         role,
-        roleLabel: ROLE_LABELS[role],
-        side,
-        sideLabel: SIDE_LABELS[side] || "PLAVI"
+        roleLabel: ROLE_LABELS[role]
     };
 }
 
 function authenticateLocal(password) {
     const clean = String(password || "").trim();
-    const entry = ACCESS_PASSWORDS[clean] || null;
-    if (!entry) {
+    const role = ACCESS_PASSWORDS[clean] || null;
+    if (!role) {
         throw new Error("Neispravna lokalna pristupna lozinka.");
     }
-    const role = typeof entry === "string" ? entry : entry.role;
-    const side = typeof entry === "string" ? (role === "admin" ? "excon" : "blue") : entry.side;
     return {
         upn: null,
         samAccountName: null,
         adDisplayName: null,
         adDepartment: null,
         role,
-        roleLabel: ROLE_LABELS[role],
-        side,
-        sideLabel: SIDE_LABELS[side] || "PLAVI"
+        roleLabel: ROLE_LABELS[role]
     };
 }
 
@@ -594,7 +537,6 @@ function startServer(onLog, port = 3000) {
                         author: `${rec.senderRank || ""} ${rec.senderName || "Operater"}`.trim(),
                         time: rec.time || "00:00",
                         text: rec.text || "",
-                        side: rec.side || "blue",
                         file: rec.file || null
                     };
                     const key = `${storedMsg.author}|${storedMsg.time}|${storedMsg.text}`;
@@ -872,74 +814,19 @@ function startServer(onLog, port = 3000) {
     }
 
     function buildSyncSnapshot(forUser = null) {
-        const allUsers = Array.from(connectedUsers.values());
-        const visibleUsers = forUser
-            ? allUsers.filter((other) => canUserSeeUser(forUser, other))
-            : allUsers;
-        const visibleChannels = forUser
-            ? Array.from(customChannels.values()).filter((ch) => canUserSeeSide(forUser, ch.side || "blue"))
-            : Array.from(customChannels.values());
-        const visibleMainMessages = forUser
-            ? mainChannelMessages.filter((m) => canUserSeeSide(forUser, m.side || "blue")).slice(-HISTORY_SYNC_LIMIT)
-            : mainChannelMessages.slice(-HISTORY_SYNC_LIMIT);
-        const visibleSharedFiles = forUser
-            ? sharedFiles.filter((f) => canUserSeeSide(forUser, f.side || "blue")).slice(0, 200)
-            : sharedFiles.slice(0, 200);
-        const visibleOrders = forUser
-            ? orders.filter((o) => canUserSeeSide(forUser, o.side || "blue")).slice(0, 100)
-            : orders.slice(0, 100);
-        const visibleTasks = forUser
-            ? boardTasks.filter((t) => canUserSeeSide(forUser, t.side || "blue")).slice(0, 150)
-            : boardTasks.slice(0, 150);
-
         return {
-            users: visibleUsers,
-            channels: visibleChannels,
-            mainMessages: visibleMainMessages,
-            sharedFiles: visibleSharedFiles,
-            orders: visibleOrders,
-            boardTasks: visibleTasks,
+            users: Array.from(connectedUsers.values()),
+            channels: Array.from(customChannels.values()),
+            mainMessages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT),
+            sharedFiles: sharedFiles.slice(0, 200),
+            orders: orders.slice(0, 100),
+            boardTasks: boardTasks.slice(0, 150),
             directMessagesByPeerKey: forUser ? getDmHistoryForUser(forUser) : {}
         };
     }
 
-    function emitToSide(targetSide, eventName, payload, excludeSocketId = null) {
-        for (const [sockId, recipient] of connectedUsers.entries()) {
-            if (excludeSocketId && sockId === excludeSocketId) continue;
-            if (canUserSeeSide(recipient, targetSide)) {
-                io.to(sockId).emit(eventName, payload);
-            }
-        }
-    }
-
     function broadcastUsers() {
-        const allUsers = Array.from(connectedUsers.values());
-        for (const [sockId, viewer] of connectedUsers.entries()) {
-            const visible = allUsers.filter((other) => canUserSeeUser(viewer, other));
-            io.to(sockId).emit("users-update", visible);
-        }
-    }
-
-    function broadcastOrders() {
-        for (const [sockId, viewer] of connectedUsers.entries()) {
-            const visible = orders.filter((o) => canUserSeeSide(viewer, o.side || "blue")).slice(0, 100);
-            io.to(sockId).emit("orders-update", visible);
-        }
-    }
-
-    function broadcastTasks() {
-        for (const [sockId, viewer] of connectedUsers.entries()) {
-            const visible = boardTasks.filter((t) => canUserSeeSide(viewer, t.side || "blue")).slice(0, 150);
-            io.to(sockId).emit("tasks-update", visible);
-        }
-    }
-
-    function broadcastSyncStateAll() {
-        for (const [sockId, viewer] of connectedUsers.entries()) {
-            const snap = buildSyncSnapshot(viewer);
-            io.to(sockId).emit("sync-state", snap);
-            io.to(sockId).emit("users-update", snap.users);
-        }
+        io.emit("users-update", Array.from(connectedUsers.values()));
     }
 
     io.on("connection", (socket) => {
@@ -966,8 +853,6 @@ function startServer(onLog, port = 3000) {
                     adAccount: authResult.upn,
                     role: authResult.role,
                     roleLabel: authResult.roleLabel,
-                    side: authResult.side || "blue",
-                    sideLabel: authResult.sideLabel || SIDE_LABELS[authResult.side || "blue"] || "PLAVI",
                     availability: "active",
                     ip: clientIp,
                     joinedChannelId: userData.joinedChannelId ?? null,
@@ -987,8 +872,6 @@ function startServer(onLog, port = 3000) {
                 socket.emit("auth-success", {
                     role: user.role,
                     roleLabel: user.roleLabel,
-                    side: user.side,
-                    sideLabel: user.sideLabel,
                     adAccount: user.adAccount,
                     sessionToken,
                     users: snapshot.users,
@@ -1002,19 +885,19 @@ function startServer(onLog, port = 3000) {
 
                 emitLog(
                     "PRIJAVA",
-                    `${user.rank} ${user.name} (${user.unit}) [${user.roleLabel} • ${user.sideLabel}] prijavljen (${AUTH_MODE.toUpperCase()}, IP: ${clientIp}).`,
+                    `${user.rank} ${user.name} (${user.unit}) [${user.roleLabel}] prijavljen (${AUTH_MODE.toUpperCase()}, IP: ${clientIp}).`,
                     "success",
                     "user-join"
                 );
 
-                snapshot.channels.forEach((ch) => {
+                customChannels.forEach((ch) => {
                     socket.emit("channel-created", ch);
                 });
 
-                if (snapshot.mainMessages.length > 0) {
+                if (mainChannelMessages.length > 0) {
                     socket.emit("history-sync", {
                         channelId: "glavni-kanal",
-                        messages: snapshot.mainMessages
+                        messages: mainChannelMessages.slice(-HISTORY_SYNC_LIMIT)
                     });
                 }
 
@@ -1055,7 +938,6 @@ function startServer(onLog, port = 3000) {
                     ? "Glavni operativni kanal"
                     : (validCh ? customChannels.get(validCh)?.name || validCh : null);
 
-            const resumedSide = normalizeSide(saved.side, saved.role === "admin" ? "excon" : "blue");
             const resumedUser = {
                 id: saved.id,
                 username: saved.username || String(saved.name || "").toLowerCase().replace(/\s+/g, "."),
@@ -1065,21 +947,11 @@ function startServer(onLog, port = 3000) {
                 adAccount: saved.adAccount,
                 role: saved.role,
                 roleLabel: saved.roleLabel,
-                side: resumedSide,
-                sideLabel: saved.sideLabel || SIDE_LABELS[resumedSide] || "PLAVI",
                 availability: payload?.availability || saved.availability || "active",
                 ip: clientIp,
                 joinedChannelId: validCh,
                 joinedChannelName: validChName
             };
-
-            if (validCh && validCh !== "glavni-kanal") {
-                const targetCh = customChannels.get(validCh);
-                if (targetCh && !canUserSeeSide(resumedUser, targetCh.side || "blue")) {
-                    resumedUser.joinedChannelId = null;
-                    resumedUser.joinedChannelName = null;
-                }
-            }
 
             removeDuplicateUserSockets(resumedUser.id, socket.id);
             connectedUsers.set(socket.id, resumedUser);
@@ -1088,9 +960,7 @@ function startServer(onLog, port = 3000) {
 
             const snapshot = buildSyncSnapshot(resumedUser);
             socket.emit("session-resumed", {
-                side: resumedUser.side,
-                sideLabel: resumedUser.sideLabel,
-                joinedChannelId: resumedUser.joinedChannelId,
+                joinedChannelId: validCh,
                 users: snapshot.users,
                 channels: snapshot.channels,
                 mainMessages: snapshot.mainMessages,
@@ -1178,14 +1048,11 @@ function startServer(onLog, port = 3000) {
                     ? "Svi operateri"
                     : String(payload?.targetLabel || targetUserKey).trim().slice(0, 100);
 
-            const orderSide = resolveSideForCreator(current, payload?.side, "all");
             const order = {
                 id: `ord-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
                 title: title.slice(0, 120),
                 priority,
                 text: text.slice(0, 1500),
-                side: orderSide,
-                sideLabel: SIDE_LABELS[orderSide] || "PLAVI",
                 targetUserKey,
                 targetLabel,
                 author: `${current.rank} ${current.name}`.trim(),
@@ -1200,8 +1067,8 @@ function startServer(onLog, port = 3000) {
             orders.unshift(order);
             if (orders.length > 100) orders.length = 100;
             saveStateSnapshot(false);
-            broadcastOrders();
-            emitLog("ZAPOVIJED", `[${order.sideLabel}] [${priority.toUpperCase()}] ${order.author} → ${targetLabel}: "${order.title}"`, priority === "hitno" ? "warn" : "info");
+            io.emit("orders-update", orders);
+            emitLog("ZAPOVIJED", `[${priority.toUpperCase()}] ${order.author} → ${targetLabel}: "${order.title}"`, priority === "hitno" ? "warn" : "info");
         });
 
         socket.on("ack-order", (payload) => {
@@ -1209,7 +1076,7 @@ function startServer(onLog, port = 3000) {
             const orderId = String(payload?.orderId || "").trim();
             if (!current || !orderId) return;
             const target = orders.find((o) => o.id === orderId);
-            if (!target || !canUserSeeSide(current, target.side || "blue")) return;
+            if (!target) return;
             const myKey = getUserKey(current);
 
             if (!Array.isArray(target.acks)) target.acks = [];
@@ -1225,12 +1092,12 @@ function startServer(onLog, port = 3000) {
                     time: nowTime()
                 });
                 saveStateSnapshot(false);
-                broadcastOrders();
+                io.emit("orders-update", orders);
                 emitLog("ACK", `${current.rank} ${current.name} označio da je upoznat sa zapovijedi: "${target.title}".`, "success");
             } else if (!wantsChecked && existingIdx !== -1) {
                 target.acks.splice(existingIdx, 1);
                 saveStateSnapshot(false);
-                broadcastOrders();
+                io.emit("orders-update", orders);
             }
         });
 
@@ -1244,13 +1111,9 @@ function startServer(onLog, port = 3000) {
             }
             const idx = orders.findIndex((o) => o.id === orderId);
             if (idx === -1) return;
-            if (!canUserSeeSide(current, orders[idx].side || "blue")) {
-                socket.emit("permission-denied", { message: "Nemate pristup zapovijedima druge strane." });
-                return;
-            }
             const removed = orders.splice(idx, 1)[0];
             saveStateSnapshot(false);
-            broadcastOrders();
+            io.emit("orders-update", orders);
             emitLog("ZAPOVIJED", `${current.name} uklonio zapovijed "${removed.title}".`, "warn");
         });
 
@@ -1262,15 +1125,12 @@ function startServer(onLog, port = 3000) {
             const priorityRaw = String(payload?.priority || "normal").toLowerCase();
             const priority = ["high", "normal", "low"].includes(priorityRaw) ? priorityRaw : "normal";
             const assignee = String(payload?.assignee || "").trim().slice(0, 80);
-            const taskSide = resolveSideForCreator(current, payload?.side, "all");
 
             const task = {
                 id: `tsk-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
                 title: title.slice(0, 200),
                 priority,
                 assignee,
-                side: taskSide,
-                sideLabel: SIDE_LABELS[taskSide] || "PLAVI",
                 author: `${current.rank} ${current.name}`.trim(),
                 authorKey: getUserKey(current),
                 createdAt: nowTime(),
@@ -1281,8 +1141,8 @@ function startServer(onLog, port = 3000) {
             boardTasks.unshift(task);
             if (boardTasks.length > 150) boardTasks.length = 150;
             saveStateSnapshot(false);
-            broadcastTasks();
-            emitLog("PLOČA", `[${task.sideLabel}] ${task.author} dodao zadaću: "${task.title}".`, "info");
+            io.emit("tasks-update", boardTasks);
+            emitLog("PLOČA", `${task.author} dodao zadaću: "${task.title}".`, "info");
         });
 
         socket.on("toggle-task", (payload) => {
@@ -1290,7 +1150,7 @@ function startServer(onLog, port = 3000) {
             const taskId = String(payload?.taskId || "").trim();
             if (!current || !taskId) return;
             const task = boardTasks.find((t) => t.id === taskId);
-            if (!task || !canUserSeeSide(current, task.side || "blue")) return;
+            if (!task) return;
             task.done = !task.done;
             if (task.done) {
                 task.doneBy = `${current.rank} ${current.name}`.trim();
@@ -1300,7 +1160,7 @@ function startServer(onLog, port = 3000) {
                 task.doneAt = "";
             }
             saveStateSnapshot(false);
-            broadcastTasks();
+            io.emit("tasks-update", boardTasks);
         });
 
         socket.on("delete-task", (payload) => {
@@ -1310,7 +1170,6 @@ function startServer(onLog, port = 3000) {
             const idx = boardTasks.findIndex((t) => t.id === taskId);
             if (idx === -1) return;
             const task = boardTasks[idx];
-            if (!canUserSeeSide(current, task.side || "blue")) return;
             const canDel = current.role === "admin" || current.role === "commander" || task.authorKey === getUserKey(current);
             if (!canDel) {
                 socket.emit("permission-denied", { message: "Možete obrisati samo vlastite zadaće." });
@@ -1318,7 +1177,7 @@ function startServer(onLog, port = 3000) {
             }
             boardTasks.splice(idx, 1);
             saveStateSnapshot(false);
-            broadcastTasks();
+            io.emit("tasks-update", boardTasks);
         });
 
         socket.on("join-channel", (payload) => {
@@ -1327,11 +1186,6 @@ function startServer(onLog, port = 3000) {
             if (!current) return;
 
             const targetCh = customChannels.get(payload.channelId);
-            if (targetCh && !canUserSeeSide(current, targetCh.side || "blue")) {
-                emitLog("SIGURNOST", `Odbijen pristup kanalu "${targetCh.name}" (${current.name} je suprotna strana).`, "warn");
-                socket.emit("permission-denied", { message: "Nemate pristup kanalu suprotne strane." });
-                return;
-            }
             if (targetCh && targetCh.isPrivate) {
                 const expectedPin = normalizeServerPin(targetCh.pin, true);
                 const providedPin = String(payload.pin ?? "").trim();
@@ -1357,8 +1211,7 @@ function startServer(onLog, port = 3000) {
             }
             saveSessions();
 
-            const joinSide = targetCh ? (targetCh.side || "blue") : (current.side === "excon" ? "all" : current.side);
-            emitToSide(joinSide, "channel-member-joined", {
+            io.emit("channel-member-joined", {
                 channelId: payload.channelId,
                 user: {
                     ...current,
@@ -1423,11 +1276,8 @@ function startServer(onLog, port = 3000) {
             }
 
             const isPrivate = Boolean(chData.isPrivate);
-            const chSide = resolveSideForCreator(current, chData.side, "blue");
             const channelRecord = {
                 ...chData,
-                side: chSide,
-                sideLabel: SIDE_LABELS[chSide] || "PLAVI",
                 isPrivate,
                 pin: normalizeServerPin(chData.pin, isPrivate),
                 createdBy: current.id,
@@ -1436,10 +1286,10 @@ function startServer(onLog, port = 3000) {
             customChannels.set(chData.id, channelRecord);
             saveStateSnapshot(false);
 
-            emitToSide(chSide, "channel-created", channelRecord);
+            io.emit("channel-created", channelRecord);
             emitLog(
                 "KANAL",
-                `[${channelRecord.sideLabel}] ${current.name} kreirao kanal: "${chData.name}"${isPrivate ? " (PRIVATE)" : ""}.`,
+                `${current.name} kreirao kanal: "${chData.name}"${isPrivate ? " (PRIVATE)" : ""}.`,
                 "channel",
                 "channel-create"
             );
@@ -1454,9 +1304,7 @@ function startServer(onLog, port = 3000) {
 
             const canEdit =
                 current.role === "admin" ||
-                (current.role === "commander" &&
-                    canUserSeeSide(current, existing.side || "blue") &&
-                    (!existing.createdBy || existing.createdBy === current.id));
+                (current.role === "commander" && (!existing.createdBy || existing.createdBy === current.id));
 
             if (!canEdit) {
                 emitLog("SIGURNOST", `Odbijeno uređivanje kanala "${existing.name}" (${current.name} nema ovlasti).`, "warn");
@@ -1465,18 +1313,13 @@ function startServer(onLog, port = 3000) {
             }
 
             const prevPin = normalizeServerPin(existing.pin, existing.isPrivate);
-            const prevSide = existing.side || "blue";
-            const nextSide = current.side === "excon" && chData.side ? resolveSideForCreator(current, chData.side, prevSide) : prevSide;
             const nextPrivate = Boolean(chData.isPrivate);
             const nextPin = normalizeServerPin(chData.pin !== undefined ? chData.pin : prevPin, nextPrivate);
             const pinChanged = nextPrivate && prevPin !== nextPin;
-            const sideChanged = prevSide !== nextSide;
 
             const updated = {
                 ...existing,
                 id: targetId,
-                side: nextSide,
-                sideLabel: SIDE_LABELS[nextSide] || "PLAVI",
                 name: chData.name || existing.name,
                 description: chData.description || existing.description,
                 isPrivate: nextPrivate,
@@ -1485,12 +1328,10 @@ function startServer(onLog, port = 3000) {
 
             customChannels.set(targetId, updated);
 
-            if (pinChanged || sideChanged) {
+            if (pinChanged) {
                 let changedUsers = false;
                 for (const [sockId, u] of connectedUsers.entries()) {
-                    const kickForPin = pinChanged && u.joinedChannelId === updated.id && u.id !== current.id;
-                    const kickForSide = sideChanged && u.joinedChannelId === updated.id && !canUserSeeSide(u, nextSide);
-                    if (kickForPin || kickForSide) {
+                    if (u.joinedChannelId === updated.id && u.id !== current.id) {
                         u.joinedChannelId = null;
                         u.joinedChannelName = null;
                         connectedUsers.set(sockId, u);
@@ -1501,14 +1342,10 @@ function startServer(onLog, port = 3000) {
             }
 
             saveStateSnapshot(false);
-            if (sideChanged) {
-                broadcastSyncStateAll();
-            } else {
-                emitToSide(nextSide, "channel-updated", updated);
-            }
+            io.emit("channel-updated", updated);
             emitLog(
                 "KANAL",
-                `[${updated.sideLabel}] ${current.name} ažurirao kanal "${updated.name}" (${updated.isPrivate ? "PRIVATE" : "JAVNI"}).`,
+                `${current.name} ažurirao kanal "${updated.name}" (${updated.isPrivate ? "PRIVATE" : "JAVNI"}).`,
                 "channel"
             );
         });
@@ -1522,9 +1359,7 @@ function startServer(onLog, port = 3000) {
 
             const canDelete =
                 current.role === "admin" ||
-                (current.role === "commander" &&
-                    canUserSeeSide(current, ch.side || "blue") &&
-                    (!ch.createdBy || ch.createdBy === current.id));
+                (current.role === "commander" && (!ch.createdBy || ch.createdBy === current.id));
 
             if (!canDelete) {
                 emitLog("SIGURNOST", `Odbijeno brisanje kanala "${ch.name}" (${current.name} nema ovlasti).`, "warn");
@@ -1540,12 +1375,11 @@ function startServer(onLog, port = 3000) {
                 }
             }
 
-            const delSide = ch.side || "blue";
             customChannels.delete(targetId);
             saveStateSnapshot(false);
-            emitToSide(delSide, "channel-deleted", { channelId: targetId });
+            io.emit("channel-deleted", { channelId: targetId });
             broadcastUsers();
-            emitLog("KANAL", `[${SIDE_LABELS[delSide] || "PLAVI"}] ${current.name} obrisao kanal "${ch.name}".`, "warn");
+            emitLog("KANAL", `${current.name} obrisao kanal "${ch.name}".`, "warn");
         });
 
         socket.on("kick-user", (payload) => {
@@ -1571,62 +1405,28 @@ function startServer(onLog, port = 3000) {
             const current = connectedUsers.get(socket.id);
             if (!current) return;
 
-            const normalizedFile = externalizeFileAttachment(msg.file);
-            let targetSide = current.side === "excon" ? resolveSideForCreator(current, msg.side, "all") : current.side;
-            let dmPairKey = null;
-            let peerSocketId = null;
-            let peerUser = null;
-
-            if (msg.isPrivateDm) {
-                for (const [sockId, u] of connectedUsers.entries()) {
-                    if (u.id === msg.toUserId) {
-                        peerUser = u;
-                        peerSocketId = sockId;
-                        break;
-                    }
-                }
-                if (peerUser && !canUserSeeUser(current, peerUser)) {
-                    socket.emit("permission-denied", { message: "Privatne poruke prema suprotnoj strani nisu dopuštene." });
-                    return;
-                }
-                targetSide = current.side === "excon" ? (peerUser?.side || "all") : current.side;
-            } else {
-                const targetChId = msg.channelId || "glavni-kanal";
-                if (targetChId !== "glavni-kanal") {
-                    const targetCh = customChannels.get(targetChId);
-                    if (!targetCh || !canUserSeeSide(current, targetCh.side || "blue")) {
-                        socket.emit("permission-denied", { message: "Nemate pristup slanju poruka u ovaj kanal." });
-                        return;
-                    }
-                    targetSide = targetCh.side || "blue";
-                }
-            }
-
             totalMessages += 1;
 
-            const outboundMsg = {
-                ...msg,
-                side: targetSide,
-                ...(normalizedFile ? { file: normalizedFile } : {})
-            };
-
-            if (msg.isPrivateDm) {
-                if (peerSocketId) {
-                    io.to(peerSocketId).emit("chat-message", outboundMsg);
-                }
-            } else {
-                emitToSide(targetSide, "chat-message", outboundMsg, socket.id);
-            }
+            const normalizedFile = externalizeFileAttachment(msg.file);
+            const outboundMsg = normalizedFile ? { ...msg, file: normalizedFile } : msg;
+            socket.broadcast.emit("chat-message", outboundMsg);
 
             const storedMsg = {
                 author: `${current.rank} ${current.name}`.trim(),
                 time: msg.time || nowTime(),
                 text: msg.text || "",
-                side: targetSide,
                 file: normalizedFile
             };
 
+            let dmPairKey = null;
             if (msg.isPrivateDm) {
+                let peerUser = null;
+                for (const u of connectedUsers.values()) {
+                    if (u.id === msg.toUserId) {
+                        peerUser = u;
+                        break;
+                    }
+                }
                 const senderKey = getUserKey(current);
                 const peerKey = peerUser ? getUserKey(peerUser) : getUserKey(msg.toUserName || msg.toUserId);
                 if (senderKey && peerKey) {
@@ -1642,7 +1442,6 @@ function startServer(onLog, port = 3000) {
             if (normalizedFile) {
                 registerServerSharedFile({
                     ...normalizedFile,
-                    side: targetSide,
                     sender: normalizedFile.sender || storedMsg.author,
                     time: normalizedFile.time || storedMsg.time,
                     channelName:
@@ -1659,7 +1458,6 @@ function startServer(onLog, port = 3000) {
                 savedAt: new Date().toISOString(),
                 date: nowDateStamp(),
                 time: storedMsg.time,
-                side: targetSide,
                 isPrivateDm: Boolean(msg.isPrivateDm),
                 toUserId: msg.toUserId || null,
                 dmPairKey,
@@ -1673,7 +1471,7 @@ function startServer(onLog, port = 3000) {
 
             if (msg.isPrivateDm) {
                 saveStateSnapshot(false);
-                emitLog("PORUKA", `[${SIDE_LABELS[targetSide] || "PLAVI"}] [PRIVATNO] ${current.rank} ${current.name} → korisnik`, "message", "chat");
+                emitLog("PORUKA", `[PRIVATNO] ${current.rank} ${current.name} → korisnik`, "message", "chat");
             } else {
                 const targetChId = msg.channelId || "glavni-kanal";
                 const chName =
@@ -1690,7 +1488,7 @@ function startServer(onLog, port = 3000) {
                 }
 
                 saveStateSnapshot(false);
-                emitLog("PORUKA", `[${SIDE_LABELS[targetSide] || "PLAVI"}] ${current.rank} ${current.name} → ${chName}`, "message", "chat");
+                emitLog("PORUKA", `${current.rank} ${current.name} → ${chName}`, "message", "chat");
             }
         });
 
