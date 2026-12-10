@@ -1992,6 +1992,10 @@ body.tcc-dark .tcc-ack-chip.pending {
     flex-wrap: nowrap;
 }
 
+.tcc-map-header .tcc-channel-header-tools button {
+    white-space: nowrap;
+}
+
 .tcc-map-count-pill {
     display: inline-flex;
     align-items: center;
@@ -2295,11 +2299,18 @@ body.tcc-dark .tcc-map-3d-bar {
     justify-content: space-between;
     gap: 10px;
     padding: 4px 12px;
-    background: rgba(15, 23, 42, 0.82);
+    background: rgba(15, 23, 42, 0.84);
     color: #e2e8f0;
     font-size: 0.69rem;
     pointer-events: none;
     z-index: 4;
+}
+
+#mapToolHint {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .tcc-map-status-bar strong {

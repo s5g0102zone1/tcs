@@ -1371,7 +1371,7 @@
 
             ctx.save();
             const bx = 14;
-            const by = mapState.cssH - 34;
+            const by = mapState.cssH - 42;
             ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.82)" : "rgba(255, 255, 255, 0.88)";
             ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.28)" : "rgba(15, 23, 42, 0.16)";
             ctx.lineWidth = 1;
@@ -1428,13 +1428,6 @@
             ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
             ctx.textAlign = "center";
             ctx.fillText("N", nx, ny + 3);
-
-            if (mapState.is3D) {
-                ctx.font = "700 9px Consolas, monospace";
-                ctx.fillStyle = dark ? "#4ade80" : "#15803d";
-                ctx.textAlign = "right";
-                ctx.fillText(`3D • Nagib ${Math.round(mapState.pitchDeg)}° • Rot ${Math.round(((mapState.yawDeg % 360) + 360) % 360)}°`, mapState.cssW - 52, 31);
-            }
             ctx.restore();
         }
 
