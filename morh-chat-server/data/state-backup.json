@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T12:01:43.256Z",
+  "savedAt": "2026-12-10T12:02:56.119Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -847,9 +847,43 @@
         "scale": 1,
         "showHeading": false,
         "altitudeM": 0
+      },
+      {
+        "id": "map-1796904165883-25971",
+        "kind": "line",
+        "affiliation": "friendly",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "13:02:56",
+        "updatedAt": "2026-12-10T12:02:56.118Z",
+        "points": [
+          [
+            15.46283,
+            45.11571
+          ],
+          [
+            15.45502,
+            45.07864
+          ],
+          [
+            15.4921,
+            45.06675
+          ],
+          [
+            15.53364,
+            45.07597
+          ],
+          [
+            15.54256,
+            45.11283
+          ]
+        ]
       }
     ],
     "allowAllEdit": true,
-    "updatedAt": "2026-12-10T10:58:05.111Z"
+    "updatedAt": "2026-12-10T12:02:56.118Z"
   }
 }
