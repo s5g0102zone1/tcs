@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-10T15:28:27.603Z",
+  "savedAt": "2026-12-10T15:30:36.458Z",
   "totalMessages": 31,
   "mainChannelMessages": [
     {
@@ -400,20 +400,7 @@
     }
   ],
   "orders": [],
-  "boardTasks": [
-    {
-      "id": "tsk-1796897602624-9e4e91",
-      "title": "sdfsdfsdf",
-      "priority": "high",
-      "assignee": "sdfsdfdsf",
-      "author": "Pozornik Silvio Gajdek",
-      "authorKey": "silvio.gajdek",
-      "createdAt": "11:13:22",
-      "done": true,
-      "doneBy": "Pozornik Silvio Gajdek",
-      "doneAt": "11:13:28"
-    }
-  ],
+  "boardTasks": [],
   "sitreps": [
     {
       "id": "sit-1796898737893-c3d7a0",
