@@ -3113,5 +3113,81 @@ body.tcc-dark .tcc-sitrep-target-pill {
     padding: 10px 6px;
 }
 
+/* ==================== IZDVOJENI PROZOR TAKTIČKE KARTE (POP-OUT) ==================== */
+.tcc-map-popout-btn {
+    border-color: rgba(34, 197, 94, 0.45) !important;
+    background: rgba(22, 163, 74, 0.12) !important;
+    color: #15803d !important;
+    font-weight: 700 !important;
+}
+
+body.tcc-dark .tcc-map-popout-btn {
+    color: #86efac !important;
+    background: rgba(34, 197, 94, 0.2) !important;
+}
+
+.tcc-map-popout-btn.is-open {
+    background: var(--tcc-accent) !important;
+    border-color: var(--tcc-accent) !important;
+    color: #ffffff !important;
+}
+
+body.tcc-popout-body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--tcc-bg);
+    color: var(--tcc-text);
+    display: flex;
+    flex-direction: column;
+}
+
+.tcc-popout-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--tcc-surface);
+}
+
+.tcc-popout-shell .tcc-view.tcc-map-view {
+    display: flex !important;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+}
+
+.tcc-popout-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+    vertical-align: middle;
+}
+
+body.tcc-dark .tcc-popout-sync-pill {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+}
+
+.tcc-popout-sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+}
+
+
 
 

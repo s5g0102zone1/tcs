@@ -1130,8 +1130,7 @@
             const perms = getPermissions();
             const permBtn = document.getElementById("mapTogglePermBtn");
             if (permBtn) {
-                permBtn.style.display = perms.isCommanderOrAdmin ? "inline-flex" : "none";
-                permBtn.textContent = mapState.allowAllEdit ? "🔓 Uređuju: Svi" : "🔒 Samo ADM/ZAP";
+                permBtn.style.display = "none";
             }
             const readOnlyPill = document.getElementById("mapReadOnlyBadge");
             if (readOnlyPill) readOnlyPill.style.display = !perms.canEdit ? "inline-flex" : "none";
@@ -1546,6 +1545,47 @@
             },
             onThemeChange() {
                 mgrsGridLayer._redraw();
+            },
+            getViewState() {
+                const c = map.getCenter();
+                return {
+                    center: [c.lat, c.lng],
+                    zoom: map.getZoom(),
+                    baseStyle: mapState.baseStyle,
+                    layers: {
+                        mgrs: Boolean(document.getElementById("layerMgrsGridChk")?.checked),
+                        military: Boolean(document.getElementById("layerMilitaryChk")?.checked),
+                        counties: Boolean(document.getElementById("layerCountiesChk")?.checked)
+                    }
+                };
+            },
+            applyViewState(vs) {
+                if (!vs || typeof vs !== "object") return;
+                if (vs.baseStyle && MAP_STYLES[vs.baseStyle] && vs.baseStyle !== mapState.baseStyle) {
+                    setBaseStyle(vs.baseStyle);
+                }
+                if (vs.layers && typeof vs.layers === "object") {
+                    const mgrsEl = document.getElementById("layerMgrsGridChk");
+                    const milEl = document.getElementById("layerMilitaryChk");
+                    const cntEl = document.getElementById("layerCountiesChk");
+                    if (mgrsEl && typeof vs.layers.mgrs === "boolean" && mgrsEl.checked !== vs.layers.mgrs) {
+                        mgrsEl.checked = vs.layers.mgrs;
+                        mgrsEl.dispatchEvent(new Event("change"));
+                    }
+                    if (milEl && typeof vs.layers.military === "boolean" && milEl.checked !== vs.layers.military) {
+                        milEl.checked = vs.layers.military;
+                        milEl.dispatchEvent(new Event("change"));
+                    }
+                    if (cntEl && typeof vs.layers.counties === "boolean" && cntEl.checked !== vs.layers.counties) {
+                        cntEl.checked = vs.layers.counties;
+                        cntEl.dispatchEvent(new Event("change"));
+                    }
+                }
+                if (Array.isArray(vs.center) && vs.center.length === 2 && Number.isFinite(vs.zoom)) {
+                    map.setView(vs.center, vs.zoom, { animate: false });
+                    syncZoomUI();
+                    mgrsGridLayer._redraw();
+                }
             }
         };
     }
