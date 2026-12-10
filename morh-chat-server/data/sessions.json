@@ -28,5 +28,20 @@
     "joinedChannelName": "LS3",
     "token": "059a5f33d033c4f1b305251a425446cb6c72cfe2784d7f79",
     "expiresAt": 1796946875222
+  },
+  {
+    "id": "self-1796860847430-5qaqqn",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "0f8d4fc5a0a7297f3921346debea3c6bf2d9eac6b0aa9bf9",
+    "expiresAt": 1796947247747
   }
 ]
