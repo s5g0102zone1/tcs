@@ -1,0 +1,889 @@
+{
+  "savedAt": "2026-12-10T13:56:43.391Z",
+  "totalMessages": 31,
+  "mainChannelMessages": [
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "00:01",
+      "text": "Priložen dokument: Snimka zaslona 2026-12-08 212900.png",
+      "file": {
+        "name": "Snimka zaslona 2026-12-08 212900.png",
+        "sizeLabel": "355 KB • Kriptirano",
+        "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "00:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "text": "Snimka taktičke karte RH (0 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-10-01-05.png",
+        "sizeLabel": "278 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "10:01",
+        "channelName": "Glavni operativni kanal"
+      }
+    },
+    {
+      "author": "Pozornik Silvio Gajdek",
+      "time": "10:45",
+      "text": "Snimka taktičke karte RH (18 oznaka)",
+      "file": {
+        "name": "Takticka-Karta-RH-10-45-38.png",
+        "sizeLabel": "2566 KB • Pohranjeno na serveru",
+        "url": "http://localhost:3000/uploads/1796895938556-c608383c-Takticka-Karta-RH-10-45-38.png",
+        "sender": "Pozornik Silvio Gajdek",
+        "time": "10:45",
+        "channelName": "Glavni operativni kanal"
+      }
+    }
+  ],
+  "channelGroups": [],
+  "customChannels": [
+    {
+      "id": "ch-1796770569795",
+      "name": "S1",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770289735",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "16:33",
+          "text": "Priložen dokument: icon.ico",
+          "file": {
+            "name": "icon.ico",
+            "sizeLabel": "522 KB • Kriptirano",
+            "url": "blob:file:///e9d7af71-f163-4b7e-a5b5-b4630eea2718",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "16:33",
+            "channelName": "LS1"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "17:52",
+          "text": "Priložen dokument: Code_Generated_Image.png",
+          "file": {
+            "name": "Code_Generated_Image.png",
+            "sizeLabel": "70 KB • Kriptirano",
+            "url": "blob:file:///a7658b6a-834f-4ab5-8c1e-14a144bde919",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "17:52",
+            "channelName": "LS1"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "17:59",
+          "text": "Priložen dokument: icon (1).ico",
+          "file": {
+            "name": "icon (1).ico",
+            "sizeLabel": "264 KB • Kriptirano",
+            "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "17:59",
+            "channelName": "LS1"
+          }
+        }
+      ],
+      "pin": "1234",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770674996",
+      "name": "S2",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:02",
+          "text": "Priložen dokument: Snimka zaslona 2026-12-08 212900.png",
+          "file": {
+            "name": "Snimka zaslona 2026-12-08 212900.png",
+            "sizeLabel": "355 KB • Kriptirano",
+            "url": "blob:file:///78a46290-2616-4747-b36e-4228a2a56db0",
+            "sender": "Pozornik Silvio Gajdek",
+            "time": "00:02",
+            "channelName": "LS2"
+          }
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:12",
+          "text": "dfsdfdsfdsffds",
+          "file": null
+        }
+      ],
+      "pin": "3333",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770677750",
+      "name": "S6",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": true,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:03",
+          "text": "test",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:48",
+          "text": "asdasdas",
+          "file": null
+        },
+        {
+          "author": "Stožerni narednik Igor Micovski",
+          "time": "00:49",
+          "text": "asdasdads",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "11:12",
+          "text": "[SITREP 11:12] • Veza: sadfsadfsad • Ljudstvo: sadfasdfasdf • Tehnika: asdfasdfasdf • Napomena: asdfasdfsadf",
+          "file": null
+        }
+      ],
+      "pin": "5555",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770679715",
+      "name": "LS4",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770681545",
+      "name": "LS5",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770687042",
+      "name": "LS6",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770689307",
+      "name": "LS7",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [
+        {
+          "author": "Nadnarednik Igor Micovski",
+          "time": "00:06",
+          "text": "trewasdasdas",
+          "file": null
+        },
+        {
+          "author": "Pozornik Silvio Gajdek",
+          "time": "00:09",
+          "text": "fasdfasdf",
+          "file": null
+        }
+      ],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770693589",
+      "name": "LS8",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770696980",
+      "name": "1MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770699040",
+      "name": "2MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770701290",
+      "name": "3MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770703408",
+      "name": "4MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770705250",
+      "name": "5MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770707204",
+      "name": "6MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770709075",
+      "name": "7MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    },
+    {
+      "id": "ch-1796770711395",
+      "name": "8MB",
+      "description": "Operativni kanal • AES-256-GCM",
+      "isPrivate": false,
+      "createdBy": "self-1796770661296",
+      "messages": [],
+      "pin": "",
+      "groupId": null
+    }
+  ],
+  "directMessages": {
+    "igor.micovski::silvio.gajdek": [
+      {
+        "author": "Nadnarednik Igor Micovski",
+        "time": "01:04",
+        "text": "test1",
+        "file": null
+      }
+    ]
+  },
+  "sharedFiles": [
+    {
+      "name": "Takticka-Karta-RH-10-45-38.png",
+      "sizeLabel": "2566 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796895938556-c608383c-Takticka-Karta-RH-10-45-38.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "10:45",
+      "channelName": "Glavni operativni kanal"
+    },
+    {
+      "name": "Takticka-Karta-RH-10-01-05.png",
+      "sizeLabel": "278 KB • Pohranjeno na serveru",
+      "url": "http://localhost:3000/uploads/1796893266025-0e75dfab-Takticka-Karta-RH-10-01-05.png",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "10:01",
+      "channelName": "Glavni operativni kanal"
+    },
+    {
+      "name": "icon (1).ico",
+      "sizeLabel": "264 KB • Kriptirano",
+      "url": "blob:file:///cfe28b0d-e4cd-4a1e-a0e9-ae502a003097",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:59",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Code_Generated_Image.png",
+      "sizeLabel": "70 KB • Kriptirano",
+      "url": "blob:file:///a7658b6a-834f-4ab5-8c1e-14a144bde919",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "17:52",
+      "channelName": "LS1"
+    },
+    {
+      "name": "icon.ico",
+      "sizeLabel": "522 KB • Kriptirano",
+      "url": "blob:file:///e9d7af71-f163-4b7e-a5b5-b4630eea2718",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "16:33",
+      "channelName": "LS1"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///5f0c2cdb-ea5e-4046-b56f-28bce4a0983c",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:32",
+      "channelName": "Zapovjedna satnija (Izvidnica, Protuoklop, Vod veze)"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///78a46290-2616-4747-b36e-4228a2a56db0",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:02",
+      "channelName": "LS2"
+    },
+    {
+      "name": "Snimka zaslona 2026-12-08 212900.png",
+      "sizeLabel": "355 KB • Kriptirano",
+      "url": "blob:file:///f38b9436-9aee-4bf9-8a4c-bb33c9d70935",
+      "sender": "Pozornik Silvio Gajdek",
+      "time": "00:01",
+      "channelName": "Glavni operativni kanal"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1796899285289-3ff9d4",
+      "title": "dsafsadfsdaf",
+      "priority": "operativno",
+      "text": "asdfsadfasdfasdf",
+      "targetUserKey": "all",
+      "targetLabel": "Svi operateri",
+      "author": "Pozornik Silvio Gajdek",
+      "authorKey": "silvio.gajdek",
+      "authorRole": "ADMINISTRATOR",
+      "time": "11:41:25",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:41:25.289Z",
+      "acks": [
+        {
+          "userKey": "sven.čakarić",
+          "name": "Sven Čakarić",
+          "rank": "Desetnik",
+          "unit": "1.MB Tigrovi",
+          "time": "11:41:46"
+        }
+      ]
+    }
+  ],
+  "boardTasks": [
+    {
+      "id": "tsk-1796897602624-9e4e91",
+      "title": "sdfsdfsdf",
+      "priority": "high",
+      "assignee": "sdfsdfdsf",
+      "author": "Pozornik Silvio Gajdek",
+      "authorKey": "silvio.gajdek",
+      "createdAt": "11:13:22",
+      "done": true,
+      "doneBy": "Pozornik Silvio Gajdek",
+      "doneAt": "11:13:28"
+    }
+  ],
+  "sitreps": [
+    {
+      "id": "sit-1796898737893-c3d7a0",
+      "targetType": "user",
+      "targetKey": "silvio.gajdek",
+      "targetChannelId": "",
+      "targetLabel": "Pozornik Silvio Gajdek",
+      "comms": "asdasdsa",
+      "personnel": "asdasdasd",
+      "gear": "asdasdasdsa",
+      "notes": "asdasdasdasd",
+      "author": "Desetnik Sven Čakarić",
+      "authorUnit": "1.MB Tigrovi",
+      "authorKey": "sven.čakarić",
+      "time": "11:32:17",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T10:32:17.893Z"
+    }
+  ],
+  "tacticalMap": {
+    "items": [
+      {
+        "id": "map-1796895415640-65144",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "PJE",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:36:55",
+        "updatedAt": "2026-12-10T09:36:55.641Z",
+        "lon": 15.48557,
+        "lat": 45.10576,
+        "symbol": "infantry",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895424289-feba7",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "OKL",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:04",
+        "updatedAt": "2026-12-10T09:37:04.289Z",
+        "lon": 15.49098,
+        "lat": 45.10552,
+        "symbol": "armor",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895426454-6b751",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "VOZ",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:06",
+        "updatedAt": "2026-12-10T09:37:06.454Z",
+        "lon": 15.48055,
+        "lat": 45.10316,
+        "symbol": "vehicle",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895427960-7454f",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "ZRK",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:07",
+        "updatedAt": "2026-12-10T09:37:07.960Z",
+        "lon": 15.48673,
+        "lat": 45.10107,
+        "symbol": "heli",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895430228-e4a62",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "TOP",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "11:58:05",
+        "updatedAt": "2026-12-10T10:58:05.111Z",
+        "lon": 15.49351,
+        "lat": 45.1004,
+        "symbol": "artillery",
+        "echelon": "",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false,
+        "altitudeM": 0
+      },
+      {
+        "id": "map-1796895432442-36185",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "PZO",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:12",
+        "updatedAt": "2026-12-10T09:37:12.442Z",
+        "lon": 15.49759,
+        "lat": 45.10404,
+        "symbol": "airdef",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895434098-a8e4e",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "ZM",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:14",
+        "updatedAt": "2026-12-10T09:37:14.098Z",
+        "lon": 15.47871,
+        "lat": 45.10822,
+        "symbol": "hq",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895435690-d1f7a",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "IZV",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:15",
+        "updatedAt": "2026-12-10T09:37:15.690Z",
+        "lon": 15.49218,
+        "lat": 45.11058,
+        "symbol": "recon",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895437078-a0d15",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "LOG",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:43:03",
+        "updatedAt": "2026-12-10T09:43:03.299Z",
+        "lon": 15.50248,
+        "lat": 45.10964,
+        "symbol": "logistics",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": true
+      },
+      {
+        "id": "map-1796895438696-b27ab",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "SAN",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:49:06",
+        "updatedAt": "2026-12-10T09:49:06.063Z",
+        "lon": 15.50407,
+        "lat": 45.1007,
+        "symbol": "medical",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895440338-1cb07",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "KT",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:20",
+        "updatedAt": "2026-12-10T09:37:20.338Z",
+        "lon": 15.48493,
+        "lat": 45.11073,
+        "symbol": "checkpoint",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895441994-2ea44",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "ZAP",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:30",
+        "updatedAt": "2026-12-10T09:37:30.882Z",
+        "lon": 15.49639,
+        "lat": 45.10746,
+        "symbol": "hazard",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895463780-d2282",
+        "kind": "unit",
+        "affiliation": "hostile",
+        "label": "OKL",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:43",
+        "updatedAt": "2026-12-10T09:37:43.780Z",
+        "lon": 15.48441,
+        "lat": 45.10764,
+        "symbol": "armor",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895467670-6f8b6",
+        "kind": "unit",
+        "affiliation": "neutral",
+        "label": "VOZ",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:47",
+        "updatedAt": "2026-12-10T09:37:47.671Z",
+        "lon": 15.4978,
+        "lat": 45.10176,
+        "symbol": "vehicle",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895470726-1eaac",
+        "kind": "unit",
+        "affiliation": "unknown",
+        "label": "PZO",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:37:50",
+        "updatedAt": "2026-12-10T09:37:50.728Z",
+        "lon": 15.48939,
+        "lat": 45.10831,
+        "symbol": "airdef",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false
+      },
+      {
+        "id": "map-1796895481740-aebf5",
+        "kind": "line",
+        "affiliation": "unknown",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:38:04",
+        "updatedAt": "2026-12-10T09:38:04.853Z",
+        "points": [
+          [
+            15.47287,
+            45.1084
+          ],
+          [
+            15.48227,
+            45.09552
+          ],
+          [
+            15.51089,
+            45.09688
+          ],
+          [
+            15.51742,
+            45.11113
+          ],
+          [
+            15.49943,
+            45.11488
+          ],
+          [
+            15.47278,
+            45.1084
+          ]
+        ]
+      },
+      {
+        "id": "map-1796895491757-1aa14",
+        "kind": "zone",
+        "affiliation": "unknown",
+        "label": "Operativna zona",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "10:38:11",
+        "updatedAt": "2026-12-10T09:38:11.760Z",
+        "points": [
+          [
+            15.5057,
+            45.1057
+          ],
+          [
+            15.51355,
+            45.10891
+          ],
+          [
+            15.49531,
+            45.11258
+          ],
+          [
+            15.49566,
+            45.10579
+          ]
+        ]
+      },
+      {
+        "id": "map-1796895496348-49751",
+        "kind": "circle",
+        "affiliation": "unknown",
+        "label": "Zona djelovanja",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "13:03:19",
+        "updatedAt": "2026-12-10T12:03:19.307Z",
+        "lon": 15.49373,
+        "lat": 45.10479,
+        "radiusKm": 2.13
+      },
+      {
+        "id": "map-1796899772153-a1ba4",
+        "kind": "line",
+        "affiliation": "hostile",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "11:50:38",
+        "updatedAt": "2026-12-10T10:50:38.800Z",
+        "points": [
+          [
+            15.46309,
+            45.11607
+          ],
+          [
+            15.51973,
+            45.1269
+          ]
+        ]
+      },
+      {
+        "id": "map-1796900174103-05c5b",
+        "kind": "unit",
+        "affiliation": "friendly",
+        "label": "Izvidnica Tigrovi",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "11:57:50",
+        "updatedAt": "2026-12-10T10:57:50.945Z",
+        "lon": 15.49016,
+        "lat": 45.10255,
+        "symbol": "checkpoint",
+        "echelon": "",
+        "rotation": 0,
+        "scale": 1,
+        "showHeading": false,
+        "altitudeM": 0
+      },
+      {
+        "id": "map-1796904165883-25971",
+        "kind": "line",
+        "affiliation": "friendly",
+        "label": "Linija",
+        "notes": "",
+        "dashed": false,
+        "author": "Pozornik Silvio Gajdek",
+        "authorKey": "silvio.gajdek",
+        "time": "13:02:56",
+        "updatedAt": "2026-12-10T12:02:56.118Z",
+        "points": [
+          [
+            15.46283,
+            45.11571
+          ],
+          [
+            15.45502,
+            45.07864
+          ],
+          [
+            15.4921,
+            45.06675
+          ],
+          [
+            15.53364,
+            45.07597
+          ],
+          [
+            15.54256,
+            45.11283
+          ]
+        ]
+      }
+    ],
+    "allowAllEdit": true,
+    "updatedAt": "2026-12-10T12:03:19.307Z"
+  }
+}
