@@ -267,24 +267,28 @@
             height: 60px;
             background: var(--bg-surface);
             border-bottom: 1px solid var(--border);
-            padding: 0 22px;
+            padding: 0 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 8px;
             flex-shrink: 0;
         }
 
         .srv-topbar-left {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .srv-topbar-left h2 {
             font-family: "Plus Jakarta Sans", sans-serif;
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .srv-topbar-badge {
@@ -301,32 +305,36 @@
         .srv-topbar-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
         .srv-clock {
             font-family: Consolas, monospace;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-weight: 700;
-            padding: 6px 12px;
+            padding: 5px 9px;
             border-radius: 999px;
             background: var(--bg-soft);
             border: 1px solid var(--border);
             color: var(--text);
+            white-space: nowrap;
         }
 
         .srv-theme-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            height: 34px;
-            padding: 0 13px;
+            gap: 5px;
+            height: 31px;
+            padding: 0 10px;
             border-radius: 999px;
             border: 1px solid var(--border);
             background: var(--bg-soft);
             color: var(--text);
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
             cursor: pointer;
             transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
