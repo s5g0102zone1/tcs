@@ -1,3 +1,41 @@
+!ifdef BUILD_UNINSTALLER
+  !define MUI_CUSTOMFUNCTION_UNGUIINIT un.tcsGuiInit
+!else
+  !define MUI_CUSTOMFUNCTION_GUIINIT tcsGuiInit
+!endif
+
+!macro customWelcomePage
+  !insertmacro MUI_PAGE_WELCOME
+!macroend
+
+!macro customHeader
+  !ifdef BUILD_UNINSTALLER
+    Function un.tcsGuiInit
+      StrCmp $LANGUAGE "1033" 0 doneUnSidebarSwap
+        SetOverwrite on
+        File "/oname=$PLUGINSDIR\modern-wizard.bmp" "${BUILD_RESOURCES_DIR}\installerSidebar-en.bmp"
+      doneUnSidebarSwap:
+    FunctionEnd
+  !else
+    Function tcsGuiInit
+      StrCmp $LANGUAGE "1033" 0 doneSidebarSwap
+        SetOverwrite on
+        File "/oname=$PLUGINSDIR\modern-wizard.bmp" "${BUILD_RESOURCES_DIR}\installerSidebar-en.bmp"
+      doneSidebarSwap:
+    FunctionEnd
+  !endif
+!macroend
+
+!macro customUnInit
+  IfFileExists "$INSTDIR\resources\default-lang.txt" 0 doneUnLangRead
+    FileOpen $9 "$INSTDIR\resources\default-lang.txt" r
+    FileRead $9 $8
+    FileClose $9
+    StrCmp $8 "en" 0 doneUnLangRead
+      StrCpy $LANGUAGE "1033"
+  doneUnLangRead:
+!macroend
+
 !macro customInstall
   SetShellVarContext current
   IfFileExists "$APPDATA\tactical-chat-system-server\data\*.*" 0 doneCleanCheck
