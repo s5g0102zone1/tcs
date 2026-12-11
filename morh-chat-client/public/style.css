@@ -3828,6 +3828,11 @@ body.tcc-dark .tcc-popout-sync-pill {
 }
 
 /* Disable all animations cleanly when user disables them in Settings or OS prefers reduced motion */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--tcc-accent);
+}
+
 body.tcc-no-anim *,
 body.tcc-no-anim *::before,
 body.tcc-no-anim *::after {
