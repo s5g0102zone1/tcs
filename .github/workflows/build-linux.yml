@@ -5,8 +5,8 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'morh-chat-client/**'
-      - 'morh-chat-server/**'
+      - 'tcs-client/**'
+      - 'tcs-server/**'
       - '.github/workflows/build-linux.yml'
 
 jobs:
@@ -27,13 +27,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm
 
       - name: Build TCS Client (Linux AppImage, DEB, RPM, TAR.GZ)
-        working-directory: morh-chat-client
+        working-directory: tcs-client
         run: |
           npm ci
           npm run build:linux:all
 
       - name: Build TCS Server (Linux AppImage, DEB, RPM, TAR.GZ)
-        working-directory: morh-chat-server
+        working-directory: tcs-server
         run: |
           npm ci
           npm run build:linux:all
@@ -43,11 +43,11 @@ jobs:
         with:
           name: tcs-client-linux
           path: |
-            morh-chat-client/dist/TCS-Klijent-Linux-*
+            tcs-client/dist/TCS-Klijent-Linux-*
 
       - name: Upload Linux Server Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: tcs-server-linux
           path: |
-            morh-chat-server/dist/TCS-Server-Linux-*
+            tcs-server/dist/TCS-Server-Linux-*

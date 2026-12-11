@@ -116,7 +116,7 @@ function readAuthConfigFromEnv() {
 
     const localAdminPassword = String(process.env.LOCAL_ADMIN_PASSWORD || "ADMIN2026").trim();
     const localCommanderPassword = String(process.env.LOCAL_COMMANDER_PASSWORD || "ZAPOVJEDNIK2026").trim();
-    const localOperatorPassword = String(process.env.LOCAL_OPERATOR_PASSWORD || "MORH2026").trim();
+    const localOperatorPassword = String(process.env.LOCAL_OPERATOR_PASSWORD || "TCS2026").trim();
     const defaultLockedChannelPin = String(process.env.DEFAULT_LOCKED_CHANNEL_PIN || "1234").trim() || "1234";
 
     return {
@@ -133,17 +133,17 @@ function readAuthConfigFromEnv() {
         ].filter(([pwd]) => pwd.length > 0),
         ad: {
             url: String(process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636").trim(),
-            baseDN: String(process.env.AD_BASE_DN || "DC=morh,DC=lan").trim(),
-            domainSuffix: String(process.env.AD_DOMAIN || "morh.lan").trim(),
-            netbiosDomain: String(process.env.AD_NETBIOS || "MORH").trim(),
-            bindDN: String(process.env.AD_BIND_DN !== undefined ? process.env.AD_BIND_DN : "CN=tcc-bind,CN=Users,DC=morh,DC=lan").trim(),
+            baseDN: String(process.env.AD_BASE_DN || "DC=tcs,DC=lan").trim(),
+            domainSuffix: String(process.env.AD_DOMAIN || "tcs.lan").trim(),
+            netbiosDomain: String(process.env.AD_NETBIOS || "TCS").trim(),
+            bindDN: String(process.env.AD_BIND_DN !== undefined ? process.env.AD_BIND_DN : "CN=tcs-bind,CN=Users,DC=tcs,DC=lan").trim(),
             bindPassword: String(process.env.AD_BIND_PASSWORD || ""),
             userFilter: String(process.env.AD_USER_FILTER || "(|(uid={{username}})(cn={{username}})(mail={{username}}))").trim(),
             tlsRejectUnauthorized: String(process.env.AD_TLS_REJECT_UNAUTHORIZED || "false").trim().toLowerCase() === "true",
             groups: {
-                admin: String(process.env.AD_GROUP_ADMIN || "CN=TCC-Admins").trim(),
-                commander: String(process.env.AD_GROUP_COMMANDER || "CN=TCC-Commanders").trim(),
-                operator: String(process.env.AD_GROUP_OPERATOR || "CN=TCC-Operators").trim()
+                admin: String(process.env.AD_GROUP_ADMIN || "CN=TCS-Admins").trim(),
+                commander: String(process.env.AD_GROUP_COMMANDER || "CN=TCS-Commanders").trim(),
+                operator: String(process.env.AD_GROUP_OPERATOR || "CN=TCS-Operators").trim()
             }
         }
     };
@@ -1174,7 +1174,7 @@ function startServer(onLog, port = 3000) {
         return new Promise((resolve, reject) => {
             const req = https.get(
                 url,
-                { headers: { "User-Agent": "TCS-Tactical-Map/2.25" } },
+                { headers: { "User-Agent": "TCS-Tactical-Map/2.26" } },
                 (resp) => {
                     if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                         resp.resume();
@@ -1462,7 +1462,7 @@ function startServer(onLog, port = 3000) {
                     username: userData.username || authResult.samAccountName || String(userData.name || "").toLowerCase().replace(/\s+/g, "."),
                     name: userData.name || authResult.adDisplayName || authResult.samAccountName || "Operater",
                     rank: userData.rank || "Vojnik",
-                    unit: userData.unit || authResult.adDepartment || "MORH",
+                    unit: userData.unit || authResult.adDepartment || "TCS",
                     adAccount: authResult.upn,
                     role: authResult.role,
                     roleLabel: authResult.roleLabel,

@@ -9,8 +9,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ClientDir  = "F:\morh-chat-client"
-$ServerDir  = "F:\morh-chat-server"
+$ClientDir  = "F:\tcs-client"
+$ServerDir  = "F:\tcs-server"
 $SyncScript = "C:\Users\Silvio\.tcs-git-sync\sync-to-github.ps1"
 
 $serverPkgPath = Join-Path $ServerDir "package.json"

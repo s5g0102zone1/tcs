@@ -15,10 +15,19 @@ process.env.TCS_ENABLE_LDAP = "true";
 process.env.AUTH_MODE = "local";
 process.env.LOCAL_ADMIN_PASSWORD = "ADMIN2026";
 process.env.LOCAL_COMMANDER_PASSWORD = "ZAPOVJEDNIK2026";
-process.env.LOCAL_OPERATOR_PASSWORD = "MORH2026";
+process.env.LOCAL_OPERATOR_PASSWORD = "TCS2026";
 
 const serverModule = require("../server/server");
-const { io: ioClient } = require(path.resolve(__dirname, "..", "..", "morh-chat-client", "node_modules", "socket.io-client"));
+const clientDir = fs.existsSync(path.resolve(__dirname, "..", "..", "tcs-client"))
+    ? path.resolve(__dirname, "..", "..", "tcs-client")
+    : path.resolve(__dirname, "..", "..", "tcs-client");
+const { io: ioClient } = require(path.join(
+    fs.existsSync(path.join(clientDir, "node_modules", "socket.io-client"))
+        ? clientDir
+        : path.resolve(__dirname, "..", "..", fs.readdirSync(path.resolve(__dirname, "..", "..")).find((d) => d.endsWith("-client")) || "tcs-client"),
+    "node_modules",
+    "socket.io-client"
+));
 
 // ---------------- Minimal real ASN.1 BER LDAPv3 mock server ----------------
 function berLen(len) {
@@ -111,10 +120,10 @@ function parseIntVal(buf) {
 
 function startMockLdapServer() {
     const validCreds = new Map([
-        ["CN=tcc-bind,CN=Users,DC=morh,DC=lan", "BindTajna2026!"],
-        ["ihorvat@morh.lan", "SambaLozinka123!"],
-        ["mnovak@morh.lan", "SambaOp456!"],
-        ["uid=kpetrovic,ou=People,dc=morh,dc=lan", "OpenLdapPass789!"]
+        ["CN=tcs-bind,CN=Users,DC=tcs,DC=lan", "BindTajna2026!"],
+        ["ihorvat@tcs.lan", "SambaLozinka123!"],
+        ["mnovak@tcs.lan", "SambaOp456!"],
+        ["uid=kpetrovic,ou=People,dc=tcs,dc=lan", "OpenLdapPass789!"]
     ]);
 
     const server = net.createServer((sock) => {
@@ -154,31 +163,31 @@ function startMockLdapServer() {
 
                     if (scope === 0) {
                         // Base DN test search
-                        sock.write(ldapSearchEntry(msgId, baseDn, { dc: "morh", namingContexts: baseDn }));
+                        sock.write(ldapSearchEntry(msgId, baseDn, { dc: "tcs", namingContexts: baseDn }));
                         sock.write(ldapMessage(msgId, ldapResultOp(0x65, 0)));
                     } else if (rawText.includes("ihorvat")) {
-                        sock.write(ldapSearchEntry(msgId, "CN=Ivan Horvat,CN=Users,DC=morh,DC=lan", {
+                        sock.write(ldapSearchEntry(msgId, "CN=Ivan Horvat,CN=Users,DC=tcs,DC=lan", {
                             cn: "Ivan Horvat",
                             displayName: "Ivan Horvat",
                             department: "1. bojna",
-                            memberOf: ["CN=TCC-Admins,OU=Groups,DC=morh,DC=lan"]
+                            memberOf: ["CN=TCS-Admins,OU=Groups,DC=tcs,DC=lan"]
                         }));
                         sock.write(ldapMessage(msgId, ldapResultOp(0x65, 0)));
                     } else if (rawText.includes("mnovak")) {
-                        sock.write(ldapSearchEntry(msgId, "CN=Marko Novak,CN=Users,DC=morh,DC=lan", {
+                        sock.write(ldapSearchEntry(msgId, "CN=Marko Novak,CN=Users,DC=tcs,DC=lan", {
                             cn: "Marko Novak",
                             displayName: "Marko Novak",
                             department: "2. satnija",
-                            memberOf: ["CN=TCC-Operators,OU=Groups,DC=morh,DC=lan"]
+                            memberOf: ["CN=TCS-Operators,OU=Groups,DC=tcs,DC=lan"]
                         }));
                         sock.write(ldapMessage(msgId, ldapResultOp(0x65, 0)));
                     } else if (rawText.includes("memberUid") && rawText.includes("kpetrovic")) {
-                        sock.write(ldapSearchEntry(msgId, "cn=TCC-Commanders,ou=Groups,dc=morh,dc=lan", {
-                            cn: "TCC-Commanders"
+                        sock.write(ldapSearchEntry(msgId, "cn=TCS-Commanders,ou=Groups,dc=tcs,dc=lan", {
+                            cn: "TCS-Commanders"
                         }));
                         sock.write(ldapMessage(msgId, ldapResultOp(0x65, 0)));
                     } else if (rawText.includes("kpetrovic")) {
-                        sock.write(ldapSearchEntry(msgId, "uid=kpetrovic,ou=People,dc=morh,dc=lan", {
+                        sock.write(ldapSearchEntry(msgId, "uid=kpetrovic,ou=People,dc=tcs,dc=lan", {
                             uid: "kpetrovic",
                             cn: "Karlo Petrović",
                             displayName: "Karlo Petrović",
@@ -290,7 +299,7 @@ async function run() {
         assert.strictEqual(adminConn.payload.role, "admin");
 
         const opConn = await connectAndAuth(testPort, {
-            id: "op-1", username: "marko.novak", name: "Marko Novak", rank: "Vojnik", unit: "2. satnija", password: "MORH2026"
+            id: "op-1", username: "marko.novak", name: "Marko Novak", rank: "Vojnik", unit: "2. satnija", password: "TCS2026"
         });
         assert.strictEqual(opConn.ok, true);
         assert.strictEqual(opConn.payload.role, "operator");
@@ -336,14 +345,14 @@ async function run() {
             authMode: "ldap",
             directoryType: "samba",
             adUrl: `ldap://127.0.0.1:${ldapPort}`,
-            adBaseDN: "DC=morh,DC=lan",
-            adDomain: "morh.lan",
-            adNetbios: "MORH",
-            adBindDN: "CN=tcc-bind,CN=Users,DC=morh,DC=lan",
+            adBaseDN: "DC=tcs,DC=lan",
+            adDomain: "tcs.lan",
+            adNetbios: "TCS",
+            adBindDN: "CN=tcs-bind,CN=Users,DC=tcs,DC=lan",
             adBindPassword: "BindTajna2026!",
-            adGroupAdmin: "CN=TCC-Admins",
-            adGroupCommander: "CN=TCC-Commanders",
-            adGroupOperator: "CN=TCC-Operators"
+            adGroupAdmin: "CN=TCS-Admins",
+            adGroupCommander: "CN=TCS-Commanders",
+            adGroupOperator: "CN=TCS-Operators"
         };
         const sambaTest = await serverModule.testLdapConnection(sambaCfg);
         assert.strictEqual(sambaTest.ok, true, `Samba test failed: ${sambaTest.error}`);
@@ -359,13 +368,13 @@ async function run() {
 
         // Login with NETBIOS\user and empty display name -> server resolves displayName & unit from Samba AD!
         const sambaAdmin = await connectAndAuth(testPort, {
-            id: "samba-1", username: "MORH\\ihorvat", name: "", rank: "Bojnik", unit: "", password: "SambaLozinka123!"
+            id: "samba-1", username: "TCS\\ihorvat", name: "", rank: "Bojnik", unit: "", password: "SambaLozinka123!"
         });
         assert.strictEqual(sambaAdmin.ok, true);
         assert.strictEqual(sambaAdmin.payload.role, "admin");
         assert.strictEqual(sambaAdmin.payload.name, "Ivan Horvat");
         assert.strictEqual(sambaAdmin.payload.unit, "1. bojna");
-        assert.strictEqual(sambaAdmin.payload.adAccount, "ihorvat@morh.lan");
+        assert.strictEqual(sambaAdmin.payload.adAccount, "ihorvat@tcs.lan");
 
         const sambaOp = await connectAndAuth(testPort, {
             id: "samba-2", username: "mnovak", name: "Marko Novak", rank: "Vojnik", unit: "2. satnija", password: "SambaOp456!"
