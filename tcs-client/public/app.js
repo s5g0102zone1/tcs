@@ -276,6 +276,8 @@ document.addEventListener("DOMContentLoaded", () => {
         sitreps: [],
         unreadSitreps: 0,
         activeBoardTab: "tasks",
+        activeReportFilter: "all",
+        activeReportFormType: "sitrep",
         tacticalMap: { items: [], allowAllEdit: true, updatedAt: null },
         unreadMapChanges: 0,
         ignoreNextMapUnread: false,
@@ -1922,10 +1924,38 @@ document.addEventListener("DOMContentLoaded", () => {
             if (newIncoming.length > 0 && !viewingSitreps) {
                 state.unreadSitreps = (state.unreadSitreps || 0) + newIncoming.length;
                 playBeepIfEnabled();
+                const latest = newIncoming[0];
+                const rType = String(latest.reportType || "sitrep").toLowerCase();
+                const isEn = window.TCS_I18N?.getLang?.() === "en";
+                const toastMeta = {
+                    medevac: {
+                        title: isEn ? "✚ URGENT MEDEVAC (9-Line)" : "✚ HITAN MEDEVAC (9-Line)",
+                        variant: "danger"
+                    },
+                    uxo: {
+                        title: isEn ? "⚠ New UXO / EOD ID REPORT" : "⚠ Novi UXO / EOD ID REPORT",
+                        variant: "warn"
+                    },
+                    salute: {
+                        title: isEn ? "◎ New SALUTE / CONTACT Report" : "◎ Novo SALUTE / KONTAKT izvješće",
+                        variant: "warn"
+                    },
+                    logreq: {
+                        title: isEn ? "▣ New LOGREQ Report" : "▣ Novi LOGREQ zahtjev",
+                        variant: "info"
+                    },
+                    sitrep: {
+                        title: isEn ? "📋 New SITREP Report" : "📋 Novo SITREP izvješće",
+                        variant: "info"
+                    }
+                }[rType] || {
+                    title: isEn ? "📋 New Tactical Report" : "📋 Novo taktičko izvješće",
+                    variant: "info"
+                };
                 showTcsToast(
-                    "📋 Novo SITREP izvješće",
-                    `${newIncoming[0].author || "Operater"} je poslao izvješće.`,
-                    "info"
+                    toastMeta.title,
+                    `${latest.author || (isEn ? "Operator" : "Operater")} → ${latest.targetLabel || ""}`,
+                    toastMeta.variant
                 );
             }
             updateRailBadges();
@@ -3069,6 +3099,367 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    const TACTICAL_REPORT_SCHEMAS = {
+        sitrep: {
+            code: "SITREP",
+            icon: "📋",
+            defaultPriority: "normal",
+            badge: { hr: "SITREP", en: "SITREP" },
+            title: { hr: "Strukturirano SITREP izvješće", en: "Structured SITREP Report" },
+            submitLabel: { hr: "Pošalji SITREP →", en: "Send SITREP →" },
+            fields: [
+                {
+                    key: "comms",
+                    id: "sitrepComms",
+                    required: true,
+                    maxLength: 200,
+                    label: { hr: "Stanje veze", en: "Comms Status" },
+                    defaultValue: { hr: "Veza stabilna (LAN / AES-256)", en: "Comms stable (LAN / AES-256)" },
+                    placeholder: { hr: "Status radio/LAN veze...", en: "Radio/LAN comms status..." }
+                },
+                {
+                    key: "personnel",
+                    id: "sitrepPersonnel",
+                    required: true,
+                    maxLength: 250,
+                    label: { hr: "Ljudstvo i pozicija", en: "Personnel & Position" },
+                    defaultValue: { hr: "Ljudstvo na poziciji, u punom sastavu", en: "Personnel on position, full strength" },
+                    placeholder: { hr: "Brojno stanje, MGRS pozicija...", en: "Strength, MGRS position..." }
+                },
+                {
+                    key: "gear",
+                    id: "sitrepGear",
+                    required: false,
+                    maxLength: 250,
+                    label: { hr: "Tehnika i oprema", en: "Equipment & Gear" },
+                    defaultValue: { hr: "Ispravno, spremno za uporabu", en: "Operational, ready for deployment" },
+                    placeholder: { hr: "Status vozila, naoružanja i opreme...", en: "Vehicles, weapons, equipment status..." }
+                },
+                {
+                    key: "notes",
+                    id: "sitrepNotes",
+                    required: false,
+                    maxLength: 400,
+                    fullWidth: true,
+                    label: { hr: "Izvanredni događaji / Napomena", en: "Incidents / Notes" },
+                    defaultValue: { hr: "Bez izvanrednih događaja", en: "No incidents to report" },
+                    placeholder: { hr: "Dodatna operativna zapažanja...", en: "Additional operational notes..." }
+                }
+            ]
+        },
+        medevac: {
+            code: "MEDEVAC",
+            icon: "✚",
+            defaultPriority: "urgent",
+            badge: { hr: "MEDEVAC (9-LINE)", en: "MEDEVAC (9-LINE)" },
+            title: { hr: "MEDEVAC — NATO 9-Line zahtjev (STANAG 2087)", en: "MEDEVAC — NATO 9-Line Request (STANAG 2087)" },
+            submitLabel: { hr: "Pošalji MEDEVAC (9-Line) →", en: "Send MEDEVAC (9-Line) →" },
+            fields: [
+                {
+                    key: "line1",
+                    required: true,
+                    maxLength: 160,
+                    label: { hr: "L1: Lokacija preuzimanja / PZ (MGRS)", en: "L1: Pickup Site Location (MGRS)" },
+                    placeholder: { hr: "Npr. 33T WL 7245 6812 (opis terena)", en: "e.g. 33T WL 7245 6812 (site description)" }
+                },
+                {
+                    key: "line2",
+                    required: true,
+                    maxLength: 160,
+                    label: { hr: "L2: Frekvencija / Pozivni znak i kanal", en: "L2: Radio Frequency / Callsign & Suffix" },
+                    placeholder: { hr: "Npr. 45.250 MHz / SOKOL-2 / Glavni kanal", en: "e.g. 45.250 MHz / FALCON-2 / Main channel" }
+                },
+                {
+                    key: "line3",
+                    required: true,
+                    maxLength: 200,
+                    label: { hr: "L3: Broj ozlijeđenih po hitnosti", en: "L3: Patients by Precedence" },
+                    placeholder: { hr: "A-Hitno (1), B-Hitno kirurški, C-Prioritetno, D-Rutinsko", en: "A-Urgent (1), B-Urgent Surg, C-Priority, D-Routine" }
+                },
+                {
+                    key: "line4",
+                    required: false,
+                    maxLength: 200,
+                    label: { hr: "L4: Potrebna posebna oprema", en: "L4: Special Equipment Required" },
+                    placeholder: { hr: "A-Nema, B-Vitlo, C-Oprema za izvlačenje, D-Ventilator", en: "A-None, B-Hoist, C-Extraction, D-Ventilator" }
+                },
+                {
+                    key: "line5",
+                    required: false,
+                    maxLength: 160,
+                    label: { hr: "L5: Broj pacijenata po tipu (L / A)", en: "L5: Patients by Type (Litter / Ambulatory)" },
+                    placeholder: { hr: "Npr. 1 Ležeći (L), 1 Pokretni (A)", en: "e.g. 1 Litter (L), 1 Ambulatory (A)" }
+                },
+                {
+                    key: "line6",
+                    required: false,
+                    maxLength: 200,
+                    label: { hr: "L6: Sigurnost zone preuzimanja (PZ)", en: "L6: Security at Pickup Site" },
+                    placeholder: { hr: "N-Nema protivnika, P-Moguće, E-Protivnik, X-Potrebna pratnja", en: "N-No enemy, P-Possible, E-Enemy, X-Armed escort req." }
+                },
+                {
+                    key: "line7",
+                    required: false,
+                    maxLength: 180,
+                    label: { hr: "L7: Metoda označavanja PZ-a", en: "L7: Method of Marking Pickup Site" },
+                    placeholder: { hr: "A-Paneli, B-Pirotehnika, C-Dim (boja), D-Nema", en: "A-Panels, B-Pyro, C-Smoke (color), D-None" }
+                },
+                {
+                    key: "line8",
+                    required: false,
+                    maxLength: 180,
+                    label: { hr: "L8: Državljanstvo i status pacijenata", en: "L8: Patient Nationality & Status" },
+                    placeholder: { hr: "A-Prijateljske snage (HV/NATO), B-Civil, C-Protivnik", en: "A-Friendly Mil (NATO), B-Civilian, C-EPW" }
+                },
+                {
+                    key: "line9",
+                    required: false,
+                    maxLength: 300,
+                    fullWidth: true,
+                    label: { hr: "L9: NBK kontaminacija / Teren za slijetanje (HLZ)", en: "L9: NBC Contamination / Terrain Description (HLZ)" },
+                    placeholder: { hr: "Nema NBK / Ravan teren, prepreke (dalekovod sjeverno 200 m)...", en: "No NBC / Flat open ground, obstacles (powerlines N 200m)..." }
+                }
+            ]
+        },
+        uxo: {
+            code: "UXO ID",
+            icon: "⚠",
+            defaultPriority: "urgent",
+            badge: { hr: "UXO / EOD ID (9-LINE)", en: "UXO / EOD ID (9-LINE)" },
+            title: { hr: "UXO / EOD ID REPORT — NATO 9-Line izvješće", en: "UXO / EOD ID REPORT — NATO 9-Line Report" },
+            submitLabel: { hr: "Pošalji UXO ID REPORT →", en: "Send UXO ID REPORT →" },
+            fields: [
+                {
+                    key: "line1",
+                    required: true,
+                    maxLength: 120,
+                    autoDtg: true,
+                    label: { hr: "L1: Datum i vrijeme uočavanja (DTG)", en: "L1: Date-Time Group Discovered (DTG)" },
+                    placeholder: { hr: "DDHHMMZ MMM YY", en: "DDHHMMZ MMM YY" }
+                },
+                {
+                    key: "line2",
+                    required: true,
+                    maxLength: 180,
+                    label: { hr: "L2: Lokacija / MGRS koordinate", en: "L2: Reporting Activity & Location (MGRS)" },
+                    placeholder: { hr: "Npr. 33T WL 7105 6490 (uz cestu / poligon)", en: "e.g. 33T WL 7105 6490 (roadside / range)" }
+                },
+                {
+                    key: "line3",
+                    required: false,
+                    maxLength: 160,
+                    label: { hr: "L3: Način kontakta / Pozivni znak", en: "L3: Contact Method / Callsign & Freq" },
+                    placeholder: { hr: "Pozivni znak, kanal ili TCS kontakt...", en: "Callsign, channel or TCS contact..." }
+                },
+                {
+                    key: "line4",
+                    required: true,
+                    maxLength: 240,
+                    label: { hr: "L4: Vrsta ubojnog sredstva (UXO / IED)", en: "L4: Type of Ordnance (UXO / IED)" },
+                    placeholder: { hr: "Bačeno, Ispaljeno, Postavljeno, Granata 122mm, Mina, IED...", en: "Dropped, Projected, Placed, 122mm shell, Mine, IED..." }
+                },
+                {
+                    key: "line5",
+                    required: false,
+                    maxLength: 180,
+                    label: { hr: "L5: NBK / Kemijska kontaminacija", en: "L5: NBC Contamination" },
+                    placeholder: { hr: "Nema / Sumnja na kemijsko / Curenje...", en: "None / Suspected chemical / Leaking..." }
+                },
+                {
+                    key: "line6",
+                    required: false,
+                    maxLength: 200,
+                    label: { hr: "L6: Ugroženi resursi", en: "L6: Resources Threatened" },
+                    placeholder: { hr: "Ljudstvo, glavna prometnica, skladište, vozila...", en: "Personnel, MSR road, depot, vehicles..." }
+                },
+                {
+                    key: "line7",
+                    required: false,
+                    maxLength: 200,
+                    label: { hr: "L7: Utjecaj na provedbu zadaće", en: "L7: Impact on Mission" },
+                    placeholder: { hr: "Nema / Otežan prolaz / Potpuna blokada pravca", en: "None / Delayed movement / Route blocked" }
+                },
+                {
+                    key: "line8",
+                    required: false,
+                    maxLength: 220,
+                    label: { hr: "L8: Poduzete zaštitne mjere", en: "L8: Protective Measures Taken" },
+                    placeholder: { hr: "Označeno, ograđeno 300 m, osigurana straža, evakuirano", en: "Marked, 300m cordon, sentry posted, evacuated" }
+                },
+                {
+                    key: "line9",
+                    required: false,
+                    maxLength: 200,
+                    fullWidth: true,
+                    label: { hr: "L9: Preporučeni prioritet uklanjanja (EOD)", en: "L9: Recommended Priority (EOD)" },
+                    placeholder: { hr: "Neposredan (Immediate) / Neizravan (Indirect) / Sporedan / Bez prijetnje", en: "Immediate / Indirect / Minor / No Threat" }
+                }
+            ]
+        },
+        salute: {
+            code: "SALUTE",
+            icon: "◎",
+            defaultPriority: "priority",
+            badge: { hr: "SALUTE / KONTAKT", en: "SALUTE / CONTACT" },
+            title: { hr: "SALUTE / CONTACT — Izvidničko izvješće", en: "SALUTE / CONTACT — Intelligence Report" },
+            submitLabel: { hr: "Pošalji SALUTE izvješće →", en: "Send SALUTE Report →" },
+            fields: [
+                {
+                    key: "size",
+                    required: true,
+                    maxLength: 200,
+                    label: { hr: "S – Veličina (Size)", en: "S – Size" },
+                    placeholder: { hr: "Npr. 1 vod (~25 vojnika), 2 oklopna vozila...", en: "e.g. 1 platoon (~25 pers), 2 APCs..." }
+                },
+                {
+                    key: "activity",
+                    required: true,
+                    maxLength: 240,
+                    label: { hr: "A – Aktivnost (Activity)", en: "A – Activity" },
+                    placeholder: { hr: "Kretanje prema sjeveru, ukopavanje, osmatranje...", en: "Moving north, digging in, conducting recon..." }
+                },
+                {
+                    key: "location",
+                    required: true,
+                    maxLength: 180,
+                    label: { hr: "L – Lokacija (Location / MGRS)", en: "L – Location (MGRS)" },
+                    placeholder: { hr: "Npr. 33T WL 7520 6940 (kota 245)", en: "e.g. 33T WL 7520 6940 (Hill 245)" }
+                },
+                {
+                    key: "unit",
+                    required: false,
+                    maxLength: 200,
+                    label: { hr: "U – Postrojba / Oznake (Unit / ID)", en: "U – Unit / Uniform / Markings" },
+                    placeholder: { hr: "Odore, taktičke oznake na vozilima, identifikacija...", en: "Uniforms, vehicle tactical markings, ID..." }
+                },
+                {
+                    key: "time",
+                    required: false,
+                    maxLength: 120,
+                    autoDtg: true,
+                    label: { hr: "T – Vrijeme uočavanja (DTG)", en: "T – Time Observed (DTG)" },
+                    placeholder: { hr: "DDHHMMZ MMM YY", en: "DDHHMMZ MMM YY" }
+                },
+                {
+                    key: "equipment",
+                    required: false,
+                    maxLength: 260,
+                    label: { hr: "E – Oprema i naoružanje (Equipment)", en: "E – Equipment & Weapons" },
+                    placeholder: { hr: "Pješačko naoružanje, PO sustavi, dronovi, radio...", en: "Small arms, ATGM, UAVs, comms gear..." }
+                }
+            ]
+        },
+        logreq: {
+            code: "LOGREQ",
+            icon: "▣",
+            defaultPriority: "normal",
+            badge: { hr: "LOGREQ", en: "LOGREQ" },
+            title: { hr: "LOGREQ — Logistički zahtjev / Opskrba", en: "LOGREQ — Logistics & Resupply Request" },
+            submitLabel: { hr: "Pošalji LOGREQ zahtjev →", en: "Send LOGREQ Request →" },
+            fields: [
+                {
+                    key: "category",
+                    required: true,
+                    maxLength: 200,
+                    label: { hr: "Klasa / Vrsta opskrbe", en: "Supply Class / Category" },
+                    placeholder: { hr: "Kl. I (Hrana/Voda), Kl. III (Gorivo), Kl. V (Streljivo), Kl. VIII (Sanitet)...", en: "Class I (Rations/Water), Class III (Fuel), Class V (Ammo), Class VIII (Medical)..." }
+                },
+                {
+                    key: "items",
+                    required: true,
+                    maxLength: 300,
+                    label: { hr: "Tražena količina i specifikacija", en: "Quantity & Specification" },
+                    placeholder: { hr: "Npr. 200 L dizela, 50 SDO paketa, 2 sanduka 5.56mm...", en: "e.g. 200L diesel, 50 MREs, 2 crates 5.56mm..." }
+                },
+                {
+                    key: "location",
+                    required: true,
+                    maxLength: 180,
+                    label: { hr: "Lokacija isporuke / LRP (MGRS)", en: "Delivery Location / LRP (MGRS)" },
+                    placeholder: { hr: "Npr. 33T WL 7012 6315 (Logistička točka ALPHA)", en: "e.g. 33T WL 7012 6315 (LRP ALPHA)" }
+                },
+                {
+                    key: "deadline",
+                    required: false,
+                    maxLength: 140,
+                    label: { hr: "Željeni rok isporuke (DTG)", en: "Required Delivery Time (DTG)" },
+                    placeholder: { hr: "Npr. Najkasnije do 22:00 / Hitno", en: "e.g. NLT 22:00 / ASAP" }
+                },
+                {
+                    key: "notes",
+                    required: false,
+                    maxLength: 350,
+                    fullWidth: true,
+                    label: { hr: "Način dostave / Kontakt i napomena", en: "Delivery Method / POC & Notes" },
+                    placeholder: { hr: "Pristupna cesta, kontakt osoba na točki preuzimanja...", en: "Access route, point of contact at LRP..." }
+                }
+            ]
+        }
+    };
+
+    function getReportLang() {
+        return window.TCS_I18N?.getLang?.() === "en" ? "en" : "hr";
+    }
+
+    function formatNatoDtg() {
+        const now = new Date();
+        const dd = String(now.getUTCDate()).padStart(2, "0");
+        const hh = String(now.getUTCHours()).padStart(2, "0");
+        const mm = String(now.getUTCMinutes()).padStart(2, "0");
+        const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const mon = months[now.getUTCMonth()];
+        const yy = String(now.getUTCFullYear()).slice(-2);
+        return `${dd}${hh}${mm}Z ${mon} ${yy}`;
+    }
+
+    function getReportSchema(type) {
+        const key = String(type || "sitrep").toLowerCase();
+        return TACTICAL_REPORT_SCHEMAS[key] || TACTICAL_REPORT_SCHEMAS.sitrep;
+    }
+
+    function getReportDisplayFields(report) {
+        if (Array.isArray(report?.fields) && report.fields.length > 0) {
+            return report.fields;
+        }
+        // Legacy SITREP compatibility
+        const lang = getReportLang();
+        const sitSchema = TACTICAL_REPORT_SCHEMAS.sitrep;
+        const rows = [];
+        const legacyMap = [
+            ["comms", report?.comms],
+            ["personnel", report?.personnel],
+            ["gear", report?.gear],
+            ["notes", report?.notes]
+        ];
+        legacyMap.forEach(([k, val]) => {
+            const def = sitSchema.fields.find((f) => f.key === k);
+            rows.push({
+                key: k,
+                label: def ? def.label[lang] : k,
+                value: val || "—"
+            });
+        });
+        return rows;
+    }
+
+    function formatReportAsPlainText(report) {
+        const lang = getReportLang();
+        const rType = String(report?.reportType || "sitrep").toLowerCase();
+        const schema = getReportSchema(rType);
+        const prio = String(report?.priority || schema.defaultPriority || "normal").toUpperCase();
+        const lines = [
+            `=== ${schema.badge[lang]} [${prio}] ===`,
+            `${lang === "en" ? "From" : "Pošiljatelj"}: ${report.author || ""}${report.authorUnit ? ` (${report.authorUnit})` : ""}`,
+            `${lang === "en" ? "To" : "Primatelj"}: ${report.targetLabel || ""}`,
+            `${lang === "en" ? "Time" : "Vrijeme"}: ${report.date || ""} ${report.time || ""}`,
+            "----------------------------------------"
+        ];
+        getReportDisplayFields(report).forEach((f) => {
+            lines.push(`${f.label}: ${f.value}`);
+        });
+        return lines.join("\n");
+    }
+
     function switchBoardTab(tabKey) {
         state.activeBoardTab = tabKey === "sitreps" ? "sitreps" : "tasks";
         document.querySelectorAll("[data-board-tab]").forEach((btn) => {
@@ -3087,46 +3478,137 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", () => switchBoardTab(btn.dataset.boardTab));
     });
 
+    function renderReportFilterBar() {
+        const bar = document.getElementById("reportTypeFilterBar");
+        if (!bar) return;
+        const lang = getReportLang();
+        const allItems = Array.isArray(state.sitreps) ? state.sitreps : [];
+        const counts = { all: allItems.length, sitrep: 0, medevac: 0, uxo: 0, salute: 0, logreq: 0 };
+        allItems.forEach((s) => {
+            const t = String(s?.reportType || "sitrep").toLowerCase();
+            if (counts[t] !== undefined) counts[t] += 1;
+            else counts.sitrep += 1;
+        });
+
+        const filters = [
+            { key: "all", label: lang === "en" ? "All" : "Sva" },
+            { key: "sitrep", label: "SITREP" },
+            { key: "medevac", label: "MEDEVAC" },
+            { key: "uxo", label: "UXO ID" },
+            { key: "salute", label: "SALUTE" },
+            { key: "logreq", label: "LOGREQ" }
+        ];
+
+        bar.innerHTML = "";
+        filters.forEach((f) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `tcc-report-filter-pill is-type-${f.key} ${state.activeReportFilter === f.key ? "active" : ""}`;
+            btn.dataset.reportFilter = f.key;
+            btn.innerHTML = `<span>${escapeHtml(f.label)}</span><span class="tcc-report-filter-count">${counts[f.key] || 0}</span>`;
+            btn.addEventListener("click", () => {
+                state.activeReportFilter = f.key;
+                renderSitrepsView();
+            });
+            bar.appendChild(btn);
+        });
+    }
+
     function renderSitrepsView() {
+        renderReportFilterBar();
         const el = document.getElementById("boardSitrepsList");
         if (!el) return;
 
-        if (!Array.isArray(state.sitreps) || state.sitreps.length === 0) {
-            el.innerHTML = `<div class="tcc-empty-state">Nema privatnih ni upućenih SITREP izvješća za vas.<br>Kliknite <strong>📋 Novi SITREP</strong> iznad i odaberite kome želite poslati izvješće.</div>`;
+        const lang = getReportLang();
+        const allItems = Array.isArray(state.sitreps) ? state.sitreps : [];
+        const activeFilter = state.activeReportFilter || "all";
+        const filtered = activeFilter === "all"
+            ? allItems
+            : allItems.filter((s) => String(s?.reportType || "sitrep").toLowerCase() === activeFilter);
+
+        if (allItems.length === 0) {
+            el.innerHTML = lang === "en"
+                ? `<div class="tcc-empty-state">No private or addressed tactical reports for you.<br>Select <strong>SITREP</strong>, <strong>MEDEVAC</strong>, <strong>UXO ID</strong>, <strong>SALUTE</strong> or <strong>LOGREQ</strong> above to send a structured NATO report.</div>`
+                : `<div class="tcc-empty-state">Nema privatnih ni upućenih taktičkih izvješća za vas.<br>Odaberite <strong>SITREP</strong>, <strong>MEDEVAC</strong>, <strong>UXO ID</strong>, <strong>SALUTE</strong> ili <strong>LOGREQ</strong> iznad za slanje strukturiranog izvješća.</div>`;
+            return;
+        }
+
+        if (filtered.length === 0) {
+            el.innerHTML = lang === "en"
+                ? `<div class="tcc-empty-state">No reports matching the selected filter (<strong>${escapeHtml(activeFilter.toUpperCase())}</strong>).</div>`
+                : `<div class="tcc-empty-state">Nema izvješća za odabrani filtar (<strong>${escapeHtml(activeFilter.toUpperCase())}</strong>).</div>`;
             return;
         }
 
         const myKey = state.operator ? getPeerKey(state.operator) : "";
         el.innerHTML = "";
 
-        state.sitreps.forEach((s) => {
+        filtered.forEach((s) => {
             const isOwn = Boolean(myKey && s.authorKey === myKey);
             const canDel = isOwn;
+            const rType = String(s.reportType || "sitrep").toLowerCase();
+            const schema = getReportSchema(rType);
+            const prio = String(s.priority || schema.defaultPriority || "normal").toLowerCase();
+            const prioLabel = prio === "urgent"
+                ? (lang === "en" ? "⚡ URGENT" : "⚡ HITNO")
+                : (prio === "priority"
+                    ? (lang === "en" ? "▲ PRIORITY" : "▲ PRIORITETNO")
+                    : (lang === "en" ? "● ROUTINE" : "● REDOVNO"));
+
+            const fields = getReportDisplayFields(s);
+            const fieldsHtml = fields.map((f) => `
+                <div class="tcc-sitrep-field ${fields.length % 2 === 1 && f === fields[fields.length - 1] ? "is-full" : ""}">
+                    <span>${escapeHtml(f.label || f.key || "")}</span>
+                    <strong>${escapeHtml(f.value || "—")}</strong>
+                </div>
+            `).join("");
+
             const card = document.createElement("div");
-            card.className = `tcc-sitrep-card ${isOwn ? "is-own" : ""}`;
+            card.className = `tcc-sitrep-card is-type-${rType} ${isOwn ? "is-own" : ""} ${prio === "urgent" ? "is-urgent" : ""}`;
             card.innerHTML = `
                 <div class="tcc-sitrep-head">
                     <div class="tcc-sitrep-badges">
-                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "POSLANO" : "PRIMLJENO"}</span>
-                        <span class="tcc-sitrep-target-pill">${TCS_ICONS.lock} <span>${escapeHtml(s.targetLabel || "Privatno")}</span></span>
+                        <span class="tcc-report-type-badge is-type-${rType}">${escapeHtml(schema.icon)} ${escapeHtml(schema.badge[lang])}</span>
+                        <span class="tcc-report-prio-pill is-prio-${prio}">${escapeHtml(prioLabel)}</span>
+                        <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? (lang === "en" ? "SENT" : "POSLANO") : (lang === "en" ? "RECEIVED" : "PRIMLJENO")}</span>
+                        <span class="tcc-sitrep-target-pill">${TCS_ICONS.lock} <span>${escapeHtml(s.targetLabel || (lang === "en" ? "Private" : "Privatno"))}</span></span>
                         <strong style="font-size:0.8rem;">${escapeHtml(s.author || "")}${s.authorUnit ? ` (${escapeHtml(s.authorUnit)})` : ""}</strong>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
                         <span class="tcc-order-meta">${escapeHtml(s.date || "")} ${escapeHtml(s.time || "")}</span>
-                        ${canDel ? `<button type="button" class="tcc-leave-ch-x-btn del-sitrep-btn" title="Obriši SITREP">✕</button>` : ""}
+                        <button type="button" class="tcc-report-copy-btn" title="${lang === "en" ? "Copy formatted report" : "Kopiraj formatirano izvješće"}">📋</button>
+                        ${canDel ? `<button type="button" class="tcc-leave-ch-x-btn del-sitrep-btn" title="${lang === "en" ? "Delete report" : "Obriši izvješće"}">✕</button>` : ""}
                     </div>
                 </div>
-                <div class="tcc-sitrep-grid">
-                    <div class="tcc-sitrep-field"><span>Stanje veze</span><strong>${escapeHtml(s.comms || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Ljudstvo i pozicija</span><strong>${escapeHtml(s.personnel || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Tehnika i oprema</span><strong>${escapeHtml(s.gear || "—")}</strong></div>
-                    <div class="tcc-sitrep-field"><span>Izvanredni događaji / Napomena</span><strong>${escapeHtml(s.notes || "—")}</strong></div>
+                <div class="tcc-sitrep-grid ${fields.length > 6 ? "is-dense" : ""}">
+                    ${fieldsHtml}
                 </div>
             `;
 
+            card.querySelector(".tcc-report-copy-btn")?.addEventListener("click", async () => {
+                const txt = formatReportAsPlainText(s);
+                try {
+                    await navigator.clipboard.writeText(txt);
+                    showTcsToast(
+                        lang === "en" ? "Report copied" : "Izvješće kopirano",
+                        `${schema.badge[lang]} ${lang === "en" ? "copied to clipboard." : "kopirano u međuspremnik."}`,
+                        "success"
+                    );
+                } catch (_) {
+                    showTcsToast(
+                        lang === "en" ? "Copy failed" : "Kopiranje nije uspjelo",
+                        "",
+                        "warn"
+                    );
+                }
+            });
+
             if (canDel) {
                 card.querySelector(".del-sitrep-btn")?.addEventListener("click", async () => {
-                    const ok = await showAppConfirm("Ukloniti ovo SITREP izvješće?", "Brisanje SITREP-a");
+                    const ok = await showAppConfirm(
+                        lang === "en" ? `Delete this ${schema.code} report?` : `Ukloniti ovo ${schema.code} izvješće?`,
+                        lang === "en" ? "Delete Tactical Report" : "Brisanje taktičkog izvješća"
+                    );
                     if (ok && socket && socket.connected) {
                         socket.emit("delete-sitrep", { sitrepId: s.id });
                     }
@@ -4068,34 +4550,134 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function openSitrepModal() {
-        populateSitrepTargets();
-        sitrepModal?.classList.add("active");
-        document.getElementById("sitrepTargetSelect")?.focus();
+    function renderReportModalFields(reportType) {
+        const key = TACTICAL_REPORT_SCHEMAS[reportType] ? reportType : "sitrep";
+        state.activeReportFormType = key;
+        const schema = TACTICAL_REPORT_SCHEMAS[key];
+        const lang = getReportLang();
+
+        document.querySelectorAll("#reportTypeSwitcher [data-report-type]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.reportType === key);
+        });
+
+        const titleEl = document.getElementById("sitrepModalTitle");
+        if (titleEl) titleEl.textContent = schema.title[lang];
+
+        const submitBtn = document.getElementById("sitrepSubmitBtn");
+        if (submitBtn) submitBtn.textContent = schema.submitLabel[lang];
+
+        const prioSel = document.getElementById("sitrepPrioritySelect");
+        if (prioSel) prioSel.value = schema.defaultPriority;
+
+        const container = document.getElementById("reportDynamicFields");
+        if (!container) return;
+        container.innerHTML = "";
+
+        schema.fields.forEach((f) => {
+            const wrap = document.createElement("div");
+            wrap.className = `tcc-report-field-item ${f.fullWidth ? "is-full" : ""}`;
+            const inputId = f.id || `reportField_${key}_${f.key}`;
+
+            const lbl = document.createElement("label");
+            lbl.className = "modal-field-label";
+            lbl.setAttribute("for", inputId);
+            lbl.textContent = f.label[lang] + (f.required ? " *" : "");
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.id = inputId;
+            inp.dataset.reportFieldKey = f.key;
+            inp.dataset.reportFieldLabel = f.label[lang];
+            inp.maxLength = f.maxLength || 250;
+            if (f.required) inp.required = true;
+            if (f.placeholder) inp.placeholder = f.placeholder[lang];
+            if (f.defaultValue) {
+                inp.value = f.defaultValue[lang];
+            } else if (f.autoDtg) {
+                inp.value = formatNatoDtg();
+            }
+
+            wrap.appendChild(lbl);
+            wrap.appendChild(inp);
+            container.appendChild(wrap);
+        });
     }
 
-    document.getElementById("insertSitrepBtn")?.addEventListener("click", openSitrepModal);
-    document.getElementById("openSitrepFromBoardBtn")?.addEventListener("click", openSitrepModal);
+    function openSitrepModal(reportType) {
+        const type = typeof reportType === "string" && TACTICAL_REPORT_SCHEMAS[reportType]
+            ? reportType
+            : (state.activeReportFormType || "sitrep");
+        populateSitrepTargets();
+        renderReportModalFields(type);
+        sitrepModal?.classList.add("active");
+        const firstField = document.querySelector("#reportDynamicFields input");
+        if (firstField && type !== "sitrep") {
+            firstField.focus();
+        } else {
+            document.getElementById("sitrepTargetSelect")?.focus();
+        }
+    }
+
+    document.getElementById("insertSitrepBtn")?.addEventListener("click", () => openSitrepModal("sitrep"));
+    document.getElementById("openSitrepFromBoardBtn")?.addEventListener("click", () => openSitrepModal(state.activeReportFormType || "sitrep"));
+    document.querySelectorAll("[data-quick-report]").forEach((btn) => {
+        btn.addEventListener("click", () => openSitrepModal(btn.dataset.quickReport));
+    });
+    document.querySelectorAll("#reportTypeSwitcher [data-report-type]").forEach((btn) => {
+        btn.addEventListener("click", () => renderReportModalFields(btn.dataset.reportType));
+    });
     document.getElementById("closeSitrepModal")?.addEventListener("click", () => sitrepModal?.classList.remove("active"));
     document.getElementById("cancelSitrepBtn")?.addEventListener("click", () => sitrepModal?.classList.remove("active"));
+
+    if (window.TCS_I18N && typeof window.TCS_I18N.onChange === "function") {
+        window.TCS_I18N.onChange(() => {
+            renderSitrepsView();
+            if (sitrepModal?.classList.contains("active")) {
+                renderReportModalFields(state.activeReportFormType || "sitrep");
+            }
+        });
+    }
 
     document.getElementById("sitrepForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!state.operator) return;
 
+        const lang = getReportLang();
+        const reportType = state.activeReportFormType || "sitrep";
+        const schema = getReportSchema(reportType);
         const targetSel = document.getElementById("sitrepTargetSelect");
         const rawTarget = String(targetSel?.value || "").trim();
         const selOpt = targetSel?.selectedOptions?.[0];
         if (!rawTarget) {
-            showAppAlert("Odaberite kome šaljete SITREP izvješće.", "Primatelj SITREP-a");
+            showAppAlert(
+                lang === "en" ? "Select a recipient for this tactical report." : "Odaberite kome šaljete taktičko izvješće.",
+                lang === "en" ? "Report Recipient" : "Primatelj izvješća"
+            );
             return;
         }
 
-        const comms = (document.getElementById("sitrepComms")?.value || "").trim();
-        const personnel = (document.getElementById("sitrepPersonnel")?.value || "").trim();
-        const gear = (document.getElementById("sitrepGear")?.value || "").trim();
-        const notes = (document.getElementById("sitrepNotes")?.value || "").trim();
+        const priority = String(document.getElementById("sitrepPrioritySelect")?.value || schema.defaultPriority || "normal").toLowerCase();
         const alsoChat = Boolean(document.getElementById("sitrepAlsoChatCheck")?.checked);
+
+        const fields = [];
+        const fieldMap = {};
+        document.querySelectorAll("#reportDynamicFields input[data-report-field-key]").forEach((inp) => {
+            const key = inp.dataset.reportFieldKey || "";
+            const label = inp.dataset.reportFieldLabel || key;
+            const value = String(inp.value || "").trim();
+            fieldMap[key] = value;
+            if (value) {
+                fields.push({ key, label, value });
+            }
+        });
+
+        if (fields.length === 0) {
+            showAppAlert(
+                lang === "en" ? "Fill in at least one report field." : "Ispunite barem jedno polje izvješća.",
+                schema.badge[lang]
+            );
+            return;
+        }
 
         let targetType = "commanders";
         let targetKey = "";
@@ -4112,25 +4694,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (socket && socket.connected) {
             socket.emit("create-sitrep", {
+                reportType,
+                priority,
                 targetType,
                 targetKey,
                 targetChannelId,
                 targetLabel,
-                comms,
-                personnel,
-                gear,
-                notes
+                fields,
+                comms: reportType === "sitrep" ? (fieldMap.comms || "") : "",
+                personnel: reportType === "sitrep" ? (fieldMap.personnel || "") : "",
+                gear: reportType === "sitrep" ? (fieldMap.gear || "") : "",
+                notes: reportType === "sitrep" ? (fieldMap.notes || "") : ""
             });
         }
 
         // Optional private chat copy (ONLY to selected user DM or selected custom channel — never broadcast!)
         if (alsoChat && (targetType === "user" || targetType === "channel")) {
-            const parts = [`[SITREP ${nowTimeShort()}]`];
-            if (comms) parts.push(`Veza: ${comms}`);
-            if (personnel) parts.push(`Ljudstvo: ${personnel}`);
-            if (gear) parts.push(`Tehnika: ${gear}`);
-            if (notes) parts.push(`Napomena: ${notes}`);
-            const formatted = parts.join(" • ").slice(0, 1000);
+            const prioTag = priority === "urgent" ? " [HITNO]" : (priority === "priority" ? " [PRIORITETNO]" : "");
+            const parts = [`[${schema.code}${prioTag} ${nowTimeShort()}]`];
+            fields.forEach((f) => {
+                parts.push(`${f.label}: ${f.value}`);
+            });
+            const formatted = parts.join(" • ").slice(0, 1200);
             const author = `${state.operator.rank} ${state.operator.name}`.trim();
             const time = nowTimeShort();
 
@@ -4180,7 +4765,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        addSystemLog(`[SITREP] Poslano zaštićeno SITREP izvješće → ${targetLabel}.`);
+        addSystemLog(`[${schema.code}] Poslano zaštićeno ${schema.code} izvješće → ${targetLabel}.`);
         sitrepModal?.classList.remove("active");
         switchCenterView("board");
         switchBoardTab("sitreps");
