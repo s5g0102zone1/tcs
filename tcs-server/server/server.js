@@ -2916,7 +2916,28 @@ function resetAllData() {
     if (typeof activeResetAllDataFn === "function") {
         return activeResetAllDataFn();
     }
-    return { ok: false };
+    try {
+        const safeCleanDir = (dirPath) => {
+            try {
+                if (!fs.existsSync(dirPath)) return;
+                for (const name of fs.readdirSync(dirPath)) {
+                    fs.rmSync(path.join(dirPath, name), { recursive: true, force: true });
+                }
+            } catch (_) {}
+        };
+        const safeUnlink = (p) => {
+            try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch (_) {}
+        };
+        safeUnlink(STATE_FILE_PATH);
+        safeUnlink(SESSIONS_FILE_PATH);
+        safeCleanDir(BACKUPS_DIR);
+        safeCleanDir(LOGS_DIR);
+        safeCleanDir(UPLOADS_DIR);
+        ensureStorageDirs();
+        return { ok: true };
+    } catch (err) {
+        return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
 }
 
 function kickUserById(userId) {

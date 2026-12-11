@@ -251,6 +251,145 @@
             animation: pulseGlow 2s infinite;
         }
 
+        .pulse-dot.standby {
+            background: #f59e0b;
+            animation: none;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+        }
+
+        .lan-pill.standby {
+            background: rgba(217, 119, 6, 0.22);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fde68a;
+        }
+
+        .srv-topbar-badge.standby {
+            background: rgba(217, 119, 6, 0.14);
+            color: var(--warn);
+            border-color: rgba(217, 119, 6, 0.42);
+        }
+
+        .srv-cta-banner {
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.12) 0%, var(--bg-surface) 58%, rgba(184, 137, 51, 0.08) 100%);
+            border: 1px solid var(--accent-border);
+            border-left: 4px solid var(--accent);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            box-shadow: 0 8px 24px rgba(15, 23, 20, 0.06);
+        }
+
+        .srv-cta-banner.hidden {
+            display: none;
+        }
+
+        .srv-cta-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 240px;
+            flex: 1;
+        }
+
+        .srv-cta-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .srv-cta-copy h3 {
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin-bottom: 3px;
+            color: var(--text);
+        }
+
+        .srv-cta-copy p {
+            font-size: 0.77rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .srv-cta-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .srv-cta-port-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .srv-cta-port-input {
+            width: 64px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            outline: none;
+            text-align: center;
+        }
+
+        .srv-cta-start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 22px;
+            border-radius: 11px;
+            border: 1px solid #15803d;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.32);
+            transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .srv-cta-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(22, 163, 74, 0.42);
+            filter: brightness(1.06);
+        }
+
+        .srv-cta-start-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .srv-theme-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         @keyframes pulseGlow {
             0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
             70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
@@ -953,9 +1092,9 @@
                 </div>
 
                 <div class="srv-sidebar-footer">
-                    <div class="lan-pill">
-                        <span class="pulse-dot"></span>
-                        <span data-i18n="srv.lanPill">ZATVORENA LAN MREŽA • AES-256</span>
+                    <div id="lanPill" class="lan-pill standby">
+                        <span id="sidebarPulseDot" class="pulse-dot standby"></span>
+                        <span id="lanPillText" data-i18n="srv.lanPillStandby">PRIPRAVNOST • ČEKA POKRETANJE</span>
                     </div>
                     <div class="srv-version">TCS Poslužitelj v2.34</div>
                 </div>
@@ -966,18 +1105,18 @@
             <header class="srv-topbar">
                 <div class="srv-topbar-left">
                     <h2 data-i18n="srv.dashboard">Nadzorna ploča poslužitelja</h2>
-                    <span class="srv-topbar-badge" data-i18n="srv.operational">OPERATIVAN</span>
+                    <span id="srvStatusBadge" class="srv-topbar-badge standby" data-i18n="srv.standby">U PRIPRAVNOSTI</span>
                 </div>
 
                 <div class="srv-topbar-right">
                     <span id="liveClock" class="srv-clock">00:00:00</span>
+                    <button type="button" id="serverPowerBtn" class="srv-theme-btn srv-btn-accent" title="Pokreni / zaustavi TCS poslužitelj">
+                        <span id="serverPowerIcon">▶</span>
+                        <span id="serverPowerText" data-i18n="srv.startShort">Pokreni</span>
+                    </button>
                     <button type="button" id="authSettingsBtn" class="srv-theme-btn" style="display:none;" title="Postavke autentikacije (Lokalno / Samba AD / OpenLDAP)">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <span data-i18n="srv.authBtn">LDAP / Samba</span>
-                    </button>
-                    <button type="button" id="localAuthBtn" class="srv-theme-btn" style="display:none;" title="Upravljanje lokalnim pristupnim lozinkama i PIN-om">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                        <span data-i18n="srv.localAuthBtn">Lozinke / PIN</span>
                     </button>
                     <button type="button" id="openDataDirBtn" class="srv-theme-btn" title="Otvori mapu podataka i backupova (data/)">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -1002,6 +1141,28 @@
             </header>
 
             <main class="srv-content">
+                <section id="startCtaBanner" class="srv-cta-banner">
+                    <div class="srv-cta-info">
+                        <div class="srv-cta-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                        </div>
+                        <div class="srv-cta-copy">
+                            <h3 data-i18n="srv.ctaTitle">Poslužitelj je spreman za pokretanje</h3>
+                            <p id="ctaSubtitle" data-i18n="srv.ctaDesc">Mrežni port je trenutno zatvoren. Kliknite ispod za aktivaciju sigurnog HTTPS / WSS LAN poslužitelja i prihvat klijenata.</p>
+                        </div>
+                    </div>
+                    <div class="srv-cta-actions">
+                        <label class="srv-cta-port-wrap" for="startPortInput">
+                            <span>PORT</span>
+                            <input type="number" id="startPortInput" class="srv-cta-port-input" value="3000" min="1024" max="65535" />
+                        </label>
+                        <button type="button" id="startServerCtaBtn" class="srv-cta-start-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span data-i18n="srv.ctaStartBtn">POKRENI POSLUŽITELJ</span>
+                        </button>
+                    </div>
+                </section>
+
                 <section class="srv-cards">
                     <div class="srv-card">
                         <div class="srv-card-head">
@@ -1076,41 +1237,6 @@
     </div>
 
     <div id="toastStack" class="srv-toast-stack"></div>
-
-    <!-- MODAL: LOKALNE LOZINKE I PIN (WINDOWS) -->
-    <div id="localAuthModalBackdrop" class="srv-modal-backdrop" role="dialog" aria-modal="true">
-        <div class="srv-modal" style="width:min(540px,100%);">
-            <div class="srv-modal-head">
-                <h3 data-i18n="srv.localModalTitle">Lokalne pristupne lozinke i PIN</h3>
-                <button type="button" id="localAuthModalCloseBtn" class="srv-modal-close" aria-label="Close">&times;</button>
-            </div>
-            <div class="srv-modal-body">
-                <div class="srv-form-grid">
-                    <div class="srv-field">
-                        <label for="winLocalAdmin" data-i18n="srv.lblAdminPwd">Administrator lozinka</label>
-                        <input type="text" id="winLocalAdmin" placeholder="ADMIN2026" maxlength="80" />
-                    </div>
-                    <div class="srv-field">
-                        <label for="winLocalCommander" data-i18n="srv.lblCmdPwd">Zapovjednik lozinka</label>
-                        <input type="text" id="winLocalCommander" placeholder="ZAPOVJEDNIK2026" maxlength="80" />
-                    </div>
-                    <div class="srv-field">
-                        <label for="winLocalOperator" data-i18n="srv.lblOpPwd">Operater lozinka</label>
-                        <input type="text" id="winLocalOperator" placeholder="TCS2026" maxlength="80" />
-                    </div>
-                    <div class="srv-field">
-                        <label for="winDefaultPin" data-i18n="srv.lblDefPin">Zadani PIN zaključanih kanala</label>
-                        <input type="text" id="winDefaultPin" placeholder="1234" maxlength="20" />
-                    </div>
-                </div>
-                <div id="localAuthStatus" class="srv-auth-status"></div>
-            </div>
-            <div class="srv-modal-foot">
-                <div id="localAuthPathLabel" class="srv-config-path">data/local-auth.json</div>
-                <button type="button" id="saveLocalAuthBtn" class="srv-theme-btn srv-btn-accent" data-i18n="srv.saveAuth">Spremi i primijeni</button>
-            </div>
-        </div>
-    </div>
 
     <div id="authModalBackdrop" class="srv-modal-backdrop" role="dialog" aria-modal="true">
         <div class="srv-modal">
@@ -1252,7 +1378,8 @@
             const themeIcon = document.getElementById("themeIcon");
             const themeText = document.getElementById("themeText");
 
-            let startedAt = Date.now();
+            let startedAt = null;
+            let isServerRunning = false;
             let activeFilter = "all";
             let logSearchQuery = "";
             let activeTlsFingerprint = "";
@@ -1278,6 +1405,10 @@
 
             function updateTimers() {
                 clockEl.textContent = nowStr();
+                if (!isServerRunning || !startedAt) {
+                    uptimeEl.textContent = "00:00:00";
+                    return;
+                }
                 const diffSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
                 const h = Math.floor(diffSec / 3600);
                 const m = Math.floor((diffSec % 3600) / 60);
@@ -1299,13 +1430,14 @@
                     "srv.backups": "Backupovi",
                     "srv.authModeLabel": "Autentikacija",
                     "srv.authBtn": "LDAP / Samba",
-                    "srv.localAuthBtn": "Lozinke / PIN",
                     "srv.dataDirBtn": "Podaci",
-                    "srv.localModalTitle": "Lokalne pristupne lozinke i PIN",
-                    "srv.lblAdminPwd": "Administrator lozinka",
-                    "srv.lblCmdPwd": "Zapovjednik lozinka",
-                    "srv.lblOpPwd": "Operater lozinka",
-                    "srv.lblDefPin": "Zadani PIN zaključanih kanala",
+                    "srv.standby": "U PRIPRAVNOSTI",
+                    "srv.lanPillStandby": "PRIPRAVNOST • ČEKA POKRETANJE",
+                    "srv.ctaTitle": "Poslužitelj je spreman za pokretanje",
+                    "srv.ctaDesc": "Mrežni port je trenutno zatvoren. Kliknite ispod za aktivaciju sigurnog HTTPS / WSS LAN poslužitelja i prihvat klijenata.",
+                    "srv.ctaStartBtn": "POKRENI POSLUŽITELJ",
+                    "srv.startShort": "Pokreni",
+                    "srv.stopShort": "Zaustavi",
                     "srv.authModalTitle": "Autentikacija — Lokalno / Samba AD / OpenLDAP",
                     "srv.cfgAuthMode": "Način autentikacije",
                     "srv.cfgDirType": "Tip direktorija",
@@ -1352,13 +1484,14 @@
                     "srv.backups": "Backups",
                     "srv.authModeLabel": "Authentication",
                     "srv.authBtn": "LDAP / Samba",
-                    "srv.localAuthBtn": "Passwords / PIN",
                     "srv.dataDirBtn": "Data",
-                    "srv.localModalTitle": "Local Access Passwords & PIN",
-                    "srv.lblAdminPwd": "Administrator password",
-                    "srv.lblCmdPwd": "Commander password",
-                    "srv.lblOpPwd": "Operator password",
-                    "srv.lblDefPin": "Default locked channel PIN",
+                    "srv.standby": "STANDBY",
+                    "srv.lanPillStandby": "STANDBY • READY TO LAUNCH",
+                    "srv.ctaTitle": "Server is ready to launch",
+                    "srv.ctaDesc": "The network port is currently closed. Click below to start the secure HTTPS / WSS LAN server and accept clients.",
+                    "srv.ctaStartBtn": "START SERVER",
+                    "srv.startShort": "Start",
+                    "srv.stopShort": "Stop",
                     "srv.authModalTitle": "Authentication — Local / Samba AD / OpenLDAP",
                     "srv.cfgAuthMode": "Authentication mode",
                     "srv.cfgDirType": "Directory type",
@@ -1440,8 +1573,7 @@
                 if (searchEl) searchEl.placeholder = srvLang === "en" ? "Search log..." : "Pretraži zapisnik...";
                 const dataBtn = document.getElementById("openDataDirBtn");
                 if (dataBtn) dataBtn.title = srvLang === "en" ? "Open data & backups folder (data/)" : "Otvori mapu podataka i backupova (data/)";
-                const locBtn = document.getElementById("localAuthBtn");
-                if (locBtn) locBtn.title = srvLang === "en" ? "Manage local access passwords and default PIN" : "Upravljanje lokalnim pristupnim lozinkama i PIN-om";
+                updateRunningStateUi(isServerRunning);
                 renderUsers(lastRenderedUsers);
             }
 
@@ -1701,15 +1833,113 @@
                 } catch (_) {}
             });
 
+            function updateRunningStateUi(running) {
+                isServerRunning = Boolean(running);
+                const dict = SRV_I18N[srvLang] || SRV_I18N.hr;
+                const badgeEl = document.getElementById("srvStatusBadge");
+                const ctaBanner = document.getElementById("startCtaBanner");
+                const lanPill = document.getElementById("lanPill");
+                const lanPillText = document.getElementById("lanPillText");
+                const pulseDot = document.getElementById("sidebarPulseDot");
+                const powerBtn = document.getElementById("serverPowerBtn");
+                const powerIcon = document.getElementById("serverPowerIcon");
+                const powerText = document.getElementById("serverPowerText");
+                const backupBtn = document.getElementById("manualBackupBtn");
+
+                if (badgeEl) {
+                    badgeEl.classList.toggle("standby", !isServerRunning);
+                    badgeEl.textContent = isServerRunning ? dict["srv.operational"] : dict["srv.standby"];
+                }
+                if (ctaBanner) {
+                    ctaBanner.classList.toggle("hidden", isServerRunning);
+                }
+                if (lanPill && lanPillText && pulseDot) {
+                    lanPill.classList.toggle("standby", !isServerRunning);
+                    pulseDot.classList.toggle("standby", !isServerRunning);
+                    lanPillText.textContent = isServerRunning ? dict["srv.lanPill"] : dict["srv.lanPillStandby"];
+                }
+                if (powerBtn && powerIcon && powerText) {
+                    powerBtn.classList.toggle("srv-btn-accent", !isServerRunning);
+                    powerBtn.classList.toggle("srv-btn-danger", isServerRunning);
+                    powerIcon.textContent = isServerRunning ? "⏹" : "▶";
+                    powerText.textContent = isServerRunning ? dict["srv.stopShort"] : dict["srv.startShort"];
+                }
+                if (backupBtn) {
+                    backupBtn.disabled = !isServerRunning;
+                }
+                if (!isServerRunning) {
+                    startedAt = null;
+                    renderUsers([]);
+                }
+                updateTimers();
+            }
+
+            async function triggerStartServer() {
+                if (!ipcRenderer || isServerRunning) return;
+                const ctaBtn = document.getElementById("startServerCtaBtn");
+                const powerBtn = document.getElementById("serverPowerBtn");
+                const portInp = document.getElementById("startPortInput");
+                const reqPort = Number.parseInt(portInp?.value || "3000", 10) || 3000;
+                if (ctaBtn) ctaBtn.disabled = true;
+                if (powerBtn) powerBtn.disabled = true;
+                try {
+                    const res = await ipcRenderer.invoke("start-server-service", { port: reqPort, lang: srvLang });
+                    if (res && res.ok) {
+                        if (res.info) applyServerInfo(res.info);
+                        showToast(
+                            srvLang === "en"
+                                ? `TCS Server started on port ${reqPort}.`
+                                : `TCS Poslužitelj pokrenut na portu ${reqPort}.`,
+                            false
+                        );
+                    } else {
+                        showToast(res?.error || (srvLang === "en" ? "Failed to start server." : "Pokretanje poslužitelja nije uspjelo."), true);
+                    }
+                } catch (err) {
+                    showToast(String(err && err.message ? err.message : err), true);
+                } finally {
+                    if (ctaBtn) ctaBtn.disabled = false;
+                    if (powerBtn) powerBtn.disabled = false;
+                }
+            }
+
+            async function triggerStopServer() {
+                if (!ipcRenderer || !isServerRunning) return;
+                const powerBtn = document.getElementById("serverPowerBtn");
+                if (powerBtn) powerBtn.disabled = true;
+                try {
+                    const res = await ipcRenderer.invoke("stop-server-service", { lang: srvLang });
+                    if (res && res.ok) {
+                        if (res.info) applyServerInfo(res.info);
+                        showToast(
+                            srvLang === "en"
+                                ? "TCS Server stopped cleanly (final backup saved)."
+                                : "TCS Poslužitelj sigurno zaustavljen (spremljen završni backup).",
+                            true
+                        );
+                    }
+                } finally {
+                    if (powerBtn) powerBtn.disabled = false;
+                }
+            }
+
+            document.getElementById("startServerCtaBtn")?.addEventListener("click", triggerStartServer);
+            document.getElementById("serverPowerBtn")?.addEventListener("click", () => {
+                if (isServerRunning) triggerStopServer();
+                else triggerStartServer();
+            });
+
             function applyServerInfo(info) {
                 const ip = info?.ip || "127.0.0.1";
                 const port = info?.port || 3000;
                 const host = info?.hostname || "LOCALHOST";
                 activeServerProtocol = info?.protocol === "http" ? "http" : "https";
-                if (info?.startedAt) startedAt = info.startedAt;
+                startedAt = info?.running && info?.startedAt ? info.startedAt : null;
 
                 lanIpEl.textContent = ip;
                 portEl.textContent = String(port);
+                const portInp = document.getElementById("startPortInput");
+                if (portInp && !info?.running) portInp.value = String(port);
                 nodeHostEl.textContent = host;
                 nodeAddrEl.textContent = `${ip}:${port}`;
                 const protoEl = document.getElementById("nodeProtocolLabel");
@@ -1735,14 +1965,14 @@
 
                 const showLdapUi = Boolean(info?.ldapSupported);
                 const authBtnEl = document.getElementById("authSettingsBtn");
-                const localAuthBtnEl = document.getElementById("localAuthBtn");
                 const authRowEl = document.getElementById("nodeAuthModeRow");
                 if (authBtnEl) authBtnEl.style.display = showLdapUi ? "" : "none";
-                if (localAuthBtnEl) localAuthBtnEl.style.display = showLdapUi ? "none" : "";
                 if (authRowEl) authRowEl.style.display = showLdapUi ? "" : "none";
                 if (showLdapUi) {
                     updateAuthBadge(info?.authMode, info?.directoryType);
                 }
+
+                updateRunningStateUi(Boolean(info?.running));
             }
 
             document.getElementById("nodeTlsFpLabel")?.addEventListener("click", async () => {
@@ -1751,61 +1981,6 @@
                     await navigator.clipboard.writeText(activeTlsFingerprint);
                     showToast(srvLang === "en" ? "TLS SHA-256 fingerprint copied." : "TLS SHA-256 otisak kopiran.", false);
                 } catch (_) {}
-            });
-
-            const localAuthModalBackdrop = document.getElementById("localAuthModalBackdrop");
-            const localAuthStatus = document.getElementById("localAuthStatus");
-
-            document.getElementById("localAuthBtn")?.addEventListener("click", async () => {
-                if (localAuthStatus) {
-                    localAuthStatus.className = "srv-auth-status";
-                    localAuthStatus.textContent = "";
-                }
-                if (ipcRenderer) {
-                    try {
-                        const cfg = await ipcRenderer.invoke("get-auth-config");
-                        if (cfg) {
-                            document.getElementById("winLocalAdmin").value = cfg.localAdminPassword || "";
-                            document.getElementById("winLocalCommander").value = cfg.localCommanderPassword || "";
-                            document.getElementById("winLocalOperator").value = cfg.localOperatorPassword || "";
-                            document.getElementById("winDefaultPin").value = cfg.defaultLockedChannelPin || "1234";
-                        }
-                    } catch (_) {}
-                }
-                localAuthModalBackdrop?.classList.add("open");
-            });
-
-            document.getElementById("localAuthModalCloseBtn")?.addEventListener("click", () => {
-                localAuthModalBackdrop?.classList.remove("open");
-            });
-            localAuthModalBackdrop?.addEventListener("click", (e) => {
-                if (e.target === localAuthModalBackdrop) localAuthModalBackdrop.classList.remove("open");
-            });
-
-            document.getElementById("saveLocalAuthBtn")?.addEventListener("click", async () => {
-                if (!ipcRenderer) return;
-                const payload = {
-                    localAdminPassword: document.getElementById("winLocalAdmin").value.trim(),
-                    localCommanderPassword: document.getElementById("winLocalCommander").value.trim(),
-                    localOperatorPassword: document.getElementById("winLocalOperator").value.trim(),
-                    defaultLockedChannelPin: document.getElementById("winDefaultPin").value.trim() || "1234"
-                };
-                try {
-                    const res = await ipcRenderer.invoke("save-local-auth-config", payload);
-                    if (res && res.ok) {
-                        localAuthStatus.className = "srv-auth-status ok";
-                        localAuthStatus.textContent = srvLang === "en"
-                            ? "Saved and applied live immediately."
-                            : "Spremljeno i primijenjeno odmah (bez restarta).";
-                        showToast(srvLang === "en" ? "Local passwords & PIN updated." : "Lokalne lozinke i PIN ažurirani.", false);
-                    } else {
-                        localAuthStatus.className = "srv-auth-status err";
-                        localAuthStatus.textContent = res?.error || "Error";
-                    }
-                } catch (err) {
-                    localAuthStatus.className = "srv-auth-status err";
-                    localAuthStatus.textContent = String(err && err.message ? err.message : err);
-                }
             });
 
             const nodeAuthModeLabel = document.getElementById("nodeAuthModeLabel");
@@ -1954,15 +2129,23 @@
                         history.forEach((entry) => addEntry(entry, false));
                     } else {
                         addEntry({
-                            tag: "SISTEM",
+                            tag: srvLang === "en" ? "SYSTEM" : "SISTEM",
                             level: "system",
-                            message: `Poslužitelj aktivan na ${activeServerProtocol}://${lanIpEl.textContent}:${portEl.textContent}`
+                            message: isServerRunning
+                                ? `${srvLang === "en" ? "Server active on" : "Poslužitelj aktivan na"} ${activeServerProtocol}://${lanIpEl.textContent}:${portEl.textContent}`
+                                : (srvLang === "en"
+                                    ? "Server is in STANDBY mode. Click 'START SERVER' above to open the LAN port."
+                                    : "Poslužitelj je u pripravnosti. Kliknite 'POKRENI POSLUŽITELJ' za otvaranje LAN porta.")
                         });
                     }
                 } catch (_) {}
 
                 ipcRenderer.on("server-log", (_event, entry) => {
                     addEntry(entry, true);
+                });
+
+                ipcRenderer.on("server-state-changed", (_event, info) => {
+                    if (info) applyServerInfo(info);
                 });
             }
 
