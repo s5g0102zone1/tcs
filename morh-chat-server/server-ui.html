@@ -667,31 +667,31 @@
                             <img src="./assets/tcs-logo-white.png" alt="TCS Logo" class="tcs-logo-img" />
                         </div>
                         <div class="toc-brand-text">
-                            <span class="toc-kicker">OPERATIVNI SUSTAV • SERVER</span>
+                            <span class="toc-kicker" data-i18n="srv.kicker">OPERATIVNI SUSTAV • SERVER</span>
                             <span class="toc-title">TACTICAL CHAT SYSTEM</span>
                         </div>
                     </div>
 
                     <div class="srv-hero-copy">
                         <h1>TACTICAL<br>CHAT<br>SYSTEM</h1>
-                        <p>Centralni LAN poslužitelj za sigurnu taktičku komunikaciju u zatvorenoj mreži. Upravlja operativnim kanalima, šifriranom razmjenom poruka u stvarnom vremenu te nadzorom statusa svih spojenih klijenata.</p>
+                        <p data-i18n="srv.heroDesc">Centralni LAN poslužitelj za sigurnu taktičku komunikaciju u zatvorenoj mreži. Upravlja operativnim kanalima, šifriranom razmjenom poruka u stvarnom vremenu te nadzorom statusa svih spojenih klijenata.</p>
                     </div>
 
                     <div class="srv-node-box">
                         <div class="srv-node-row">
-                            <span>Glavni poslužitelj</span>
+                            <span data-i18n="srv.mainServer">Glavni poslužitelj</span>
                             <strong id="nodeHostLabel">LOCALHOST</strong>
                         </div>
                         <div class="srv-node-row">
-                            <span>LAN adresa</span>
+                            <span data-i18n="srv.lanAddr">LAN adresa</span>
                             <strong id="nodeAddressLabel" class="accent">127.0.0.1:3000</strong>
                         </div>
                         <div class="srv-node-row">
-                            <span>Vrijeme rada</span>
+                            <span data-i18n="srv.uptime">Vrijeme rada</span>
                             <strong id="uptimeLabel">00:00:00</strong>
                         </div>
                         <div class="srv-node-row">
-                            <span>Protokol</span>
+                            <span data-i18n="srv.protocol">Protokol</span>
                             <strong>Socket.IO / TCP</strong>
                         </div>
                     </div>
@@ -700,7 +700,7 @@
                 <div class="srv-sidebar-footer">
                     <div class="lan-pill">
                         <span class="pulse-dot"></span>
-                        <span>ZATVORENA LAN MREŽA • AES-256</span>
+                        <span data-i18n="srv.lanPill">ZATVORENA LAN MREŽA • AES-256</span>
                     </div>
                     <div class="srv-version">TCS Poslužitelj v2.16</div>
                 </div>
@@ -710,19 +710,22 @@
         <div class="srv-workspace">
             <header class="srv-topbar">
                 <div class="srv-topbar-left">
-                    <h2>Nadzorna ploča poslužitelja</h2>
-                    <span class="srv-topbar-badge">OPERATIVAN</span>
+                    <h2 data-i18n="srv.dashboard">Nadzorna ploča poslužitelja</h2>
+                    <span class="srv-topbar-badge" data-i18n="srv.operational">OPERATIVAN</span>
                 </div>
 
                 <div class="srv-topbar-right">
                     <span id="liveClock" class="srv-clock">00:00:00</span>
                     <button type="button" id="manualBackupBtn" class="srv-theme-btn srv-btn-accent" title="Spremi sigurnosni backup snapshot odmah">
-                        <span>💾</span>
-                        <span>Backup sada</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span data-i18n="srv.backupNow">Backup sada</span>
                     </button>
                     <button type="button" id="resetDataBtn" class="srv-theme-btn srv-btn-danger" title="Obriši sve stare poruke, kanale i backupove za potpuno čisti početak">
-                        <span>🗑</span>
-                        <span>Friški start</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        <span data-i18n="srv.freshStart">Friški start</span>
+                    </button>
+                    <button type="button" id="langToggleBtn" class="srv-theme-btn" title="Promijeni jezik (HR / EN)" style="font-family:Consolas,monospace;padding:0 9px;">
+                        <span id="langToggleLabel">HR / EN</span>
                     </button>
                     <button type="button" id="themeToggleBtn" class="srv-theme-btn" title="Promijeni temu">
                         <span id="themeIcon">🌙</span>
@@ -735,11 +738,11 @@
                 <section class="srv-cards">
                     <div class="srv-card">
                         <div class="srv-card-head">
-                            <span class="srv-card-label">LAN IP ADRESA</span>
-                            <button type="button" id="copyIpBtn" class="srv-copy-btn">KOPIRAJ</button>
+                            <span class="srv-card-label" data-i18n="srv.lanIpLabel">LAN IP ADRESA</span>
+                            <button type="button" id="copyIpBtn" class="srv-copy-btn" data-i18n="srv.copy">KOPIRAJ</button>
                         </div>
                         <div id="lanIpValue" class="srv-card-val green">127.0.0.1</div>
-                        <div class="srv-card-sub">Adresa na koju se spajaju klijenti</div>
+                        <div class="srv-card-sub" data-i18n="srv.lanIpSub">Adresa na koju se spajaju klijenti</div>
                     </div>
 
                     <div class="srv-card">
@@ -747,23 +750,23 @@
                             <span class="srv-card-label">PORT</span>
                         </div>
                         <div id="portValue" class="srv-card-val">3000</div>
-                        <div class="srv-card-sub">Sluša na 0.0.0.0</div>
+                        <div class="srv-card-sub" data-i18n="srv.portSub">Sluša na 0.0.0.0</div>
                     </div>
 
                     <div class="srv-card">
                         <div class="srv-card-head">
-                            <span class="srv-card-label">ONLINE OPERATERI</span>
+                            <span class="srv-card-label" data-i18n="srv.onlineOps">ONLINE OPERATERI</span>
                         </div>
                         <div id="statOnlineValue" class="srv-card-val green">0</div>
-                        <div class="srv-card-sub">Aktivnih u mreži</div>
+                        <div class="srv-card-sub" data-i18n="srv.onlineOpsSub">Aktivnih u mreži</div>
                     </div>
 
                     <div class="srv-card">
                         <div class="srv-card-head">
-                            <span class="srv-card-label">KANALI / PORUKE</span>
+                            <span class="srv-card-label" data-i18n="srv.chMsg">KANALI / PORUKE</span>
                         </div>
                         <div id="statChannelsValue" class="srv-card-val gold">1 / 0</div>
-                        <div class="srv-card-sub">Kanali / promet</div>
+                        <div class="srv-card-sub" data-i18n="srv.chMsgSub">Kanali / promet</div>
                     </div>
                 </section>
 
@@ -772,14 +775,14 @@
                         <div class="srv-panel-header">
                             <div class="srv-panel-title">
                                 <span class="srv-badge-gold">LIVE LOG</span>
-                                <span>SISTEMSKI ZAPISNIK</span>
+                                <span data-i18n="srv.sysLog">SISTEMSKI ZAPISNIK</span>
                             </div>
                             <div class="srv-filters">
-                                <button type="button" class="srv-filter-btn active" data-filter="all">Sve</button>
-                                <button type="button" class="srv-filter-btn" data-filter="network">Prijave</button>
-                                <button type="button" class="srv-filter-btn" data-filter="channel">Kanali</button>
-                                <button type="button" class="srv-filter-btn" data-filter="message">Poruke</button>
-                                <button type="button" id="clearLogBtn" class="srv-clear-btn">Očisti</button>
+                                <button type="button" class="srv-filter-btn active" data-filter="all" data-i18n="srv.fltAll">Sve</button>
+                                <button type="button" class="srv-filter-btn" data-filter="network" data-i18n="srv.fltLogins">Prijave</button>
+                                <button type="button" class="srv-filter-btn" data-filter="channel" data-i18n="srv.fltChannels">Kanali</button>
+                                <button type="button" class="srv-filter-btn" data-filter="message" data-i18n="srv.fltMessages">Poruke</button>
+                                <button type="button" id="clearLogBtn" class="srv-clear-btn" data-i18n="srv.clear">Očisti</button>
                             </div>
                         </div>
                         <div id="logList" class="srv-log-list"></div>
@@ -788,12 +791,12 @@
                     <div class="srv-panel">
                         <div class="srv-panel-header">
                             <div class="srv-panel-title">
-                                <span>SPOJENI OPERATERI</span>
+                                <span data-i18n="srv.connectedOps">SPOJENI OPERATERI</span>
                             </div>
                             <span id="usersCountBadge" class="srv-badge-gold">0 ONLINE</span>
                         </div>
                         <div id="usersList" class="srv-users-list">
-                            <div class="srv-empty-users">Nema trenutno prijavljenih operatera u mreži.</div>
+                            <div class="srv-empty-users" data-i18n="srv.noUsers">Nema trenutno prijavljenih operatera u mreži.</div>
                         </div>
                     </div>
                 </section>
@@ -852,14 +855,116 @@
             updateTimers();
             setInterval(updateTimers, 1000);
 
+            const SRV_I18N = {
+                hr: {
+                    "srv.kicker": "OPERATIVNI SUSTAV • SERVER",
+                    "srv.heroDesc": "Centralni LAN poslužitelj za sigurnu taktičku komunikaciju u zatvorenoj mreži. Upravlja operativnim kanalima, šifriranom razmjenom poruka u stvarnom vremenu te nadzorom statusa svih spojenih klijenata.",
+                    "srv.mainServer": "Glavni poslužitelj",
+                    "srv.lanAddr": "LAN adresa",
+                    "srv.uptime": "Vrijeme rada",
+                    "srv.protocol": "Protokol",
+                    "srv.lanPill": "ZATVORENA LAN MREŽA • AES-256",
+                    "srv.dashboard": "Nadzorna ploča poslužitelja",
+                    "srv.operational": "OPERATIVAN",
+                    "srv.backupNow": "Backup sada",
+                    "srv.freshStart": "Friški start",
+                    "srv.lightTheme": "Svijetla tema",
+                    "srv.darkTheme": "Tamna tema",
+                    "srv.lanIpLabel": "LAN IP ADRESA",
+                    "srv.copy": "KOPIRAJ",
+                    "srv.lanIpSub": "Adresa na koju se spajaju klijenti",
+                    "srv.portSub": "Sluša na 0.0.0.0",
+                    "srv.onlineOps": "ONLINE OPERATERI",
+                    "srv.onlineOpsSub": "Aktivnih u mreži",
+                    "srv.chMsg": "KANALI / PORUKE",
+                    "srv.chMsgSub": "Kanali / promet",
+                    "srv.sysLog": "SISTEMSKI ZAPISNIK",
+                    "srv.fltAll": "Sve",
+                    "srv.fltLogins": "Prijave",
+                    "srv.fltChannels": "Kanali",
+                    "srv.fltMessages": "Poruke",
+                    "srv.clear": "Očisti",
+                    "srv.connectedOps": "SPOJENI OPERATERI",
+                    "srv.noUsers": "Nema trenutno prijavljenih operatera u mreži."
+                },
+                en: {
+                    "srv.kicker": "OPERATIONAL SYSTEM • SERVER",
+                    "srv.heroDesc": "Central LAN server for secure tactical communications on a closed network. Manages operational channels, real-time encrypted messaging, and live monitoring of all connected clients.",
+                    "srv.mainServer": "Main server",
+                    "srv.lanAddr": "LAN address",
+                    "srv.uptime": "Uptime",
+                    "srv.protocol": "Protocol",
+                    "srv.lanPill": "CLOSED LAN NETWORK • AES-256",
+                    "srv.dashboard": "Server Control Panel",
+                    "srv.operational": "OPERATIONAL",
+                    "srv.backupNow": "Backup now",
+                    "srv.freshStart": "Fresh start",
+                    "srv.lightTheme": "Light theme",
+                    "srv.darkTheme": "Dark theme",
+                    "srv.lanIpLabel": "LAN IP ADDRESS",
+                    "srv.copy": "COPY",
+                    "srv.lanIpSub": "Address clients connect to",
+                    "srv.portSub": "Listening on 0.0.0.0",
+                    "srv.onlineOps": "ONLINE OPERATORS",
+                    "srv.onlineOpsSub": "Active on network",
+                    "srv.chMsg": "CHANNELS / MESSAGES",
+                    "srv.chMsgSub": "Channels / traffic",
+                    "srv.sysLog": "SYSTEM LOG",
+                    "srv.fltAll": "All",
+                    "srv.fltLogins": "Logins",
+                    "srv.fltChannels": "Channels",
+                    "srv.fltMessages": "Messages",
+                    "srv.clear": "Clear",
+                    "srv.connectedOps": "CONNECTED OPERATORS",
+                    "srv.noUsers": "No operators currently connected."
+                }
+            };
+
+            function resolveSrvLang() {
+                const saved = localStorage.getItem("tocServerLang");
+                if (saved === "en" || saved === "hr") return saved;
+                try {
+                    const q = new URLSearchParams(window.location.search).get("lang");
+                    if (q === "en" || q === "hr") return q;
+                } catch (_) {}
+                return "hr";
+            }
+
+            let srvLang = resolveSrvLang();
+            const langToggleBtn = document.getElementById("langToggleBtn");
+            const langToggleLabel = document.getElementById("langToggleLabel");
+
+            function applyServerLang(next) {
+                srvLang = next === "en" ? "en" : "hr";
+                document.documentElement.lang = srvLang;
+                const dict = SRV_I18N[srvLang];
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const k = el.getAttribute("data-i18n");
+                    if (dict[k]) el.textContent = dict[k];
+                });
+                if (langToggleLabel) {
+                    langToggleLabel.innerHTML = `<span style="color:${srvLang === "hr" ? "var(--accent-light)" : "var(--text-muted)"}">HR</span><span style="opacity:.4"> / </span><span style="color:${srvLang === "en" ? "var(--accent-light)" : "var(--text-muted)"}">EN</span>`;
+                }
+                const isDarkNow = document.body.classList.contains("srv-dark");
+                themeText.textContent = isDarkNow ? dict["srv.lightTheme"] : dict["srv.darkTheme"];
+            }
+
             function applyTheme(isDark) {
                 document.body.classList.toggle("srv-dark", isDark);
                 themeIcon.textContent = isDark ? "☀️" : "🌙";
-                themeText.textContent = isDark ? "Svijetla tema" : "Tamna tema";
+                const dict = SRV_I18N[srvLang] || SRV_I18N.hr;
+                themeText.textContent = isDark ? dict["srv.lightTheme"] : dict["srv.darkTheme"];
             }
 
             const savedTheme = localStorage.getItem("tocServerTheme");
             applyTheme(savedTheme === "dark");
+            applyServerLang(srvLang);
+
+            langToggleBtn?.addEventListener("click", () => {
+                const next = srvLang === "hr" ? "en" : "hr";
+                localStorage.setItem("tocServerLang", next);
+                applyServerLang(next);
+            });
 
             themeToggleBtn.addEventListener("click", () => {
                 const nextDark = !document.body.classList.contains("srv-dark");
