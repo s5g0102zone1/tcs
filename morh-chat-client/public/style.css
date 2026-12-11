@@ -3984,3 +3984,56 @@ body.tcc-no-anim .login-hud-scanline {
         animation: none !important;
     }
 }
+
+
+/* ==================== LANGUAGE TOGGLE PILL (HR / EN) ==================== */
+.tcs-lang-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text-muted);
+    font-family: Consolas, "Inter", monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    -webkit-app-region: no-drag;
+}
+
+.tcs-lang-toggle-btn:hover {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+}
+
+.tcs-lang-toggle-btn .is-active {
+    color: var(--tcc-accent-text);
+}
+
+.tcs-lang-toggle-btn .tcs-lang-sep {
+    opacity: 0.4;
+}
+
+.setting-tile select.tcc-lang-select {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--tcc-input-border);
+    background: var(--tcc-input-bg);
+    color: var(--tcc-text);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}
+
+.setting-tile select.tcc-lang-select:focus {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 3px var(--tcc-focus-ring);
+}
