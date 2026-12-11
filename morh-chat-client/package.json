@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-client",
   "productName": "Tactical Chat System - Klijent",
-  "version": "2.19.0",
+  "version": "2.20.0",
   "description": "Klijentska aplikacija za Tactical Chat System (TCS) — sigurna LAN komunikacija, operativni kanali, privatne poruke i razmjena datoteka",
   "author": "Tactical Chat System",
   "main": "main.js",
