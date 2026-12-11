@@ -570,8 +570,8 @@
     "roleLabel": "ADMINISTRATOR",
     "availability": "active",
     "ip": "127.0.0.1",
-    "joinedChannelId": null,
-    "joinedChannelName": null,
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "S6",
     "token": "1882f2cb31afefd8924598efe6a4c751116ddb1c25fc4aba",
     "expiresAt": 1797069161558
   }
