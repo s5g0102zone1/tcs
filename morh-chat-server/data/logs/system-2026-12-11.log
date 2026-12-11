@@ -20,3 +20,4 @@
 [11:16:08] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.23:3000 (S5G0102ZONE) [AUTH_MODE=local]
 [11:16:39] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: zo5lls-TjUN4MGHDAAAA)
 [11:16:39] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:17:13] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
