@@ -1,10 +1,10 @@
 ================================================================================
-TACTICAL CHAT SYSTEM (TCS) v2.26 — KORISNIČKE UPUTE ZA WINDOWS BUILD
+TACTICAL CHAT SYSTEM (TCS) v2.27 — KORISNIČKE UPUTE ZA WINDOWS BUILD
 ================================================================================
-Verzija dokumenta: 2.26.0
+Verzija dokumenta: 2.27.0
 Platforma:         Windows 10 / Windows 11 (64-bit, x64)
 Način rada:        Zatvorena LAN mreža • Lokalna autentikacija (bez LDAP/Sambe)
-Paketi:            TCS-Server-Setup-2.26.0.exe  |  TCS-Klijent-Setup-2.26.0.exe
+Paketi:            TCS-Server-Setup-2.27.0.exe  |  TCS-Klijent-Setup-2.27.0.exe
 ================================================================================
 
 SADRŽAJ
@@ -27,9 +27,9 @@ Tactical Chat System (TCS) je zatvoreni LAN komunikacijski i zapovjedno-nadzorni
 sustav dizajniran za siguran rad u lokalnoj mreži bez ovisnosti o internetu i
 bez ikakvih vanjskih API ključeva.
 
-Windows izdanje v2.26 uključuje dva samostalna instalacijska paketa:
-  1) TCS-Server-Setup-2.26.0.exe  (~84,6 MB) — Centralni LAN poslužitelj
-  2) TCS-Klijent-Setup-2.26.0.exe (~84,4 MB) — Klijentska aplikacija za operatere
+Windows izdanje v2.27 uključuje dva samostalna instalacijska paketa:
+  1) TCS-Server-Setup-2.27.0.exe  (~84,6 MB) — Centralni LAN poslužitelj
+  2) TCS-Klijent-Setup-2.27.0.exe (~84,4 MB) — Klijentska aplikacija za operatere
 
 Napomena za Windows izdanje:
   - Windows verzija koristi isključivo brzu i čistu LOKALNU autentikaciju po
@@ -55,7 +55,7 @@ na koje će se spajati svi klijenti. Preporučeno je da računalo poslužitelja 
 statičku LAN IP adresu (npr. 192.168.100.10).
 
 Korak 1.1 — Pokretanje instalera:
-  1. Kopirajte datoteku TCS-Server-Setup-2.26.0.exe na ciljno računalo.
+  1. Kopirajte datoteku TCS-Server-Setup-2.27.0.exe na ciljno računalo.
   2. Dvokliknite datoteku. Windows će prikazati UAC prozor (User Account Control)
      — kliknite "Da / Yes".
 
@@ -104,7 +104,7 @@ Korak 2.2 — Očitavanje adrese za klijente:
   1. U gornjoj kartici "LAN IP ADRESA" vidljiva je mrežna adresa poslužitelja
      (npr. 192.168.100.18), a pokraj nje kartica "PORT" (3000).
   2. Kliknite gumb "KOPIRAJ" kako biste kopirali punu adresu
-     (npr. http://192.168.100.18:3000) i podijelili je operaterima.
+     (npr. https://192.168.100.18:3000) i podijelili je operaterima.
 
 Korak 2.3 — Pregled kontrola u gornjoj traci:
   - Sat uživo (HH:MM:SS) i vrijeme rada (Uptime) u bočnoj traci.
@@ -139,7 +139,7 @@ TCS Klijent instalira se na svako računalo operatera, zapovjednika ili
 administratora koje se spaja na TCS Poslužitelj.
 
 Korak 3.1 — Instalacija:
-  1. Kopirajte TCS-Klijent-Setup-2.26.0.exe na radnu stanicu.
+  1. Kopirajte TCS-Klijent-Setup-2.27.0.exe na radnu stanicu.
   2. Pokrenite instaler i potvrdite UAC upit.
   3. Odaberite jezik instalacije (Hrvatski ili Engleski) — postaje zadani jezik
      klijenta pri prvom pokretanju.
@@ -258,7 +258,7 @@ Korak 4.2 — Zadane lokalne lozinke i razine ovlasti (Windows):
 
 Nadogradnja na novu verziju:
   1. Zatvorite postojeću aplikaciju.
-  2. Pokrenite novi Setup instaler (npr. TCS-Server-Setup-2.26.0.exe).
+  2. Pokrenite novi Setup instaler (npr. TCS-Server-Setup-2.27.0.exe).
   3. Na upit o brisanju starih podataka odaberite NE — sve poruke, kanali,
      datoteke i backupovi ostaju sačuvani.
 
@@ -288,14 +288,14 @@ Korak 8.1 — Pojedinačni build Klijenta:
   cd F:\tcs-client
   npm install
   npm run build
-  -> Rezultat: F:\tcs-client\dist\TCS-Klijent-Setup-2.26.0.exe
+  -> Rezultat: F:\tcs-client\dist\TCS-Klijent-Setup-2.27.0.exe
      (prebuild automatski briše stare instalere i generira HR + EN sidebar slike)
 
 Korak 8.2 — Pojedinačni build Poslužitelja:
   cd F:\tcs-server
   npm install
   npm run build
-  -> Rezultat: F:\tcs-server\dist\TCS-Server-Setup-2.26.0.exe
+  -> Rezultat: F:\tcs-server\dist\TCS-Server-Setup-2.27.0.exe
 
 Korak 8.3 — Objedinjeni release (podizanje verzije + build + GitHub sync):
   powershell -ExecutionPolicy Bypass -File F:\tcs-server\scripts\release-build.ps1 -BumpMinor
@@ -326,4 +326,30 @@ Problem 4: Poslužitelj javlja da je port 3000 zauzet
   - Drugi program ili druga instanca koristi port 3000. Provjerite u PowerShellu:
       Get-NetTCPConnection -LocalPort 3000 | Format-Table OwningProcess, State
   - Zaustavite konfliktne procese i ponovno pokrenite TCS Poslužitelj.
+================================================================================
+
+================================================================================
+DODATAK ZA v2.27: HTTPS / WSS (TLS) ENKRIPCIJA I DIGITALNI POTPIS INSTALERA
+================================================================================
+
+1. Prava HTTPS / WSS (TLS) enkripcija prometa u LAN-u:
+   - Poslužitelj automatski pri prvom pokretanju generira 10-godišnji RSA-2048
+     SHA-256 X.509v3 TLS certifikat s SAN zapisima za localhost i LAN IP adresu:
+       %APPDATA%\tactical-chat-system-server\data\certs\server.crt i server.key
+   - Sav promet (chat, lozinke, datoteke, zapovijedi, SITREP i karta) šifriran
+     je putem HTTPS / WSS na TCP portu 3000.
+   - Za vlastiti interni CA certifikat postavite varijable TCS_TLS_CERT i
+     TCS_TLS_KEY (ili zamijenite server.crt / server.key). Za povratak na
+     nešifrirani HTTP (samo dijagnostika) postavite TCS_DISABLE_TLS=true.
+
+2. Interno digitalno potpisivanje Windows instalera (Authenticode SHA-256):
+   - Instaleri TCS-Klijent-Setup-2.27.0.exe i TCS-Server-Setup-2.27.0.exe
+     digitalno su potpisani internim RSA-4096 SHA-256 certifikatom
+     "Tactical Chat System (TCS)" uz DigiCert RFC3161 vremenski žig.
+   - Da Windows SmartScreen odmah prikazuje "Provjereni izdavač: Tactical Chat
+     System (TCS)", na računalima u mreži jednom pokrenite kao Administrator:
+       powershell -ExecutionPolicy Bypass -File scripts\install-tcs-codesign-cert.ps1
+     (ili distribuirajte javni certifikat certs\TCS-CodeSign-Public.cer putem
+      Active Directory GPO -> Trusted Root Certification Authorities &
+      Trusted Publishers).
 ================================================================================
