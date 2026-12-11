@@ -649,10 +649,168 @@
             border-left-color: var(--warn);
         }
 
+        .srv-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(5, 8, 6, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .srv-modal-backdrop.open {
+            display: flex;
+        }
+
+        .srv-modal {
+            width: min(740px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .srv-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .srv-modal-head h3 {
+            margin: 0;
+            font-size: 0.96rem;
+            letter-spacing: 0.03em;
+        }
+
+        .srv-modal-close {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .srv-modal-body {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .srv-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px 14px;
+        }
+
+        .srv-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .srv-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .srv-field label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .srv-field input,
+        .srv-field select {
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface-2, rgba(127, 127, 127, 0.08));
+            color: var(--text);
+            font-size: 0.82rem;
+            font-family: Consolas, "Segoe UI", monospace;
+        }
+
+        .srv-field-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text);
+            padding-top: 4px;
+        }
+
+        .srv-section-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent-light, #4ade80);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+            margin-top: 4px;
+        }
+
+        .srv-auth-status {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .srv-auth-status.ok {
+            display: block;
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.12);
+            color: #22c55e;
+        }
+
+        .srv-auth-status.err {
+            display: block;
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+        }
+
+        .srv-modal-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .srv-config-path {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: Consolas, monospace;
+            word-break: break-all;
+        }
+
         @media (max-width: 1050px) {
             .srv-layout { grid-template-columns: 260px 1fr; }
             .srv-cards { grid-template-columns: repeat(2, 1fr); }
             .srv-split { grid-template-columns: 1fr; }
+            .srv-form-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -694,6 +852,10 @@
                             <span data-i18n="srv.protocol">Protokol</span>
                             <strong>Socket.IO / TCP</strong>
                         </div>
+                        <div class="srv-node-row">
+                            <span data-i18n="srv.authModeLabel">Autentikacija</span>
+                            <strong id="nodeAuthModeLabel" class="accent">LOCAL</strong>
+                        </div>
                     </div>
                 </div>
 
@@ -716,6 +878,10 @@
 
                 <div class="srv-topbar-right">
                     <span id="liveClock" class="srv-clock">00:00:00</span>
+                    <button type="button" id="authSettingsBtn" class="srv-theme-btn" title="Postavke autentikacije (Lokalno / Samba AD / OpenLDAP)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span data-i18n="srv.authBtn">LDAP / Samba</span>
+                    </button>
                     <button type="button" id="manualBackupBtn" class="srv-theme-btn srv-btn-accent" title="Spremi sigurnosni backup snapshot odmah">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                         <span data-i18n="srv.backupNow">Backup sada</span>
@@ -806,6 +972,117 @@
 
     <div id="toastStack" class="srv-toast-stack"></div>
 
+    <div id="authModalBackdrop" class="srv-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="srv-modal">
+            <div class="srv-modal-head">
+                <h3 data-i18n="srv.authModalTitle">Autentikacija — Lokalno / Samba AD / OpenLDAP</h3>
+                <button type="button" id="authModalCloseBtn" class="srv-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="srv-modal-body">
+                <div class="srv-form-grid">
+                    <div class="srv-field">
+                        <label for="cfgAuthMode" data-i18n="srv.cfgAuthMode">Način autentikacije</label>
+                        <select id="cfgAuthMode">
+                            <option value="local">Lokalno (lozinke po ulogama)</option>
+                            <option value="ldap">LDAP / Samba AD / Active Directory</option>
+                        </select>
+                    </div>
+                    <div class="srv-field">
+                        <label for="cfgDirectoryType" data-i18n="srv.cfgDirType">Tip direktorija</label>
+                        <select id="cfgDirectoryType">
+                            <option value="samba">Samba AD DC / Windows Active Directory</option>
+                            <option value="openldap">OpenLDAP / FreeIPA / POSIX LDAP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="ldapConfigSection">
+                    <div class="srv-section-title" data-i18n="srv.secLdap">Samba AD / LDAP postavke</div>
+                    <div class="srv-form-grid" style="margin-top:10px;">
+                        <div class="srv-field full">
+                            <label for="cfgAdUrl">LDAP / LDAPS URL</label>
+                            <input type="text" id="cfgAdUrl" placeholder="ldaps://192.168.100.10:636" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdBaseDN">Base DN</label>
+                            <input type="text" id="cfgAdBaseDN" placeholder="DC=morh,DC=lan" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdDomain">Domena (DNS)</label>
+                            <input type="text" id="cfgAdDomain" placeholder="morh.lan" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdNetbios">NetBIOS domena</label>
+                            <input type="text" id="cfgAdNetbios" placeholder="MORH" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdUserFilter">OpenLDAP korisnički filter</label>
+                            <input type="text" id="cfgAdUserFilter" placeholder="(|(uid={{username}})(cn={{username}})(mail={{username}}))" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdBindDN">Bind DN</label>
+                            <input type="text" id="cfgAdBindDN" placeholder="CN=tcc-bind,CN=Users,DC=morh,DC=lan" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdBindPassword">Bind lozinka</label>
+                            <input type="password" id="cfgAdBindPassword" placeholder="••••••••" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdGroupAdmin">Admin grupa (DN / CN)</label>
+                            <input type="text" id="cfgAdGroupAdmin" placeholder="CN=TCC-Admins" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdGroupCommander">Zapovjednik grupa (DN / CN)</label>
+                            <input type="text" id="cfgAdGroupCommander" placeholder="CN=TCC-Commanders" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgAdGroupOperator">Operater grupa (DN / CN)</label>
+                            <input type="text" id="cfgAdGroupOperator" placeholder="CN=TCC-Operators" />
+                        </div>
+                        <div class="srv-field">
+                            <label>&nbsp;</label>
+                            <label class="srv-field-check">
+                                <input type="checkbox" id="cfgAdTlsStrict" />
+                                <span data-i18n="srv.cfgTlsStrict">Strogo provjeri TLS/LDAPS certifikat</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="localConfigSection">
+                    <div class="srv-section-title" data-i18n="srv.secLocal">Lokalne pristupne lozinke i PIN</div>
+                    <div class="srv-form-grid" style="margin-top:10px;">
+                        <div class="srv-field">
+                            <label for="cfgLocalAdmin">Administrator lozinka</label>
+                            <input type="text" id="cfgLocalAdmin" placeholder="ADMIN2026" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgLocalCommander">Zapovjednik lozinka</label>
+                            <input type="text" id="cfgLocalCommander" placeholder="ZAPOVJEDNIK2026" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgLocalOperator">Operater lozinka</label>
+                            <input type="text" id="cfgLocalOperator" placeholder="MORH2026" />
+                        </div>
+                        <div class="srv-field">
+                            <label for="cfgDefaultPin">Zadani PIN zaključanih kanala</label>
+                            <input type="text" id="cfgDefaultPin" placeholder="1234" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="authTestStatus" class="srv-auth-status"></div>
+            </div>
+            <div class="srv-modal-foot">
+                <div id="authConfigPathLabel" class="srv-config-path">login.env</div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" id="testLdapBtn" class="srv-theme-btn" data-i18n="srv.testLdap">Testiraj LDAP / Samba vezu</button>
+                    <button type="button" id="saveAuthCfgBtn" class="srv-theme-btn srv-btn-accent" data-i18n="srv.saveAuth">Spremi i primijeni</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         (function () {
             let ipcRenderer = null;
@@ -867,6 +1144,16 @@
                     "srv.lanAddr": "LAN adresa",
                     "srv.uptime": "Vrijeme rada",
                     "srv.protocol": "Protokol",
+                    "srv.authModeLabel": "Autentikacija",
+                    "srv.authBtn": "LDAP / Samba",
+                    "srv.authModalTitle": "Autentikacija — Lokalno / Samba AD / OpenLDAP",
+                    "srv.cfgAuthMode": "Način autentikacije",
+                    "srv.cfgDirType": "Tip direktorija",
+                    "srv.secLdap": "Samba AD / LDAP postavke",
+                    "srv.secLocal": "Lokalne pristupne lozinke i PIN",
+                    "srv.cfgTlsStrict": "Strogo provjeri TLS/LDAPS certifikat",
+                    "srv.testLdap": "Testiraj LDAP / Samba vezu",
+                    "srv.saveAuth": "Spremi i primijeni",
                     "srv.lanPill": "ZATVORENA LAN MREŽA • AES-256",
                     "srv.dashboard": "Nadzorna ploča poslužitelja",
                     "srv.operational": "OPERATIVAN",
@@ -898,6 +1185,16 @@
                     "srv.lanAddr": "LAN address",
                     "srv.uptime": "Uptime",
                     "srv.protocol": "Protocol",
+                    "srv.authModeLabel": "Authentication",
+                    "srv.authBtn": "LDAP / Samba",
+                    "srv.authModalTitle": "Authentication — Local / Samba AD / OpenLDAP",
+                    "srv.cfgAuthMode": "Authentication mode",
+                    "srv.cfgDirType": "Directory type",
+                    "srv.secLdap": "Samba AD / LDAP settings",
+                    "srv.secLocal": "Local access passwords & PIN",
+                    "srv.cfgTlsStrict": "Strictly verify TLS/LDAPS certificate",
+                    "srv.testLdap": "Test LDAP / Samba connection",
+                    "srv.saveAuth": "Save & apply",
                     "srv.lanPill": "CLOSED LAN NETWORK • AES-256",
                     "srv.dashboard": "Server Control Panel",
                     "srv.operational": "OPERATIONAL",
@@ -1172,7 +1469,137 @@
                 portEl.textContent = String(port);
                 nodeHostEl.textContent = host;
                 nodeAddrEl.textContent = `${ip}:${port}`;
+                updateAuthBadge(info?.authMode, info?.directoryType);
             }
+
+            const nodeAuthModeLabel = document.getElementById("nodeAuthModeLabel");
+            const authModalBackdrop = document.getElementById("authModalBackdrop");
+            const authTestStatus = document.getElementById("authTestStatus");
+            const authConfigPathLabel = document.getElementById("authConfigPathLabel");
+            const cfgAuthMode = document.getElementById("cfgAuthMode");
+            const cfgDirectoryType = document.getElementById("cfgDirectoryType");
+
+            function updateAuthBadge(mode, dirType) {
+                if (!nodeAuthModeLabel) return;
+                if (mode === "ldap") {
+                    nodeAuthModeLabel.textContent = dirType === "openldap" ? "OPENLDAP" : "SAMBA AD";
+                } else {
+                    nodeAuthModeLabel.textContent = srvLang === "en" ? "LOCAL" : "LOKALNO";
+                }
+            }
+
+            function collectAuthForm() {
+                return {
+                    authMode: cfgAuthMode.value,
+                    directoryType: cfgDirectoryType.value,
+                    adUrl: document.getElementById("cfgAdUrl").value.trim(),
+                    adBaseDN: document.getElementById("cfgAdBaseDN").value.trim(),
+                    adDomain: document.getElementById("cfgAdDomain").value.trim(),
+                    adNetbios: document.getElementById("cfgAdNetbios").value.trim(),
+                    adUserFilter: document.getElementById("cfgAdUserFilter").value.trim(),
+                    adBindDN: document.getElementById("cfgAdBindDN").value.trim(),
+                    adBindPassword: document.getElementById("cfgAdBindPassword").value,
+                    adGroupAdmin: document.getElementById("cfgAdGroupAdmin").value.trim(),
+                    adGroupCommander: document.getElementById("cfgAdGroupCommander").value.trim(),
+                    adGroupOperator: document.getElementById("cfgAdGroupOperator").value.trim(),
+                    adTlsRejectUnauthorized: document.getElementById("cfgAdTlsStrict").checked,
+                    localAdminPassword: document.getElementById("cfgLocalAdmin").value.trim(),
+                    localCommanderPassword: document.getElementById("cfgLocalCommander").value.trim(),
+                    localOperatorPassword: document.getElementById("cfgLocalOperator").value.trim(),
+                    defaultLockedChannelPin: document.getElementById("cfgDefaultPin").value.trim()
+                };
+            }
+
+            function populateAuthForm(cfg) {
+                if (!cfg) return;
+                cfgAuthMode.value = cfg.authMode === "ldap" ? "ldap" : "local";
+                cfgDirectoryType.value = cfg.directoryType === "openldap" ? "openldap" : "samba";
+                document.getElementById("cfgAdUrl").value = cfg.adUrl || "";
+                document.getElementById("cfgAdBaseDN").value = cfg.adBaseDN || "";
+                document.getElementById("cfgAdDomain").value = cfg.adDomain || "";
+                document.getElementById("cfgAdNetbios").value = cfg.adNetbios || "";
+                document.getElementById("cfgAdUserFilter").value = cfg.adUserFilter || "";
+                document.getElementById("cfgAdBindDN").value = cfg.adBindDN || "";
+                document.getElementById("cfgAdBindPassword").value = cfg.adBindPassword || "";
+                document.getElementById("cfgAdGroupAdmin").value = cfg.adGroupAdmin || "";
+                document.getElementById("cfgAdGroupCommander").value = cfg.adGroupCommander || "";
+                document.getElementById("cfgAdGroupOperator").value = cfg.adGroupOperator || "";
+                document.getElementById("cfgAdTlsStrict").checked = Boolean(cfg.adTlsRejectUnauthorized);
+                document.getElementById("cfgLocalAdmin").value = cfg.localAdminPassword || "";
+                document.getElementById("cfgLocalCommander").value = cfg.localCommanderPassword || "";
+                document.getElementById("cfgLocalOperator").value = cfg.localOperatorPassword || "";
+                document.getElementById("cfgDefaultPin").value = cfg.defaultLockedChannelPin || "1234";
+                if (authConfigPathLabel) {
+                    authConfigPathLabel.textContent = cfg.writableConfigPath || cfg.configPath || "login.env";
+                }
+                updateAuthBadge(cfg.authMode, cfg.directoryType);
+            }
+
+            document.getElementById("authSettingsBtn")?.addEventListener("click", async () => {
+                if (authTestStatus) {
+                    authTestStatus.className = "srv-auth-status";
+                    authTestStatus.textContent = "";
+                }
+                if (ipcRenderer) {
+                    try {
+                        const cfg = await ipcRenderer.invoke("get-auth-config");
+                        populateAuthForm(cfg);
+                    } catch (_) {}
+                }
+                authModalBackdrop?.classList.add("open");
+            });
+
+            document.getElementById("authModalCloseBtn")?.addEventListener("click", () => {
+                authModalBackdrop?.classList.remove("open");
+            });
+
+            authModalBackdrop?.addEventListener("click", (e) => {
+                if (e.target === authModalBackdrop) authModalBackdrop.classList.remove("open");
+            });
+
+            document.getElementById("testLdapBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const btn = document.getElementById("testLdapBtn");
+                btn.disabled = true;
+                authTestStatus.className = "srv-auth-status";
+                authTestStatus.textContent = "";
+                try {
+                    const res = await ipcRenderer.invoke("test-ldap-connection", collectAuthForm());
+                    if (res && res.ok) {
+                        authTestStatus.className = "srv-auth-status ok";
+                        authTestStatus.textContent = res.message || (srvLang === "en" ? "LDAP/Samba connection succeeded." : "LDAP/Samba veza uspješna.");
+                    } else {
+                        authTestStatus.className = "srv-auth-status err";
+                        authTestStatus.textContent = (srvLang === "en" ? "Connection failed: " : "Greška povezivanja: ") + (res?.error || "Unknown error");
+                    }
+                } catch (err) {
+                    authTestStatus.className = "srv-auth-status err";
+                    authTestStatus.textContent = String(err && err.message ? err.message : err);
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            document.getElementById("saveAuthCfgBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                try {
+                    const res = await ipcRenderer.invoke("save-auth-config", collectAuthForm());
+                    if (res && res.ok) {
+                        populateAuthForm(res.config);
+                        authTestStatus.className = "srv-auth-status ok";
+                        authTestStatus.textContent = srvLang === "en"
+                            ? `Saved and applied live (${res.configPath}).`
+                            : `Spremljeno i primijenjeno odmah (${res.configPath}).`;
+                        showToast(srvLang === "en" ? "Authentication settings updated." : "Postavke autentikacije uspješno spremljene.", false);
+                    } else {
+                        authTestStatus.className = "srv-auth-status err";
+                        authTestStatus.textContent = res?.error || "Error";
+                    }
+                } catch (err) {
+                    authTestStatus.className = "srv-auth-status err";
+                    authTestStatus.textContent = String(err && err.message ? err.message : err);
+                }
+            });
 
             async function initIpc() {
                 if (!ipcRenderer) {
