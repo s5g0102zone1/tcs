@@ -12,21 +12,49 @@ try {
     ({ Client } = require("ldapts"));
 } catch (_) {}
 
+function resolvePlatformAppDataDir() {
+    if (process.platform === "win32") {
+        return process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
+    }
+    if (process.platform === "darwin") {
+        return path.join(os.homedir(), "Library", "Application Support");
+    }
+    return process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+}
+
 function resolveWritableStorageRoot() {
     if (process.env.TCS_DATA_DIR && String(process.env.TCS_DATA_DIR).trim()) {
         return path.join(String(process.env.TCS_DATA_DIR).trim(), "data");
     }
     const isPackagedAsar = __dirname.includes("app.asar") || Boolean(process.resourcesPath && __dirname.includes(process.resourcesPath));
     if (isPackagedAsar) {
-        const baseAppData = process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
-        return path.join(baseAppData, "tactical-chat-system-server", "data");
+        return path.join(resolvePlatformAppDataDir(), "tactical-chat-system-server", "data");
     }
     return path.join(__dirname, "..", "data");
 }
 
-function loadDotEnvFile() {
+const STORAGE_ROOT = resolveWritableStorageRoot();
+
+function resolveWritableEnvPath() {
+    if (process.env.TCS_CONFIG_FILE && String(process.env.TCS_CONFIG_FILE).trim()) {
+        return String(process.env.TCS_CONFIG_FILE).trim();
+    }
+    if (process.env.TCS_DATA_DIR && String(process.env.TCS_DATA_DIR).trim()) {
+        return path.join(String(process.env.TCS_DATA_DIR).trim(), "login.env");
+    }
+    const isPackagedAsar = __dirname.includes("app.asar") || Boolean(process.resourcesPath && __dirname.includes(process.resourcesPath));
+    if (isPackagedAsar) {
+        return path.join(path.dirname(STORAGE_ROOT), "login.env");
+    }
+    return path.join(__dirname, "..", "login.env");
+}
+
+function loadDotEnvFile(forceOverride = false) {
     const candidates = [
-        process.env.TCS_DATA_DIR ? path.join(process.env.TCS_DATA_DIR, "login.env") : null,
+        process.env.TCS_CONFIG_FILE ? String(process.env.TCS_CONFIG_FILE).trim() : null,
+        process.env.TCS_DATA_DIR ? path.join(String(process.env.TCS_DATA_DIR).trim(), "login.env") : null,
+        path.join(path.dirname(STORAGE_ROOT), "login.env"),
+        process.platform === "linux" ? "/etc/tcs-server/login.env" : null,
         process.resourcesPath ? path.join(process.resourcesPath, "login.env") : null,
         path.join(__dirname, "..", "login.env")
     ].filter(Boolean);
@@ -39,7 +67,7 @@ function loadDotEnvFile() {
         }
     });
 
-    if (!envPath) return;
+    if (!envPath) return null;
 
     const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
     for (const rawLine of lines) {
@@ -59,44 +87,60 @@ function loadDotEnvFile() {
             val = val.slice(1, -1);
         }
 
-        if (key && process.env[key] === undefined) {
+        if (key && (forceOverride || process.env[key] === undefined)) {
             process.env[key] = val;
         }
     }
+    return envPath;
 }
 
-loadDotEnvFile();
+let activeEnvFilePath = loadDotEnvFile(false);
 
 let activeServerInfo = null;
+let activeEmitLogFn = null;
 
-const AUTH_MODE = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
-const DEFAULT_LOCKED_CHANNEL_PIN = String(process.env.DEFAULT_LOCKED_CHANNEL_PIN || "1234").trim() || "1234";
+function readAuthConfigFromEnv() {
+    const modeRaw = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
+    const authMode = modeRaw === "ldap" ? "ldap" : "local";
+    const dirRaw = String(process.env.AD_DIRECTORY_TYPE || "samba").trim().toLowerCase();
+    const directoryType = dirRaw === "openldap" ? "openldap" : "samba";
 
-function buildLocalAccessPasswords() {
-    const entries = [
-        [String(process.env.LOCAL_ADMIN_PASSWORD || "ADMIN2026").trim(), "admin"],
-        [String(process.env.LOCAL_COMMANDER_PASSWORD || "ZAPOVJEDNIK2026").trim(), "commander"],
-        [String(process.env.LOCAL_OPERATOR_PASSWORD || "MORH2026").trim(), "operator"]
-    ];
-    return entries.filter(([pwd]) => pwd.length > 0);
+    const localAdminPassword = String(process.env.LOCAL_ADMIN_PASSWORD || "ADMIN2026").trim();
+    const localCommanderPassword = String(process.env.LOCAL_COMMANDER_PASSWORD || "ZAPOVJEDNIK2026").trim();
+    const localOperatorPassword = String(process.env.LOCAL_OPERATOR_PASSWORD || "MORH2026").trim();
+    const defaultLockedChannelPin = String(process.env.DEFAULT_LOCKED_CHANNEL_PIN || "1234").trim() || "1234";
+
+    return {
+        authMode,
+        directoryType,
+        localAdminPassword,
+        localCommanderPassword,
+        localOperatorPassword,
+        defaultLockedChannelPin,
+        accessPasswordEntries: [
+            [localAdminPassword, "admin"],
+            [localCommanderPassword, "commander"],
+            [localOperatorPassword, "operator"]
+        ].filter(([pwd]) => pwd.length > 0),
+        ad: {
+            url: String(process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636").trim(),
+            baseDN: String(process.env.AD_BASE_DN || "DC=morh,DC=lan").trim(),
+            domainSuffix: String(process.env.AD_DOMAIN || "morh.lan").trim(),
+            netbiosDomain: String(process.env.AD_NETBIOS || "MORH").trim(),
+            bindDN: String(process.env.AD_BIND_DN || "CN=tcc-bind,CN=Users,DC=morh,DC=lan").trim(),
+            bindPassword: String(process.env.AD_BIND_PASSWORD || ""),
+            userFilter: String(process.env.AD_USER_FILTER || "(|(uid={{username}})(cn={{username}})(mail={{username}}))").trim(),
+            tlsRejectUnauthorized: String(process.env.AD_TLS_REJECT_UNAUTHORIZED || "false").trim().toLowerCase() === "true",
+            groups: {
+                admin: String(process.env.AD_GROUP_ADMIN || "CN=TCC-Admins").trim(),
+                commander: String(process.env.AD_GROUP_COMMANDER || "CN=TCC-Commanders").trim(),
+                operator: String(process.env.AD_GROUP_OPERATOR || "CN=TCC-Operators").trim()
+            }
+        }
+    };
 }
 
-const ACCESS_PASSWORD_ENTRIES = buildLocalAccessPasswords();
-
-const AD_CONFIG = {
-    url: process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636",
-    baseDN: process.env.AD_BASE_DN || "DC=morh,DC=lan",
-    domainSuffix: process.env.AD_DOMAIN || "morh.lan",
-    netbiosDomain: process.env.AD_NETBIOS || "MORH",
-    bindDN: process.env.AD_BIND_DN || "CN=tcc-bind,CN=Users,DC=morh,DC=lan",
-    bindPassword: process.env.AD_BIND_PASSWORD || "",
-    tlsRejectUnauthorized: process.env.AD_TLS_REJECT_UNAUTHORIZED === "true",
-    groups: {
-        admin: process.env.AD_GROUP_ADMIN || "CN=TCC-Admins",
-        commander: process.env.AD_GROUP_COMMANDER || "CN=TCC-Commanders",
-        operator: process.env.AD_GROUP_OPERATOR || "CN=TCC-Operators"
-    }
-};
+let authConfig = readAuthConfigFromEnv();
 
 const ROLE_LABELS = {
     admin: "ADMINISTRATOR",
@@ -104,7 +148,6 @@ const ROLE_LABELS = {
     operator: "OPERATER"
 };
 
-const STORAGE_ROOT = resolveWritableStorageRoot();
 const LOGS_DIR = path.join(STORAGE_ROOT, "logs");
 const BACKUPS_DIR = path.join(STORAGE_ROOT, "backups");
 const UPLOADS_DIR = path.join(STORAGE_ROOT, "uploads");
@@ -251,7 +294,7 @@ function cleanClientIp(rawIp) {
 function normalizeServerPin(rawPin, isPrivate) {
     if (!isPrivate) return "";
     const cleaned = String(rawPin ?? "").trim();
-    return cleaned || DEFAULT_LOCKED_CHANNEL_PIN;
+    return cleaned || authConfig.defaultLockedChannelPin;
 }
 
 function appendSystemLogFile(formattedLine) {
@@ -282,35 +325,53 @@ function appendChatMessageLog(record) {
     }
 }
 
-function normalizeUserPrincipal(rawUsername) {
+function normalizeUserPrincipal(rawUsername, adCfg = authConfig.ad) {
     const trimmed = String(rawUsername || "").trim();
     if (!trimmed) return "";
 
     if (trimmed.includes("\\")) {
         const parts = trimmed.split("\\");
-        return `${parts[parts.length - 1]}@${AD_CONFIG.domainSuffix}`;
+        return `${parts[parts.length - 1]}@${adCfg.domainSuffix}`;
     }
     if (trimmed.includes("@")) {
         return trimmed;
     }
-    return `${trimmed}@${AD_CONFIG.domainSuffix}`;
+    return `${trimmed}@${adCfg.domainSuffix}`;
 }
 
 function escapeLdapFilter(val) {
     return String(val || "").replace(/([\\*()\/\0])/g, (ch) => "\\" + ch.charCodeAt(0).toString(16).padStart(2, "0"));
 }
 
-function mapGroupsToRole(memberOfList) {
+function mapGroupsToRole(memberOfList, adCfg = authConfig.ad) {
     const groups = Array.isArray(memberOfList) ? memberOfList : (memberOfList ? [memberOfList] : []);
     const normalized = groups.map((g) => String(g).toLowerCase());
 
-    if (normalized.some((dn) => dn.startsWith(AD_CONFIG.groups.admin.toLowerCase()))) {
+    const matchGroup = (target) => {
+        const t = String(target || "").trim().toLowerCase();
+        if (!t) return false;
+        return normalized.some((dn) => dn === t || dn.startsWith(t) || dn.includes(`cn=${t}`) || dn.includes(t));
+    };
+
+    if (matchGroup(adCfg.groups.admin)) {
         return "admin";
     }
-    if (normalized.some((dn) => dn.startsWith(AD_CONFIG.groups.commander.toLowerCase()))) {
+    if (matchGroup(adCfg.groups.commander)) {
         return "commander";
     }
     return "operator";
+}
+
+function createLdapClient(adCfg) {
+    const tlsOptions = adCfg.url.toLowerCase().startsWith("ldaps://")
+        ? { rejectUnauthorized: Boolean(adCfg.tlsRejectUnauthorized) }
+        : undefined;
+    return new Client({
+        url: adCfg.url,
+        timeout: 8000,
+        connectTimeout: 8000,
+        tlsOptions
+    });
 }
 
 async function authenticateAgainstSambaAd(usernameInput, password) {
@@ -322,38 +383,88 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         throw new Error("Prazna lozinka.");
     }
 
-    const upn = normalizeUserPrincipal(usernameInput);
+    const adCfg = authConfig.ad;
+    const isOpenLdap = authConfig.directoryType === "openldap";
+
+    if (isOpenLdap) {
+        const rawUser = String(usernameInput || "").trim();
+        const shortUser = rawUser.includes("\\")
+            ? rawUser.split("\\").pop()
+            : (rawUser.includes("@") ? rawUser.split("@")[0] : rawUser);
+        const safeUser = escapeLdapFilter(shortUser);
+        const filterTemplate = adCfg.userFilter || "(|(uid={{username}})(cn={{username}})(mail={{username}}))";
+        const filter = filterTemplate.replace(/\{\{username\}\}/g, safeUser);
+
+        const lookupClient = createLdapClient(adCfg);
+        let entry = null;
+        let resolvedGroups = [];
+        try {
+            if (adCfg.bindDN) {
+                await lookupClient.bind(adCfg.bindDN, adCfg.bindPassword);
+            }
+            const { searchEntries } = await lookupClient.search(adCfg.baseDN, {
+                scope: "sub",
+                filter,
+                attributes: ["dn", "uid", "cn", "displayName", "memberOf", "department", "ou", "title"]
+            });
+            entry = searchEntries && searchEntries[0] ? searchEntries[0] : null;
+            if (!entry || !entry.dn) {
+                throw new Error("Korisnik nije pronađen u OpenLDAP direktoriju.");
+            }
+            if (entry.memberOf) {
+                resolvedGroups = Array.isArray(entry.memberOf) ? entry.memberOf : [entry.memberOf];
+            } else {
+                const safeDn = escapeLdapFilter(entry.dn);
+                const { searchEntries: grpEntries } = await lookupClient.search(adCfg.baseDN, {
+                    scope: "sub",
+                    filter: `(|(member=${safeDn})(uniqueMember=${safeDn})(memberUid=${safeUser}))`,
+                    attributes: ["dn", "cn"]
+                }).catch(() => ({ searchEntries: [] }));
+                resolvedGroups = (grpEntries || []).map((g) => g.dn || g.cn).filter(Boolean);
+            }
+        } finally {
+            await lookupClient.unbind().catch(() => {});
+        }
+
+        const userClient = createLdapClient(adCfg);
+        try {
+            await userClient.bind(entry.dn, cleanPass);
+        } finally {
+            await userClient.unbind().catch(() => {});
+        }
+
+        const role = mapGroupsToRole(resolvedGroups, adCfg);
+        return {
+            upn: `${shortUser}@${adCfg.domainSuffix}`,
+            samAccountName: shortUser,
+            adDisplayName: entry.displayName ? String(entry.displayName) : (entry.cn ? String(entry.cn) : null),
+            adDepartment: entry.department ? String(entry.department) : (entry.ou ? String(entry.ou) : null),
+            role,
+            roleLabel: ROLE_LABELS[role]
+        };
+    }
+
+    // Samba AD DC / Windows Active Directory flow
+    const upn = normalizeUserPrincipal(usernameInput, adCfg);
     const samAccountName = upn.split("@")[0];
 
-    const tlsOptions = AD_CONFIG.url.startsWith("ldaps://")
-        ? { rejectUnauthorized: AD_CONFIG.tlsRejectUnauthorized }
-        : undefined;
-
-    const userClient = new Client({
-        url: AD_CONFIG.url,
-        tlsOptions
-    });
-
+    const userClient = createLdapClient(adCfg);
     try {
         await userClient.bind(upn, cleanPass);
     } finally {
         await userClient.unbind().catch(() => {});
     }
 
-    const lookupClient = new Client({
-        url: AD_CONFIG.url,
-        tlsOptions
-    });
-
-    if (!AD_CONFIG.bindPassword) {
+    const lookupClient = createLdapClient(adCfg);
+    if (!adCfg.bindPassword) {
         throw new Error("AD_BIND_PASSWORD nije konfiguriran u login.env.");
     }
 
     let entry = null;
     try {
-        await lookupClient.bind(AD_CONFIG.bindDN, AD_CONFIG.bindPassword);
+        await lookupClient.bind(adCfg.bindDN, adCfg.bindPassword);
         const safeSam = escapeLdapFilter(samAccountName);
-        const { searchEntries } = await lookupClient.search(AD_CONFIG.baseDN, {
+        const { searchEntries } = await lookupClient.search(adCfg.baseDN, {
             scope: "sub",
             filter: `(&(objectClass=user)(sAMAccountName=${safeSam}))`,
             attributes: ["dn", "cn", "displayName", "memberOf", "department", "title"]
@@ -363,7 +474,7 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         await lookupClient.unbind().catch(() => {});
     }
 
-    const role = mapGroupsToRole(entry?.memberOf);
+    const role = mapGroupsToRole(entry?.memberOf, adCfg);
 
     return {
         upn,
@@ -385,7 +496,7 @@ function timingSafePasswordEquals(input, expected) {
 function authenticateLocal(password) {
     const clean = String(password || "").trim();
     let role = null;
-    for (const [expectedPwd, mappedRole] of ACCESS_PASSWORD_ENTRIES) {
+    for (const [expectedPwd, mappedRole] of authConfig.accessPasswordEntries) {
         if (timingSafePasswordEquals(clean, expectedPwd)) {
             role = mappedRole;
         }
@@ -401,6 +512,157 @@ function authenticateLocal(password) {
         role,
         roleLabel: ROLE_LABELS[role]
     };
+}
+
+function getAuthConfig() {
+    return {
+        authMode: authConfig.authMode,
+        directoryType: authConfig.directoryType,
+        ldapReady: Boolean(Client),
+        configPath: activeEnvFilePath || resolveWritableEnvPath(),
+        writableConfigPath: resolveWritableEnvPath(),
+        localAdminPassword: authConfig.localAdminPassword,
+        localCommanderPassword: authConfig.localCommanderPassword,
+        localOperatorPassword: authConfig.localOperatorPassword,
+        defaultLockedChannelPin: authConfig.defaultLockedChannelPin,
+        adUrl: authConfig.ad.url,
+        adBaseDN: authConfig.ad.baseDN,
+        adDomain: authConfig.ad.domainSuffix,
+        adNetbios: authConfig.ad.netbiosDomain,
+        adBindDN: authConfig.ad.bindDN,
+        adBindPassword: authConfig.ad.bindPassword,
+        adUserFilter: authConfig.ad.userFilter,
+        adTlsRejectUnauthorized: authConfig.ad.tlsRejectUnauthorized,
+        adGroupAdmin: authConfig.ad.groups.admin,
+        adGroupCommander: authConfig.ad.groups.commander,
+        adGroupOperator: authConfig.ad.groups.operator
+    };
+}
+
+function serializeLoginEnv(cfg) {
+    const cleanLine = (v) => String(v ?? "").replace(/[\r\n]+/g, " ").trim();
+    return [
+        "# Konfiguracija autentikacije TCS Poslužitelja (Windows i Linux)",
+        "# Podržani načini: AUTH_MODE=local | ldap",
+        "# Tip direktorija (za ldap): AD_DIRECTORY_TYPE=samba | openldap",
+        `AUTH_MODE=${cfg.authMode === "ldap" ? "ldap" : "local"}`,
+        `AD_DIRECTORY_TYPE=${cfg.directoryType === "openldap" ? "openldap" : "samba"}`,
+        "",
+        "# Lokalne pristupne lozinke po ulogama",
+        `LOCAL_ADMIN_PASSWORD=${cleanLine(cfg.localAdminPassword)}`,
+        `LOCAL_COMMANDER_PASSWORD=${cleanLine(cfg.localCommanderPassword)}`,
+        `LOCAL_OPERATOR_PASSWORD=${cleanLine(cfg.localOperatorPassword)}`,
+        `DEFAULT_LOCKED_CHANNEL_PIN=${cleanLine(cfg.defaultLockedChannelPin) || "1234"}`,
+        "",
+        "# Active Directory / Samba AD / OpenLDAP postavke",
+        `AD_LDAP_URL=${cleanLine(cfg.adUrl)}`,
+        `AD_BASE_DN=${cleanLine(cfg.adBaseDN)}`,
+        `AD_DOMAIN=${cleanLine(cfg.adDomain)}`,
+        `AD_NETBIOS=${cleanLine(cfg.adNetbios)}`,
+        `AD_BIND_DN=${cleanLine(cfg.adBindDN)}`,
+        `AD_BIND_PASSWORD=${String(cfg.adBindPassword ?? "").replace(/[\r\n]+/g, "")}`,
+        `AD_USER_FILTER=${cleanLine(cfg.adUserFilter) || "(|(uid={{username}})(cn={{username}})(mail={{username}}))"}`,
+        `AD_TLS_REJECT_UNAUTHORIZED=${cfg.adTlsRejectUnauthorized ? "true" : "false"}`,
+        `AD_GROUP_ADMIN=${cleanLine(cfg.adGroupAdmin)}`,
+        `AD_GROUP_COMMANDER=${cleanLine(cfg.adGroupCommander)}`,
+        `AD_GROUP_OPERATOR=${cleanLine(cfg.adGroupOperator)}`,
+        ""
+    ].join("\n");
+}
+
+function saveAuthConfig(payload = {}) {
+    const merged = {
+        ...getAuthConfig(),
+        ...(payload && typeof payload === "object" ? payload : {})
+    };
+    merged.authMode = String(merged.authMode || "local").trim().toLowerCase() === "ldap" ? "ldap" : "local";
+    merged.directoryType = String(merged.directoryType || "samba").trim().toLowerCase() === "openldap" ? "openldap" : "samba";
+
+    const targetPath = resolveWritableEnvPath();
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    writeFileAtomic(targetPath, serializeLoginEnv(merged), "utf8");
+
+    process.env.AUTH_MODE = merged.authMode;
+    process.env.AD_DIRECTORY_TYPE = merged.directoryType;
+    process.env.LOCAL_ADMIN_PASSWORD = String(merged.localAdminPassword || "").trim();
+    process.env.LOCAL_COMMANDER_PASSWORD = String(merged.localCommanderPassword || "").trim();
+    process.env.LOCAL_OPERATOR_PASSWORD = String(merged.localOperatorPassword || "").trim();
+    process.env.DEFAULT_LOCKED_CHANNEL_PIN = String(merged.defaultLockedChannelPin || "1234").trim() || "1234";
+    process.env.AD_LDAP_URL = String(merged.adUrl || "").trim();
+    process.env.AD_BASE_DN = String(merged.adBaseDN || "").trim();
+    process.env.AD_DOMAIN = String(merged.adDomain || "").trim();
+    process.env.AD_NETBIOS = String(merged.adNetbios || "").trim();
+    process.env.AD_BIND_DN = String(merged.adBindDN || "").trim();
+    process.env.AD_BIND_PASSWORD = String(merged.adBindPassword ?? "");
+    process.env.AD_USER_FILTER = String(merged.adUserFilter || "").trim();
+    process.env.AD_TLS_REJECT_UNAUTHORIZED = merged.adTlsRejectUnauthorized ? "true" : "false";
+    process.env.AD_GROUP_ADMIN = String(merged.adGroupAdmin || "").trim();
+    process.env.AD_GROUP_COMMANDER = String(merged.adGroupCommander || "").trim();
+    process.env.AD_GROUP_OPERATOR = String(merged.adGroupOperator || "").trim();
+
+    activeEnvFilePath = targetPath;
+    authConfig = readAuthConfigFromEnv();
+
+    if (activeServerInfo) {
+        activeServerInfo.authMode = authConfig.authMode;
+        activeServerInfo.directoryType = authConfig.directoryType;
+    }
+
+    if (typeof activeEmitLogFn === "function") {
+        const modeDesc = authConfig.authMode === "ldap"
+            ? `${authConfig.directoryType === "openldap" ? "OPENLDAP" : "SAMBA AD"} (${authConfig.ad.url})`
+            : "LOCAL";
+        activeEmitLogFn("SIGURNOST", `Ažurirane postavke autentikacije -> ${modeDesc} (${targetPath})`, "success");
+    }
+
+    return { ok: true, config: getAuthConfig(), configPath: targetPath };
+}
+
+async function testLdapConnection(candidate = {}) {
+    if (!Client) {
+        return { ok: false, error: "Paket 'ldapts' nije instaliran." };
+    }
+    const base = getAuthConfig();
+    const url = String(candidate.adUrl ?? base.adUrl ?? "").trim();
+    const baseDN = String(candidate.adBaseDN ?? base.adBaseDN ?? "").trim();
+    const bindDN = String(candidate.adBindDN ?? base.adBindDN ?? "").trim();
+    const bindPassword = String(candidate.adBindPassword ?? base.adBindPassword ?? "");
+    const directoryType = String(candidate.directoryType ?? base.directoryType ?? "samba").trim().toLowerCase();
+    const tlsRejectUnauthorized = Boolean(candidate.adTlsRejectUnauthorized ?? base.adTlsRejectUnauthorized);
+
+    if (!url) return { ok: false, error: "LDAP/LDAPS URL nije unesen." };
+    if (!baseDN) return { ok: false, error: "Base DN nije unesen." };
+    if (directoryType === "samba" && (!bindDN || !bindPassword)) {
+        return { ok: false, error: "Za Samba AD / Active Directory potrebno je unijeti Bind DN i Bind lozinku." };
+    }
+
+    const started = Date.now();
+    const client = createLdapClient({ url, tlsRejectUnauthorized });
+    try {
+        if (bindDN) {
+            await client.bind(bindDN, bindPassword);
+        }
+        const { searchEntries } = await client.search(baseDN, {
+            scope: "base",
+            filter: "(objectClass=*)",
+            attributes: ["dn", "namingContexts", "dc", "o"]
+        });
+        const latencyMs = Date.now() - started;
+        return {
+            ok: true,
+            latencyMs,
+            directoryType,
+            baseFound: Array.isArray(searchEntries) && searchEntries.length > 0,
+            message: `Veza uspješna (${latencyMs} ms) — Base DN pronađen (${baseDN}).`
+        };
+    } catch (err) {
+        return {
+            ok: false,
+            error: err && err.message ? err.message : String(err)
+        };
+    } finally {
+        await client.unbind().catch(() => {});
+    }
 }
 
 function startServer(onLog, port = 3000) {
@@ -805,7 +1067,8 @@ function startServer(onLog, port = 3000) {
             lanIp,
             port,
             hostname,
-            authMode: AUTH_MODE,
+            authMode: authConfig.authMode,
+            directoryType: authConfig.directoryType,
             snapshotsCount,
             uploadsCount,
             ordersCount: orders.length,
@@ -1141,7 +1404,7 @@ function startServer(onLog, port = 3000) {
             const loginIdentifier = userData.username || userData.name || "";
 
             try {
-                const authResult = AUTH_MODE === "ldap"
+                const authResult = authConfig.authMode === "ldap"
                     ? await authenticateAgainstSambaAd(loginIdentifier, userData.password)
                     : authenticateLocal(userData.password);
 
@@ -1190,7 +1453,7 @@ function startServer(onLog, port = 3000) {
 
                 emitLog(
                     "PRIJAVA",
-                    `${user.rank} ${user.name} (${user.unit}) [${user.roleLabel}] prijavljen (${AUTH_MODE.toUpperCase()}, IP: ${clientIp}).`,
+                    `${user.rank} ${user.name} (${user.unit}) [${user.roleLabel}] prijavljen (${authConfig.authMode === "ldap" ? authConfig.directoryType.toUpperCase() : "LOCAL"}, IP: ${clientIp}).`,
                     "success",
                     "user-join"
                 );
@@ -1214,8 +1477,8 @@ function startServer(onLog, port = 3000) {
                     "error"
                 );
                 socket.emit("auth-error", {
-                    message: AUTH_MODE === "ldap"
-                        ? "Neuspješna AD autentikacija. Provjerite korisnički račun i lozinku."
+                    message: authConfig.authMode === "ldap"
+                        ? "Neuspješna LDAP / Samba AD autentikacija. Provjerite korisnički račun i lozinku."
                         : "Neispravna pristupna lozinka."
                 });
             }
@@ -2297,10 +2560,15 @@ function startServer(onLog, port = 3000) {
         }
     });
 
+    activeEmitLogFn = emitLog;
+
     server.listen(port, "0.0.0.0", () => {
+        const modeSummary = authConfig.authMode === "ldap"
+            ? `LDAP/${authConfig.directoryType.toUpperCase()}`
+            : "LOCAL";
         emitLog(
             "SISTEM",
-            `Glavni poslužitelj aktivan na http://${lanIp}:${port} (${hostname}) [AUTH_MODE=${AUTH_MODE}]`,
+            `Glavni poslužitelj aktivan na http://${lanIp}:${port} (${hostname}) [AUTH=${modeSummary}]`,
             "system"
         );
         startupRecoveryNotices.forEach((notice) => {
@@ -2309,7 +2577,15 @@ function startServer(onLog, port = 3000) {
         saveStateSnapshot(false);
     });
 
-    activeServerInfo = { ip: lanIp, port, hostname, startedAt, storageRoot: STORAGE_ROOT };
+    activeServerInfo = {
+        ip: lanIp,
+        port,
+        hostname,
+        startedAt,
+        storageRoot: STORAGE_ROOT,
+        authMode: authConfig.authMode,
+        directoryType: authConfig.directoryType
+    };
     return activeServerInfo;
 }
 
@@ -2317,6 +2593,7 @@ function shutdownServer() {
     if (typeof activeShutdownFn === "function") {
         activeShutdownFn();
     }
+    activeEmitLogFn = null;
 }
 
 function emergencySave() {
@@ -2339,4 +2616,27 @@ function resetAllData() {
     return { ok: false };
 }
 
-module.exports = { startServer, shutdownServer, emergencySave, createManualBackup, resetAllData, getLocalLanIp };
+if (require.main === module) {
+    const cliPort = Number(process.env.PORT || process.env.TCS_PORT || 3000) || 3000;
+    startServer((entry) => {
+        console.log(`[${entry.time || new Date().toISOString()}] [${entry.tag || "TCS"}] ${entry.message}`);
+    }, cliPort);
+    const onStop = () => {
+        shutdownServer();
+        process.exit(0);
+    };
+    process.on("SIGINT", onStop);
+    process.on("SIGTERM", onStop);
+}
+
+module.exports = {
+    startServer,
+    shutdownServer,
+    emergencySave,
+    createManualBackup,
+    resetAllData,
+    getLocalLanIp,
+    getAuthConfig,
+    saveAuthConfig,
+    testLdapConnection
+};

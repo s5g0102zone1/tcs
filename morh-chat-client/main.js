@@ -7,7 +7,7 @@ const MIN_W = 900;
 const MIN_H = 580;
 const DEFAULT_W = 980;
 const DEFAULT_H = 620;
-const ICON_PATH = path.join(__dirname, "build", "icon.ico");
+const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png");
 
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-client"));
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
@@ -79,10 +79,10 @@ function createWindow() {
         minHeight: MIN_H,
         title: APP_TITLE,
         frame: false,
-        transparent: true,
+        transparent: process.platform !== "linux",
         resizable: true,
         hasShadow: false,
-        backgroundColor: "#00000000",
+        backgroundColor: process.platform !== "linux" ? "#00000000" : "#0b100d",
         show: false,
         autoHideMenuBar: true,
         webPreferences: {

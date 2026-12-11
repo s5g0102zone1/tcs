@@ -3,7 +3,7 @@ const path = require("path");
 const fs = require("fs");
 
 const APP_TITLE = "TACTICAL CHAT SYSTEM — Poslužitelj";
-const ICON_PATH = path.join(__dirname, "build", "icon.ico");
+const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png");
 let mainWindow = null;
 let serverInfo = null;
 let serverModule = null;
@@ -74,10 +74,12 @@ process.on("SIGTERM", () => {
 
 function loadEnvIfPresent() {
     const candidates = [
+        process.env.TCS_CONFIG_FILE ? String(process.env.TCS_CONFIG_FILE).trim() : null,
         path.join(app.getPath("userData"), "login.env"),
+        process.platform === "linux" ? "/etc/tcs-server/login.env" : null,
         path.join(process.resourcesPath || __dirname, "login.env"),
         path.join(__dirname, "login.env")
-    ];
+    ].filter(Boolean);
     for (const envPath of candidates) {
         try {
             if (!fs.existsSync(envPath)) continue;
@@ -165,6 +167,24 @@ function createWindow() {
 
 ipcMain.handle("get-server-info", () => serverInfo);
 ipcMain.handle("get-log-history", () => logBuffer);
+ipcMain.handle("get-auth-config", () => {
+    if (serverModule && typeof serverModule.getAuthConfig === "function") {
+        return serverModule.getAuthConfig();
+    }
+    return null;
+});
+ipcMain.handle("save-auth-config", (_event, payload) => {
+    if (serverModule && typeof serverModule.saveAuthConfig === "function") {
+        return serverModule.saveAuthConfig(payload);
+    }
+    return { ok: false, error: "Server module not ready." };
+});
+ipcMain.handle("test-ldap-connection", async (_event, payload) => {
+    if (serverModule && typeof serverModule.testLdapConnection === "function") {
+        return await serverModule.testLdapConnection(payload);
+    }
+    return { ok: false, error: "Server module not ready." };
+});
 
 ipcMain.handle("trigger-manual-backup", () => {
     if (serverModule && typeof serverModule.createManualBackup === "function") {
