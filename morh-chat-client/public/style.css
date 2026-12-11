@@ -3508,3 +3508,343 @@ body.tcc-dark .tcc-popout-sync-pill {
 
 
 
+
+
+/* ==================== TAKTIČKE ANIMACIJE I MIKRO-INTERAKCIJE (v2.15) ==================== */
+@keyframes tcsLoginCardIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.982); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tcsFieldStaggerIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcsHudScan {
+    0%   { transform: translateY(-120%); opacity: 0; }
+    12%  { opacity: 0.45; }
+    88%  { opacity: 0.45; }
+    100% { transform: translateY(1100%); opacity: 0; }
+}
+
+@keyframes tcsLogoPulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.34); }
+    70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+@keyframes tcsDotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+    50%      { opacity: 0.82; transform: scale(1.12); box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+}
+
+@keyframes tcsShake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-7px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(3px); }
+}
+
+@keyframes tcsWorkspaceIn {
+    from { opacity: 0; transform: scale(0.992); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tcsViewFadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcsMsgSlideIn {
+    from { opacity: 0; transform: translateY(9px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tcsModalPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tcsTypingBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40%           { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes tcsUrgentPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.28); }
+    50%      { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+}
+
+@keyframes tcsBadgePop {
+    0%   { transform: scale(0.75); }
+    55%  { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@keyframes tcsToastIn {
+    from { opacity: 0; transform: translateX(22px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes tcsToastOut {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to   { opacity: 0; transform: translateX(22px) scale(0.96); }
+}
+
+/* Login Intro animations */
+#loginScreen.active .login-popup-card {
+    animation: tcsLoginCardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#loginScreen.active .login-form-header {
+    animation: tcsFieldStaggerIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+#loginScreen.active .modern-login-form .pill-field-group:nth-of-type(1) { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both; }
+#loginScreen.active .modern-login-form .pill-field-group:nth-of-type(2) { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both; }
+#loginScreen.active .modern-login-form .pill-field-group:nth-of-type(3) { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both; }
+#loginScreen.active .modern-login-form .pill-field-group:nth-of-type(4) { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.21s both; }
+#loginScreen.active .modern-login-form .pill-field-group:nth-of-type(5) { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+#loginScreen.active .modern-login-form .login-actions-row { animation: tcsFieldStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.29s both; }
+
+.login-left-panel {
+    overflow: hidden;
+}
+
+.login-hud-scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 44px;
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0) 0%, rgba(34, 197, 94, 0.12) 50%, rgba(34, 197, 94, 0) 100%);
+    pointer-events: none;
+    z-index: 1;
+    animation: tcsHudScan 7.5s linear infinite;
+}
+
+.login-left-panel .tcs-logo-box {
+    animation: tcsLogoPulseRing 3.6s ease-out infinite;
+}
+
+.lan-badge-dot,
+.tcc-online-dot {
+    animation: tcsDotPulse 2.4s ease-in-out infinite;
+}
+
+.pill-field-group .pill-icon {
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.pill-field-group:focus-within .pill-icon {
+    color: var(--tcc-accent);
+    transform: scale(1.08);
+}
+
+.tcs-shake {
+    animation: tcsShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+}
+
+.pill-field-group.tcs-field-error {
+    border-color: var(--tcc-danger) !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.modern-login-submit svg,
+.tcc-primary-send span:last-child {
+    transition: transform 0.16s ease;
+}
+
+.modern-login-submit:hover svg,
+.tcc-primary-send:hover span:last-child {
+    transform: translateX(3px);
+}
+
+.modern-login-submit:active,
+.tcc-primary-send:active,
+.modal-btn:active,
+.tcc-sub-primary-btn:active {
+    transform: scale(0.975);
+}
+
+.modern-login-submit.is-success {
+    background: #15803d;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+}
+
+/* Workspace, views, modals & messages */
+#chatScreen.active .tcc-shell {
+    animation: tcsWorkspaceIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tcc-view.active {
+    animation: tcsViewFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tcc-msg-row.tcs-msg-fresh {
+    animation: tcsMsgSlideIn 0.19s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal.active {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal.active .modal-box,
+.exit-confirm-backdrop.active .exit-confirm-card {
+    animation: tcsModalPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tcc-ch-group-body {
+    animation: tcsViewFadeIn 0.15s ease both;
+}
+
+.tcc-ch-group-chevron {
+    transition: transform 0.16s ease;
+}
+
+.tcc-unread-badge,
+.tcc-rail-badge {
+    animation: tcsBadgePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tcc-order-card.priority-hitno.is-unacked {
+    animation: tcsUrgentPulse 2.2s ease-in-out infinite;
+}
+
+.tcc-ack-checkbox-label {
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.tcc-ack-checkbox-label:active {
+    transform: scale(0.97);
+}
+
+/* Live Typing Indicator above Composer */
+.tcc-typing-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--tcc-accent-text);
+    transition: height 0.16s ease, opacity 0.16s ease, padding 0.16s ease;
+    flex-shrink: 0;
+}
+
+.tcc-typing-bar.visible {
+    height: 24px;
+    opacity: 1;
+    padding: 2px 18px 4px;
+}
+
+.tcc-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.tcc-typing-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--tcc-accent);
+    display: inline-block;
+    animation: tcsTypingBounce 1.15s infinite ease-in-out;
+}
+
+.tcc-typing-dots i:nth-child(2) { animation-delay: 0.16s; }
+.tcc-typing-dots i:nth-child(3) { animation-delay: 0.32s; }
+
+/* Tactical Toast Notifications */
+.tcs-toast-stack {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 320;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    max-width: 340px;
+}
+
+.tcs-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+    border: 1px solid var(--tcc-border);
+    border-left: 4px solid var(--tcc-accent);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    font-size: 0.77rem;
+    line-height: 1.4;
+    animation: tcsToastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tcs-toast.toast-warn {
+    border-left-color: var(--tcc-warn);
+}
+
+.tcs-toast.toast-danger {
+    border-left-color: var(--tcc-danger);
+}
+
+.tcs-toast.toast-info {
+    border-left-color: var(--tcc-info);
+}
+
+.tcs-toast.is-leaving {
+    animation: tcsToastOut 0.2s ease forwards;
+}
+
+.tcs-toast-icon {
+    font-size: 0.92rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+.tcs-toast-body strong {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    margin-bottom: 1px;
+}
+
+.tcs-toast-body span {
+    color: var(--tcc-text-muted);
+    font-size: 0.73rem;
+}
+
+/* Disable all animations cleanly when user disables them in Settings or OS prefers reduced motion */
+body.tcc-no-anim *,
+body.tcc-no-anim *::before,
+body.tcc-no-anim *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.tcc-no-anim .login-hud-scanline {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-hud-scanline,
+    .login-left-panel .tcs-logo-box,
+    .lan-badge-dot,
+    .tcc-online-dot,
+    .tcc-order-card.priority-hitno.is-unacked {
+        animation: none !important;
+    }
+}

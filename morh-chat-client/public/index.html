@@ -25,6 +25,7 @@
         <div id="loginPopupCard" class="login-popup-card">
             <div class="login-left-panel" style="background-image: url('soldier-bg.jpg'), url('assets/soldier-bg.jpg');">
                 <div class="login-left-overlay"></div>
+                <div class="login-hud-scanline" aria-hidden="true"></div>
 
                 <div class="login-left-content">
                     <div class="morh-brand-header">
@@ -426,6 +427,11 @@
                             </div>
 
                             <div id="messagesContainer" class="tcc-messages-scroll"></div>
+
+                            <div id="typingIndicatorBar" class="tcc-typing-bar" aria-live="polite">
+                                <span class="tcc-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span id="typingIndicatorText"></span>
+                            </div>
 
                             <form id="composerForm" class="tcc-composer-box">
                                 <div class="tcc-composer-target-bar">
@@ -926,6 +932,14 @@
                         </div>
                         <input type="checkbox" id="optDarkTheme">
                     </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong>Animacije sučelja</strong>
+                            <span>Glatki prijelazi, efekti i indikator tipkanja</span>
+                        </div>
+                        <input type="checkbox" id="optAnimations" checked>
+                    </label>
                 </div>
 
                 <div class="modal-actions-row">
@@ -935,6 +949,8 @@
             </div>
         </div>
     </div>
+
+    <div id="tcsToastStack" class="tcs-toast-stack" aria-live="polite"></div>
 
     <!-- RUČKE ZA PROMJENU VELIČINE PROZORA MIŠEM TOČNO UZ RUB -->
     <div class="win-resize-handle n" data-dir="n"></div>
