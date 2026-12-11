@@ -1,0 +1,329 @@
+================================================================================
+TACTICAL CHAT SYSTEM (TCS) v2.26 — KORISNIČKE UPUTE ZA WINDOWS BUILD
+================================================================================
+Verzija dokumenta: 2.26.0
+Platforma:         Windows 10 / Windows 11 (64-bit, x64)
+Način rada:        Zatvorena LAN mreža • Lokalna autentikacija (bez LDAP/Sambe)
+Paketi:            TCS-Server-Setup-2.26.0.exe  |  TCS-Klijent-Setup-2.26.0.exe
+================================================================================
+
+SADRŽAJ
+-------
+1. Pregled sustava, paketi i sistemski zahtjevi
+2. KORAK 1: Instalacija TCS Poslužitelja na Windows
+3. KORAK 2: Pokretanje i upravljanje nadzornom pločom TCS Poslužitelja
+4. KORAK 3: Instalacija TCS Klijenta na radne stanice
+5. KORAK 4: Prijava u TCS Klijent, uloge i lozinke
+6. KORAK 5: Detaljne upute za korištenje Chat GUI-a i Taktičke karte
+7. KORAK 6: Nadogradnja, sigurnosne kopije (backup) i deinstalacija
+8. KORAK 7: Izrada Windows builda iz izvornog koda (za administratore)
+9. KORAK 8: Rješavanje najčešćih problema (Troubleshooting)
+
+================================================================================
+1. PREGLED SUSTAVA, PAKETI I SISTEMSKI ZAHTJEVI
+================================================================================
+
+Tactical Chat System (TCS) je zatvoreni LAN komunikacijski i zapovjedno-nadzorni
+sustav dizajniran za siguran rad u lokalnoj mreži bez ovisnosti o internetu i
+bez ikakvih vanjskih API ključeva.
+
+Windows izdanje v2.26 uključuje dva samostalna instalacijska paketa:
+  1) TCS-Server-Setup-2.26.0.exe  (~84,6 MB) — Centralni LAN poslužitelj
+  2) TCS-Klijent-Setup-2.26.0.exe (~84,4 MB) — Klijentska aplikacija za operatere
+
+Napomena za Windows izdanje:
+  - Windows verzija koristi isključivo brzu i čistu LOKALNU autentikaciju po
+    ulogama (LDAP i Samba AD podrška izuzeti su iz Windows instalacije i
+    rezervirani isključivo za Linux izdanje).
+  - Windows klijenti i poslužitelji potpuno su mrežno kompatibilni s Linux
+    verzijama na istoj LAN mreži.
+
+Sistemski zahtjevi:
+  - Operativni sustav: Windows 10 ili Windows 11 (64-bit / x64)
+  - Memorija (RAM):    min. 4 GB (preporučeno 8 GB)
+  - Prostor na disku:  min. 400 MB slobodnog prostora po računalu
+  - Mreža:             Lokalna LAN / Wi-Fi / VLAN mreža s otvorenim TCP 3000
+  - Ovlasti:           Administratorske ovlasti (UAC — requireAdministrator) za
+                       instalaciju i pokretanje aplikacija
+
+================================================================================
+2. KORAK 1: INSTALACIJA TCS POSLUŽITELJA NA WINDOWS
+================================================================================
+
+TCS Poslužitelj se instalira na JEDNO središnje računalo u mreži (ili server)
+na koje će se spajati svi klijenti. Preporučeno je da računalo poslužitelja ima
+statičku LAN IP adresu (npr. 192.168.100.10).
+
+Korak 1.1 — Pokretanje instalera:
+  1. Kopirajte datoteku TCS-Server-Setup-2.26.0.exe na ciljno računalo.
+  2. Dvokliknite datoteku. Windows će prikazati UAC prozor (User Account Control)
+     — kliknite "Da / Yes".
+
+Korak 1.2 — Odabir jezika instalacije:
+  1. Na početnom prozoru odaberite jezik instalera: Hrvatski (hr_HR) ili
+     Engleski (en_US).
+  2. Odabrani jezik automatski se sprema u resources\default-lang.txt pa će se
+     i sama aplikacija pri prvom pokretanju otvoriti na tom jeziku.
+
+Korak 1.3 — Čarobnjak instalacije:
+  1. Na zaslonu dobrodošlice kliknite "Dalje / Next".
+  2. Odaberite mapu instalacije (zadano: C:\Program Files\Tactical Chat System - Server)
+     i kliknite "Instaliraj / Install".
+
+Korak 1.4 — Postupanje kod prethodne instalacije (ako postoji):
+  - Ako instaler pronađe podatke prijašnje instalacije u
+    %APPDATA%\tactical-chat-system-server\data\, prikazat će upit:
+      "Pronađeni su stari podaci prethodne instalacije TCS Poslužitelja...
+       Želite li ih obrisati za potpuno čistu (frišku) instalaciju?"
+  - Odaberite NE ako želite sačuvati postojeće poruke, kanale, kartu i backupove.
+  - Odaberite DA samo ako želite potpuno čist početak bez starih podataka.
+
+Korak 1.5 — Automatsko podešavanje Windows Firewalla:
+  - Tijekom instalacije NSIS instaler automatski kreira ulazno pravilo u
+    Windows Defender Firewallu:
+      Naziv pravila: TCS Posluzitelj (TCP 3000)
+      Protokol/Port: TCP, lokalni port 3000 (Domain, Private, Public)
+  - Nije potrebno ručno otvarati port u Firewallu.
+
+Korak 1.6 — Završetak:
+  - Kreiraju se prečaci na Radnoj površini (Desktop) i u Start izborniku pod
+    nazivom "Tactical Chat System Server". Kliknite "Završi / Finish".
+
+================================================================================
+3. KORAK 2: POKRETANJE I UPRAVLJANJE NADZORNOM PLOČOM TCS POSLUŽITELJA
+================================================================================
+
+Korak 2.1 — Pokretanje poslužitelja:
+  1. Dvokliknite prečac "Tactical Chat System Server" na radnoj površini i
+     potvrdite UAC upit.
+  2. Poslužitelj automatski podiže mrežni servis na 0.0.0.0:3000.
+  3. Ugrađena je zaštita od dvostrukog pokretanja (SingleInstanceLock) — ako
+     slučajno ponovno kliknete ikonu, samo će se fokusirati već otvoreni prozor.
+
+Korak 2.2 — Očitavanje adrese za klijente:
+  1. U gornjoj kartici "LAN IP ADRESA" vidljiva je mrežna adresa poslužitelja
+     (npr. 192.168.100.18), a pokraj nje kartica "PORT" (3000).
+  2. Kliknite gumb "KOPIRAJ" kako biste kopirali punu adresu
+     (npr. http://192.168.100.18:3000) i podijelili je operaterima.
+
+Korak 2.3 — Pregled kontrola u gornjoj traci:
+  - Sat uživo (HH:MM:SS) i vrijeme rada (Uptime) u bočnoj traci.
+  - "Backup sada" — odmah sprema sigurnosni JSON snapshot cijelog stanja
+    poslužitelja u mapu data\backups\. (Osim ručnog, poslužitelj automatski
+    radi periodične backupove svakih 5 minuta i pri sigurnom gašenju.)
+  - "Friški start" — uz dvostruko upozorenje trajno briše sve poruke, kanale,
+    grupe, zapovijedi, SITREP-ove, oznake na karti, datoteke i backupove.
+  - "HR / EN" — trenutno prebacivanje jezika sučelja bez restarta.
+  - "Tamna tema / Svijetla tema" — prebacivanje prikaza za dnevni ili noćni rad.
+
+Korak 2.4 — Sistemski zapisnik (LIVE LOG) i spojeni operateri:
+  - Lijevi panel prikazuje sve mrežne i sigurnosne događaje u stvarnom vremenu.
+    Možete filtrirati prikaz: Sve | Prijave | Kanali | Poruke | Očisti.
+  - Desni panel ("SPOJENI OPERATERI") u realnom vremenu prikazuje sve aktivne
+    korisnike, njihov čin, postrojbu, ulogu i IP adresu.
+
+Korak 2.5 — Gdje se čuvaju podaci poslužitelja na disku:
+  Lokacija: %APPDATA%\tactical-chat-system-server\data\
+    - state-backup.json  (glavno trajno stanje kanala, poruka, karte, zadataka)
+    - sessions.json      (aktivne 24-satne sesije operatera)
+    - backups\           (do 200 automatskih i ručnih snapshota)
+    - logs\              (dnevni tekstualni logovi system-YYYY-MM-DD.log)
+    - uploads\           (datoteke i slike podijeljene u chatu)
+    - map-tiles\         (lokalni offline cache pločica taktičke karte)
+
+================================================================================
+4. KORAK 3: INSTALACIJA TCS KLIJENTA NA RADNE STANICE
+================================================================================
+
+TCS Klijent instalira se na svako računalo operatera, zapovjednika ili
+administratora koje se spaja na TCS Poslužitelj.
+
+Korak 3.1 — Instalacija:
+  1. Kopirajte TCS-Klijent-Setup-2.26.0.exe na radnu stanicu.
+  2. Pokrenite instaler i potvrdite UAC upit.
+  3. Odaberite jezik instalacije (Hrvatski ili Engleski) — postaje zadani jezik
+     klijenta pri prvom pokretanju.
+  4. Kliknite "Dalje / Next", po želji promijenite odredišnu mapu
+     (zadano: C:\Program Files\Tactical Chat System - Klijent) i kliknite
+     "Instaliraj / Install".
+  5. Ako postoje stari podaci prijave u %APPDATA%\tactical-chat-system-client\,
+     instaler će pitati želite li ih obrisati za čistu instalaciju (zadano: NE).
+  6. Po završetku kliknite "Završi / Finish". Na radnoj površini pojavit će se
+     prečac "Tactical Chat System Klijent".
+
+================================================================================
+5. KORAK 4: PRIJAVA U TCS KLIJENT, ULOGE I LOZINKE
+================================================================================
+
+Korak 4.1 — Popunjavanje obrasca za prijavu:
+  1. Pokrenite "Tactical Chat System Klijent" (potvrdite UAC upit).
+  2. Na ekranu prijave ispunite sljedeća polja:
+       - Ime i prezime:          npr. Ivan Horvat
+       - Čin ili dužnost:        odaberite iz padajućeg izbornika
+       - Postrojba / Jedinica:   npr. 1. bojna / S3
+       - Pristupna lozinka:      lozinka prema vašoj ulozi (vidi tablicu ispod)
+       - Poslužitelj:            LAN IP adresa i port poslužitelja
+                                 (npr. 192.168.100.18:3000; za isto računalo
+                                 ostavite localhost:3000)
+  3. Po želji označite "Zapamti podatke" kako ne biste morali ponovno unositi
+     ime, čin, postrojbu i IP poslužitelja (lozinka se radi sigurnosti NIKADA
+     ne sprema u lokalnu memoriju).
+  4. Kliknite "PRIJAVA".
+
+Korak 4.2 — Zadane lokalne lozinke i razine ovlasti (Windows):
+  +-------------------+------------------+------------------------------------+
+  | Uloga             | Zadana lozinka   | Glavne ovlasti                     |
+  +-------------------+------------------+------------------------------------+
+  | ADMINISTRATOR     | ADMIN2026        | Puna kontrola: grupe, kanali,      |
+  |                   |                  | zapovijedi, svi SITREP-ovi,        |
+  |                   |                  | uređivanje karte + Pop-out karta   |
+  +-------------------+------------------+------------------------------------+
+  | ZAPOVJEDNIK       | ZAPOVJEDNIK2026  | Izdavanje zapovijedi (ACK),        |
+  |                   |                  | pregled zapovjednih SITREP-ova,    |
+  |                   |                  | upravljanje zadacima i kartom      |
+  +-------------------+------------------+------------------------------------+
+  | OPERATER          | TCS2026          | Komunikacija u kanalima i DM,      |
+  |                   |                  | potvrda zapovijedi (ACK), slanje   |
+  |                   |                  | SITREP-ova, pregled karte          |
+  +-------------------+------------------+------------------------------------+
+  * Zadani PIN za zaključane (privatne) kanale: 1234
+
+================================================================================
+6. KORAK 5: DETALJNE UPUTE ZA KORIŠTENJE CHAT GUI-A I TAKTIČKE KARTE
+================================================================================
+
+6.1 Operativni kanali i grupe kanala (lijeva bočna traka)
+  - Glavni operativni kanal: 1 klik za ulazak i pregled glavnog prometa.
+  - Ostali kanali: DVOKLIK na naziv kanala za ulazak.
+  - Zaključani kanali (ikona lokota): pri ulasku traže 4-znamenkasti PIN.
+  - Kreiranje grupa i kanala: kliknite "+ Grupa" ili "+ Kanal" (ovlasti prema
+    ulozi), odaberite naziv, opcionalno grupu i privatni PIN.
+  - Pretraživanje: gornja traka pretrage filtrira kanale, a unutar chata možete
+    pretraživati poruke po ključnoj riječi.
+
+6.2 Privatne poruke (DM) i korisnici u mreži (desna bočna traka)
+  - Desni popis prikazuje sve trenutno spojene operatere sortirane po činu.
+  - Dvoklik na bilo kojeg operatera otvara zaštićeni 1-na-1 privatni razgovor.
+  - Desni klik na vlastito ime omogućuje promjenu statusa dostupnosti
+    (Aktivan / Zauzet / Na terenu / Izvan stanice).
+
+6.3 Slanje poruka, datoteka i slika
+  - U polje na dnu upišite poruku i pritisnite Enter (ili gumb "POŠALJI").
+  - Indikator pisanja uživo prikazuje tko trenutno piše u kanalu.
+  - Klik na ikonu spajalice omogućuje slanje dokumenata, PDF-ova ili slika
+    (maksimalna veličina datoteke: 50 MB). Datoteke se trajno spremaju na
+    poslužitelj i vidljive su u kartici "Datoteke".
+
+6.4 Zapovijedi i hitne obavijesti (ACK)
+  - Otvorite karticu "Zapovijedi" u lijevoj navigacijskoj traci.
+  - Zapovjednici i administratori mogu objaviti zapovijed (Redovno / Hitno).
+  - Svaki operater potvrđuje primitak klikom na "Označi da si upoznat/a" — sustav
+    u stvarnom vremenu vodi evidenciju tko je potvrdio primitak i u koje vrijeme.
+
+6.5 Operativna ploča, zadaće i zaštićeni SITREP
+  - Kartica "Ploča / SITREP" sadrži dva taba:
+      1) Zadaće — kreiranje, dodjela nositelja i praćenje statusa zadaća.
+      2) SITREP izvješća — zaštićena izvješća vidljiva ISKLJUČIVO pošiljatelju,
+         odabranom primatelju/kanalu i zapovjednom lancu (ZAP/ADM).
+
+6.6 Taktička karta RH (Leaflet + NATO MGRS + offline cache)
+  - Otvorite karticu "Taktička karta".
+  - Stilovi podloge: Hibrid | Satelit | Karta | Teren (zoom do Z20, ~5 m).
+  - NATO MGRS/UTM mreža: zone 33T i 34T s automatskom razlučivošću
+    (100 km / 10 km / 1 km / 100 m) i live MGRS + DMS očitanjem ispod kursora.
+  - Alati za crtanje i označavanje:
+      * 12 NATO SVG simbola postrojbi (pješaštvo, oklop, vozila, zrak, topništvo,
+        PZO, ZM, izvidnica, logistika, sanitet, KT, zapreke)
+      * 4 pripadnosti (Prijateljske/Plave, Protivničke/Crvene, Neutralne/Zelene,
+        Nepoznato/Žute) i ešaloni (Desetina •• do Divizija XX)
+      * Strelice kretanja, linije bojišnice, operativne zone (s površinom km²),
+        krugovi dometa (0,1–300 km), tekstualne oznake, ravnalo udaljenosti i
+        azimuta, poništavanje (Undo).
+  - Offline priprema ("Cache regiju"): dok poslužitelj ima privremeni pristup
+    internetu, zumirajte područje operacije i kliknite "Cache regiju". Sve
+    pločice spremaju se na disk poslužitelja i kasnije rade 100% bez interneta.
+  - Izvoz i dijeljenje: gumb "U chat" šalje snimku trenutne karte direktno u
+    aktivni kanal.
+  - Izdvojeni prozor (Pop-out): administrator može otvoriti kartu u zasebnom
+    prozoru (drugi monitor) s podrškom za puni zaslon (tipka F11), uz potpunu
+    sinkronizaciju uživo s glavnim prozorom.
+
+6.7 Jezik, tema i prozorske kontrole
+  - Gornja traka omogućuje trenutno prebacivanje jezika (HR / EN), teme
+    (Svijetla / Tamna) i postavki (zvukovi, animacije, pregled statusa).
+
+================================================================================
+7. KORAK 6: NADOGRADNJA, SIGURNOSNE KOPIJE I DEINSTALACIJA
+================================================================================
+
+Nadogradnja na novu verziju:
+  1. Zatvorite postojeću aplikaciju.
+  2. Pokrenite novi Setup instaler (npr. TCS-Server-Setup-2.26.0.exe).
+  3. Na upit o brisanju starih podataka odaberite NE — sve poruke, kanali,
+     datoteke i backupovi ostaju sačuvani.
+
+Ručni backup i prijenos poslužitelja na drugo računalo:
+  1. Na starom poslužitelju kliknite "Backup sada" i zatvorite poslužitelj.
+  2. Kopirajte cijelu mapu %APPDATA%\tactical-chat-system-server\data\ na USB.
+  3. Instalirajte TCS Poslužitelj na novo računalo, zatvorite ga i zalijepite
+     mapu data\ u %APPDATA%\tactical-chat-system-server\data\.
+  4. Pokrenite poslužitelj — svi podaci i keširane karte odmah su dostupni.
+
+Deinstalacija:
+  1. Otvorite Windows Postavke -> Aplikacije -> Tactical Chat System (Klijent
+     ili Server) -> Deinstaliraj.
+  2. Uninstaller zaustavlja aplikaciju, uklanja Firewall pravilo (za poslužitelj)
+     i OBAVEZNO PITA želite li trajno obrisati spremljene podatke (zadano: NE).
+
+================================================================================
+8. KORAK 7: IZRADA WINDOWS BUILDA IZ IZVORNOG KODA (ZA ADMINISTRATORE)
+================================================================================
+
+Preduvjeti na razvojnom Windows računalu:
+  - Node.js 20 LTS (https://nodejs.org)
+  - PowerShell 5.1+
+  - Izvorni kod u mapama F:\tcs-client i F:\tcs-server
+
+Korak 8.1 — Pojedinačni build Klijenta:
+  cd F:\tcs-client
+  npm install
+  npm run build
+  -> Rezultat: F:\tcs-client\dist\TCS-Klijent-Setup-2.26.0.exe
+     (prebuild automatski briše stare instalere i generira HR + EN sidebar slike)
+
+Korak 8.2 — Pojedinačni build Poslužitelja:
+  cd F:\tcs-server
+  npm install
+  npm run build
+  -> Rezultat: F:\tcs-server\dist\TCS-Server-Setup-2.26.0.exe
+
+Korak 8.3 — Objedinjeni release (podizanje verzije + build + GitHub sync):
+  powershell -ExecutionPolicy Bypass -File F:\tcs-server\scripts\release-build.ps1 -BumpMinor
+  (Dodajte -IncludeLinux ako želite istovremeno izraditi i Linux .tar.gz pakete.)
+
+================================================================================
+9. KORAK 8: RJEŠAVANJE NAJČEŠĆIH PROBLEMA (TROUBLESHOOTING)
+================================================================================
+
+Problem 1: Klijent javlja "Server ne odgovara (timeout)"
+  - Provjerite je li TCS Poslužitelj pokrenut i usporedite IP adresu u kartici
+    poslužitelja s adresom upisanom u klijentu (obavezno s :3000).
+  - Na klijentu otvorite PowerShell i testirajte mrežnu dostupnost:
+      Test-NetConnection -ComputerName <IP-SERVERA> -Port 3000
+  - Ako je TcpTestSucceeded : False, provjerite Windows Firewall na poslužitelju
+    (pravilo "TCS Posluzitelj (TCP 3000)") ili mrežni profil (Privatna/Domenska).
+
+Problem 2: Pogrešna lozinka pri prijavi
+  - Provjerite Caps Lock. Zadane lozinke su osjetljive na velika/mala slova:
+    ADMIN2026 | ZAPOVJEDNIK2026 | TCS2026.
+
+Problem 3: Karta se ne učitava u offline mreži
+  - Karta prikazuje prethodno keširane pločice iz data\map-tiles\. Spojite
+    poslužitelj privremeno na internet, otvorite kartu na klijentu, zumirajte
+    ciljno područje i kliknite "Cache regiju".
+
+Problem 4: Poslužitelj javlja da je port 3000 zauzet
+  - Drugi program ili druga instanca koristi port 3000. Provjerite u PowerShellu:
+      Get-NetTCPConnection -LocalPort 3000 | Format-Table OwningProcess, State
+  - Zaustavite konfliktne procese i ponovno pokrenite TCS Poslužitelj.
+================================================================================
