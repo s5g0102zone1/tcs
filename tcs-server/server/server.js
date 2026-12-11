@@ -2439,7 +2439,34 @@ function startServer(onLog, port = 3000) {
 
             const normalizedFile = externalizeFileAttachment(msg.file);
             const outboundMsg = normalizedFile ? { ...msg, file: normalizedFile } : msg;
-            socket.broadcast.emit("chat-message", outboundMsg);
+
+            // Server-side wire-level isolation for private DMs and PIN-locked channels
+            if (msg.isPrivateDm) {
+                const targetId = String(msg.toUserId || "").trim();
+                const targetNameKey = msg.toUserName ? getUserKey(msg.toUserName) : "";
+                for (const [sockId, u] of connectedUsers.entries()) {
+                    if (sockId === socket.id) continue;
+                    const matchById = Boolean(targetId && u.id === targetId);
+                    const matchByKey = Boolean(targetNameKey && getUserKey(u) === targetNameKey);
+                    if (matchById || matchByKey) {
+                        io.to(sockId).emit("chat-message", outboundMsg);
+                    }
+                }
+            } else {
+                const targetCh = msg.channelId && msg.channelId !== "glavni-kanal"
+                    ? customChannels.get(msg.channelId)
+                    : null;
+                if (targetCh && targetCh.isPrivate) {
+                    for (const [sockId, u] of connectedUsers.entries()) {
+                        if (sockId === socket.id) continue;
+                        if (u.joinedChannelId === targetCh.id) {
+                            io.to(sockId).emit("chat-message", outboundMsg);
+                        }
+                    }
+                } else {
+                    socket.broadcast.emit("chat-message", outboundMsg);
+                }
+            }
 
             const storedMsg = {
                 author: `${current.rank} ${current.name}`.trim(),
