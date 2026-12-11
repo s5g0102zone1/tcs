@@ -1,37 +1,5 @@
 [
   {
-    "id": "self-1796917100691-z4m909",
-    "username": "silvio.gajdek",
-    "name": "Silvio Gajdek",
-    "rank": "Pozornik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "admin",
-    "roleLabel": "ADMINISTRATOR",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": null,
-    "joinedChannelName": null,
-    "token": "d340e6ed048bb68a767ec06ba6126d0524493dccac417413",
-    "expiresAt": 1797003501018
-  },
-  {
-    "id": "self-1796917115823-orxw67",
-    "username": "silvio.gajdek",
-    "name": "Silvio Gajdek",
-    "rank": "Pozornik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "admin",
-    "roleLabel": "ADMINISTRATOR",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": "ch-1796770677750",
-    "joinedChannelName": "S6",
-    "token": "f4d0982cf151a60cf4b8b22bc1bf0040e21f7b351cb68b1b",
-    "expiresAt": 1797003516142
-  },
-  {
     "id": "self-1796918192758-i7b61i",
     "username": "silvio.gajdek",
     "name": "Silvio Gajdek",
@@ -158,5 +126,21 @@
     "joinedChannelName": "S6",
     "token": "1cfa956a6f6f201c3e65d86dd2f643283e5f74358746f75c",
     "expiresAt": 1797088620389
+  },
+  {
+    "id": "self-1797004138379-3qg1w5",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1mbt",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "d6db5b3023c4c32f4b586920fa7f8fcb7b006861a8dde1d9",
+    "expiresAt": 1797090538714
   }
 ]
