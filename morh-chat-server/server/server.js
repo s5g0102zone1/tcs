@@ -7,8 +7,6 @@ const os = require("os");
 const crypto = require("crypto");
 const { Server } = require("socket.io");
 
-const DEFAULT_LOCKED_CHANNEL_PIN = "1234";
-
 let Client = null;
 try {
     ({ Client } = require("ldapts"));
@@ -72,12 +70,18 @@ loadDotEnvFile();
 let activeServerInfo = null;
 
 const AUTH_MODE = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
+const DEFAULT_LOCKED_CHANNEL_PIN = String(process.env.DEFAULT_LOCKED_CHANNEL_PIN || "1234").trim() || "1234";
 
-const ACCESS_PASSWORDS = {
-    "ADMIN2026": "admin",
-    "ZAPOVJEDNIK2026": "commander",
-    "MORH2026": "operator"
-};
+function buildLocalAccessPasswords() {
+    const entries = [
+        [String(process.env.LOCAL_ADMIN_PASSWORD || "ADMIN2026").trim(), "admin"],
+        [String(process.env.LOCAL_COMMANDER_PASSWORD || "ZAPOVJEDNIK2026").trim(), "commander"],
+        [String(process.env.LOCAL_OPERATOR_PASSWORD || "MORH2026").trim(), "operator"]
+    ];
+    return entries.filter(([pwd]) => pwd.length > 0);
+}
+
+const ACCESS_PASSWORD_ENTRIES = buildLocalAccessPasswords();
 
 const AD_CONFIG = {
     url: process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636",
@@ -85,7 +89,7 @@ const AD_CONFIG = {
     domainSuffix: process.env.AD_DOMAIN || "morh.lan",
     netbiosDomain: process.env.AD_NETBIOS || "MORH",
     bindDN: process.env.AD_BIND_DN || "CN=tcc-bind,CN=Users,DC=morh,DC=lan",
-    bindPassword: process.env.AD_BIND_PASSWORD || "PromijeniLozinku123!",
+    bindPassword: process.env.AD_BIND_PASSWORD || "",
     tlsRejectUnauthorized: process.env.AD_TLS_REJECT_UNAUTHORIZED === "true",
     groups: {
         admin: process.env.AD_GROUP_ADMIN || "CN=TCC-Admins",
@@ -341,6 +345,10 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         tlsOptions
     });
 
+    if (!AD_CONFIG.bindPassword) {
+        throw new Error("AD_BIND_PASSWORD nije konfiguriran u login.env.");
+    }
+
     let entry = null;
     try {
         await lookupClient.bind(AD_CONFIG.bindDN, AD_CONFIG.bindPassword);
@@ -367,9 +375,21 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
     };
 }
 
+function timingSafePasswordEquals(input, expected) {
+    const a = Buffer.from(String(input), "utf8");
+    const b = Buffer.from(String(expected), "utf8");
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+}
+
 function authenticateLocal(password) {
     const clean = String(password || "").trim();
-    const role = ACCESS_PASSWORDS[clean] || null;
+    let role = null;
+    for (const [expectedPwd, mappedRole] of ACCESS_PASSWORD_ENTRIES) {
+        if (timingSafePasswordEquals(clean, expectedPwd)) {
+            role = mappedRole;
+        }
+    }
     if (!role) {
         throw new Error("Neispravna lokalna pristupna lozinka.");
     }
