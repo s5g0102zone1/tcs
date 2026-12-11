@@ -3,7 +3,7 @@
 Automatski sortirani instalacijski paketi generirani iz zadnjeg builda (`morh-chat-client` i `morh-chat-server`).
 
 ## Klijent (`builds/client/`)
-- `TCS-Klijent-Setup-2.17.0.exe` - **92 MB** (SHA-256: `F789F8A6541F98CA4A0D6E5ADCDC53C125B7EB3413F055AFF992E48838671484`)
+- `TCS-Klijent-Setup-2.18.0.exe` - **92 MB** (SHA-256: `D67580EEF96C8AA7F51AC6C596058E27721A9C313BDC02A5067698C4F57F4EAE`)
 
 ## Posluzitelj (`builds/server/`)
-- `TCS-Server-Setup-2.17.0.exe` - **92,26 MB** (SHA-256: `570DCFCED455468F0752D844A7AD089A9021D356A3F293BF5EA636E24EA01939`)
+- `TCS-Server-Setup-2.18.0.exe` - **92,26 MB** (SHA-256: `8986E4AA2A5DBC3A59B4B09ADA845A1C5A53FDB29FF6CEC8C15A274E90473368`)
