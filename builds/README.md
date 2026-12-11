@@ -1,6 +1,6 @@
 # TCS Instaleri i Paketi (`builds/`)
 
-Automatski sortirani instalacijski paketi za **Windows** i **Linux** (s ugrađenom Samba AD / OpenLDAP podrškom).
+Automatski sortirani instalacijski paketi za **Windows** i **Linux** (s ugradenom Samba AD / OpenLDAP podrskom).
 
 ## Windows Klijent (`builds/client/`)
 - `TCS-Klijent-Setup-2.23.0.exe` - **84,23 MB** (SHA-256: `BBE4B65C194920A9CE69658FE784A6E7AF0463D4111B77A23223A631E056EF33`)
