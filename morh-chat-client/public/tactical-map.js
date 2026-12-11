@@ -965,7 +965,8 @@
             }
 
             const btn = document.getElementById("mapCacheRegionBtn");
-            if (btn) { btn.disabled = true; btn.textContent = "⏳ Spremanje..."; }
+            const prevBtnHtml = btn ? btn.innerHTML : "";
+            if (btn) { btn.disabled = true; btn.textContent = "Spremanje..."; }
             try {
                 const resp = await fetch(`${tileBaseUrl}/api/map-tiles-prefetch`, {
                     method: "POST",
@@ -984,7 +985,7 @@
             } catch (_) {
                 await onAlert("Poslužitelj nije dostupan za spremanje offline cachea.", "Offline cache");
             } finally {
-                if (btn) { btn.disabled = false; btn.textContent = "⬇ Cache regiju"; }
+                if (btn) { btn.disabled = false; btn.innerHTML = prevBtnHtml || "Cache regiju"; }
             }
         }
 

@@ -843,7 +843,7 @@ function startServer(onLog, port = 3000) {
         return new Promise((resolve, reject) => {
             const req = https.get(
                 url,
-                { headers: { "User-Agent": "TCS-Tactical-Map/2.15" } },
+                { headers: { "User-Agent": "TCS-Tactical-Map/2.16" } },
                 (resp) => {
                     if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                         resp.resume();
