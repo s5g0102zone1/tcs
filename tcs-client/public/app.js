@@ -839,6 +839,256 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     } catch (_) {}
 
+    // ==================== MODERN TACTICAL RANK PICKER (LOGIN) ====================
+    const TCS_RANK_CATALOG = [
+        {
+            tier: "enlisted",
+            groupHr: "VOJNICI",
+            groupEn: "ENLISTED",
+            range: "OR-1 – OR-3",
+            items: [
+                { value: "Vojnik", code: "OR-1" },
+                { value: "Pozornik", code: "OR-2" },
+                { value: "Razvodnik", code: "OR-3" }
+            ]
+        },
+        {
+            tier: "nco",
+            groupHr: "DOČASNICI",
+            groupEn: "NON-COMMISSIONED OFFICERS",
+            range: "OR-4 – OR-9",
+            items: [
+                { value: "Desetnik", code: "OR-4" },
+                { value: "Narednik", code: "OR-5" },
+                { value: "Nadnarednik", code: "OR-6" },
+                { value: "Stožerni narednik", code: "OR-7" },
+                { value: "Časnički namjesnik", code: "OR-9" }
+            ]
+        },
+        {
+            tier: "officer",
+            groupHr: "ČASNICI",
+            groupEn: "COMMISSIONED OFFICERS",
+            range: "OF-1 – OF-5",
+            items: [
+                { value: "Poručnik", code: "OF-1" },
+                { value: "Natporučnik", code: "OF-1" },
+                { value: "Satnik", code: "OF-2" },
+                { value: "Bojnik", code: "OF-3" },
+                { value: "Pukovnik", code: "OF-4" },
+                { value: "Brigadir", code: "OF-5" }
+            ]
+        },
+        {
+            tier: "general",
+            groupHr: "GENERALI",
+            groupEn: "GENERAL OFFICERS",
+            range: "OF-6 – OF-9",
+            items: [
+                { value: "Brigadni general", code: "OF-6" },
+                { value: "General bojnik", code: "OF-7" },
+                { value: "General pukovnik", code: "OF-8" },
+                { value: "General zbora", code: "OF-9" }
+            ]
+        },
+        {
+            tier: "civil",
+            groupHr: "DRŽAVNI SLUŽBENICI",
+            groupEn: "CIVILIAN STAFF",
+            range: "CIV",
+            items: [
+                { value: "Službenik", code: "CIV" }
+            ]
+        }
+    ];
+
+    (function initTacticalRankPicker() {
+        const groupEl = document.getElementById("rankPickerGroup");
+        const triggerBtn = document.getElementById("rankPickerBtn");
+        const labelEl = document.getElementById("rankPickerLabel");
+        const codeEl = document.getElementById("rankPickerCode");
+        const searchEl = document.getElementById("rankPickerSearch");
+        const listEl = document.getElementById("rankPickerList");
+        const nativeSel = document.getElementById("rankSelect");
+        if (!groupEl || !triggerBtn || !labelEl || !codeEl || !searchEl || !listEl || !nativeSel) return;
+
+        let focusedIdx = -1;
+
+        function isEn() {
+            return window.TCS_I18N?.getLang?.() === "en";
+        }
+
+        function getRankDisplayLabel(rankValue) {
+            if (!rankValue) return isEn() ? "Select rank or duty..." : "Odaberi čin ili dužnost...";
+            if (window.TCS_I18N && typeof window.TCS_I18N.translateRank === "function") {
+                const tr = window.TCS_I18N.translateRank(rankValue);
+                if (tr) return tr.replace(/\s*\((?:OR|OF)-\d+\)\s*$/i, "").trim();
+            }
+            if (rankValue === "Službenik") return isEn() ? "Civilian Staff / Official" : "Državni službenik / Namještenik";
+            return rankValue;
+        }
+
+        function findRankMeta(rankValue) {
+            for (const grp of TCS_RANK_CATALOG) {
+                for (const item of grp.items) {
+                    if (item.value === rankValue) return { ...item, tier: grp.tier };
+                }
+            }
+            return null;
+        }
+
+        function syncDisplay() {
+            const val = nativeSel.value || "";
+            const meta = findRankMeta(val);
+            if (!val || !meta) {
+                labelEl.textContent = isEn() ? "Select rank or duty..." : "Odaberi čin ili dužnost...";
+                labelEl.classList.add("is-placeholder");
+                codeEl.style.display = "none";
+                codeEl.className = "tcs-rank-code-pill";
+            } else {
+                labelEl.textContent = getRankDisplayLabel(val);
+                labelEl.classList.remove("is-placeholder");
+                codeEl.textContent = meta.code;
+                codeEl.className = `tcs-rank-code-pill tier-${meta.tier}`;
+                codeEl.style.display = "";
+            }
+            searchEl.placeholder = isEn()
+                ? "Search rank or NATO code (e.g. captain, OF-2)..."
+                : "Pretraži čin ili NATO kod (npr. satnik, OF-2)...";
+        }
+
+        function closeMenu(restoreFocus = false) {
+            groupEl.classList.remove("is-open");
+            triggerBtn.setAttribute("aria-expanded", "false");
+            focusedIdx = -1;
+            if (restoreFocus) triggerBtn.focus();
+        }
+
+        function selectRank(val) {
+            nativeSel.value = val;
+            nativeSel.dispatchEvent(new Event("change", { bubbles: true }));
+            groupEl.classList.remove("tcs-field-error");
+            syncDisplay();
+            closeMenu(false);
+        }
+
+        function renderList(filterText = "") {
+            const q = String(filterText || "").trim().toLowerCase();
+            const currentVal = nativeSel.value || "";
+            listEl.innerHTML = "";
+            focusedIdx = -1;
+            let totalVisible = 0;
+
+            TCS_RANK_CATALOG.forEach((grp) => {
+                const matched = grp.items.filter((item) => {
+                    if (!q) return true;
+                    const disp = getRankDisplayLabel(item.value).toLowerCase();
+                    const hrName = item.value.toLowerCase();
+                    const code = item.code.toLowerCase();
+                    return disp.includes(q) || hrName.includes(q) || code.includes(q);
+                });
+                if (matched.length === 0) return;
+
+                const hdr = document.createElement("div");
+                hdr.className = "tcs-rank-group-label";
+                hdr.innerHTML = `<span>${escapeHtml(isEn() ? grp.groupEn : grp.groupHr)}</span><span>${escapeHtml(grp.range)}</span>`;
+                listEl.appendChild(hdr);
+
+                matched.forEach((item) => {
+                    totalVisible += 1;
+                    const isSel = item.value === currentVal;
+                    const opt = document.createElement("button");
+                    opt.type = "button";
+                    opt.role = "option";
+                    opt.className = `tcs-rank-option ${isSel ? "is-selected" : ""}`;
+                    opt.dataset.rankValue = item.value;
+                    opt.setAttribute("aria-selected", isSel ? "true" : "false");
+                    opt.innerHTML = `
+                        <span class="tcs-rank-option-left">
+                            <span class="tcs-rank-option-check">${isSel ? "✓" : ""}</span>
+                            <span class="tcs-rank-option-name">${escapeHtml(getRankDisplayLabel(item.value))}</span>
+                        </span>
+                        <span class="tcs-rank-code-pill tier-${escapeHtml(grp.tier)}">${escapeHtml(item.code)}</span>
+                    `;
+                    opt.addEventListener("click", () => selectRank(item.value));
+                    listEl.appendChild(opt);
+                });
+            });
+
+            if (totalVisible === 0) {
+                listEl.innerHTML = `<div class="tcs-rank-empty">${isEn() ? "No matching rank found." : "Nema pronađenog čina."}</div>`;
+            }
+        }
+
+        function openMenu() {
+            searchEl.value = "";
+            renderList("");
+            groupEl.classList.add("is-open");
+            triggerBtn.setAttribute("aria-expanded", "true");
+            const selEl = listEl.querySelector(".tcs-rank-option.is-selected");
+            if (selEl) selEl.scrollIntoView({ block: "nearest" });
+            setTimeout(() => searchEl.focus(), 20);
+        }
+
+        function moveFocus(delta) {
+            const opts = Array.from(listEl.querySelectorAll(".tcs-rank-option"));
+            if (opts.length === 0) return;
+            opts.forEach((o) => o.classList.remove("is-focused"));
+            focusedIdx = (focusedIdx + delta + opts.length) % opts.length;
+            const target = opts[focusedIdx];
+            target.classList.add("is-focused");
+            target.scrollIntoView({ block: "nearest" });
+        }
+
+        triggerBtn.addEventListener("click", () => {
+            if (groupEl.classList.contains("is-open")) closeMenu(false);
+            else openMenu();
+        });
+
+        triggerBtn.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openMenu();
+            }
+        });
+
+        searchEl.addEventListener("input", () => renderList(searchEl.value));
+        searchEl.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                closeMenu(true);
+            } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                moveFocus(1);
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                moveFocus(-1);
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                const opts = Array.from(listEl.querySelectorAll(".tcs-rank-option"));
+                const pick = (focusedIdx >= 0 && opts[focusedIdx]) ? opts[focusedIdx] : opts[0];
+                if (pick && pick.dataset.rankValue) selectRank(pick.dataset.rankValue);
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            if (groupEl.classList.contains("is-open") && !groupEl.contains(e.target)) {
+                closeMenu(false);
+            }
+        });
+
+        if (window.TCS_I18N && typeof window.TCS_I18N.onChange === "function") {
+            window.TCS_I18N.onChange(() => {
+                syncDisplay();
+                if (groupEl.classList.contains("is-open")) {
+                    renderList(searchEl.value);
+                }
+            });
+        }
+
+        syncDisplay();
+    })();
+
     function syncHeaderUserBadge() {
         if (!state.operator) return;
         const avatarEl = document.getElementById("headerUserAvatar");
@@ -1121,7 +1371,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const hasIdentity = Boolean(name || (detectedServerAuthMode === "ldap" && adUsername));
             if (!hasIdentity || !rank || !unit || !password.trim()) {
                 if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu i lozinku.";
-                const missingEl = !hasIdentity ? (detectedServerAuthMode === "ldap" ? adUserEl : nameEl) : (!rank ? rankEl : (!unit ? unitEl : passEl));
+                const rankFocusEl = document.getElementById("rankPickerBtn") || rankEl;
+                const missingEl = !hasIdentity ? (detectedServerAuthMode === "ldap" ? adUserEl : nameEl) : (!rank ? rankFocusEl : (!unit ? unitEl : passEl));
                 triggerLoginShake(missingEl);
                 missingEl?.focus();
                 return;
