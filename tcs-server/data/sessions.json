@@ -142,5 +142,21 @@
     "joinedChannelName": "S6",
     "token": "2ade5cccebbd0acfea427b6ab674f35d6a8e74b794ef5610",
     "expiresAt": 1797099435777
+  },
+  {
+    "id": "self-1797013177163-qvrvg3",
+    "username": "sven.čakarić",
+    "name": "Sven Čakarić",
+    "rank": "Desetnik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "S6",
+    "token": "de91fc8b57e347fff77da48cd4b8487f8c9dcc68eee60479",
+    "expiresAt": 1797099577785
   }
 ]
