@@ -835,10 +835,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!state.operator) return;
         const avatarEl = document.getElementById("headerUserAvatar");
         const titleEl = document.getElementById("headerUserTitle");
-        const roleTag = ROLE_LABELS[state.operator.role] || "OPERATER";
+        const roleTag = window.TCS_I18N
+            ? window.TCS_I18N.t(`role.${state.operator.role}`)
+            : (ROLE_LABELS[state.operator.role] || "OPERATER");
+        const dispRank = window.TCS_I18N
+            ? window.TCS_I18N.translateRank(state.operator.rank)
+            : state.operator.rank;
         if (avatarEl) avatarEl.textContent = state.operator.initials;
         if (titleEl) {
-            titleEl.textContent = `${state.operator.rank.toUpperCase()} ${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
+            titleEl.textContent = `${dispRank.toUpperCase()} ${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
         }
     }
 
