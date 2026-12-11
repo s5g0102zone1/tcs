@@ -1254,7 +1254,18 @@
 
             let startedAt = Date.now();
             let activeFilter = "all";
+            let logSearchQuery = "";
+            let activeTlsFingerprint = "";
             const allEntries = [];
+
+            function escapeHtml(str) {
+                return String(str ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
 
             function pad(n) {
                 return String(n).padStart(2, "0");
@@ -1284,8 +1295,17 @@
                     "srv.lanAddr": "LAN adresa",
                     "srv.uptime": "Vrijeme rada",
                     "srv.protocol": "Protokol",
+                    "srv.tlsFp": "TLS SHA-256",
+                    "srv.backups": "Backupovi",
                     "srv.authModeLabel": "Autentikacija",
                     "srv.authBtn": "LDAP / Samba",
+                    "srv.localAuthBtn": "Lozinke / PIN",
+                    "srv.dataDirBtn": "Podaci",
+                    "srv.localModalTitle": "Lokalne pristupne lozinke i PIN",
+                    "srv.lblAdminPwd": "Administrator lozinka",
+                    "srv.lblCmdPwd": "Zapovjednik lozinka",
+                    "srv.lblOpPwd": "Operater lozinka",
+                    "srv.lblDefPin": "Zadani PIN zaključanih kanala",
                     "srv.authModalTitle": "Autentikacija — Lokalno / Samba AD / OpenLDAP",
                     "srv.cfgAuthMode": "Način autentikacije",
                     "srv.cfgDirType": "Tip direktorija",
@@ -1314,6 +1334,9 @@
                     "srv.fltLogins": "Prijave",
                     "srv.fltChannels": "Kanali",
                     "srv.fltMessages": "Poruke",
+                    "srv.fltReports": "Izvješća",
+                    "srv.fltSecurity": "Sigurnost",
+                    "srv.exportLog": "⬇ Izvezi",
                     "srv.clear": "Očisti",
                     "srv.connectedOps": "SPOJENI OPERATERI",
                     "srv.noUsers": "Nema trenutno prijavljenih operatera u mreži."
@@ -1325,8 +1348,17 @@
                     "srv.lanAddr": "LAN address",
                     "srv.uptime": "Uptime",
                     "srv.protocol": "Protocol",
+                    "srv.tlsFp": "TLS SHA-256",
+                    "srv.backups": "Backups",
                     "srv.authModeLabel": "Authentication",
                     "srv.authBtn": "LDAP / Samba",
+                    "srv.localAuthBtn": "Passwords / PIN",
+                    "srv.dataDirBtn": "Data",
+                    "srv.localModalTitle": "Local Access Passwords & PIN",
+                    "srv.lblAdminPwd": "Administrator password",
+                    "srv.lblCmdPwd": "Commander password",
+                    "srv.lblOpPwd": "Operator password",
+                    "srv.lblDefPin": "Default locked channel PIN",
                     "srv.authModalTitle": "Authentication — Local / Samba AD / OpenLDAP",
                     "srv.cfgAuthMode": "Authentication mode",
                     "srv.cfgDirType": "Directory type",
@@ -1355,6 +1387,9 @@
                     "srv.fltLogins": "Logins",
                     "srv.fltChannels": "Channels",
                     "srv.fltMessages": "Messages",
+                    "srv.fltReports": "Reports",
+                    "srv.fltSecurity": "Security",
+                    "srv.exportLog": "⬇ Export",
                     "srv.clear": "Clear",
                     "srv.connectedOps": "CONNECTED OPERATORS",
                     "srv.noUsers": "No operators currently connected."
@@ -1401,6 +1436,12 @@
                 if (resetBtn) resetBtn.title = srvLang === "en" ? "Delete all old messages, channels, and backups for a clean fresh start" : "Obriši sve stare poruke, kanale i backupove za potpuno čisti početak";
                 if (themeToggleBtn) themeToggleBtn.title = srvLang === "en" ? "Switch theme" : "Promijeni temu";
                 if (langToggleBtn) langToggleBtn.title = srvLang === "en" ? "Switch language to Croatian (HR)" : "Prebaci jezik na engleski (EN)";
+                const searchEl = document.getElementById("logSearchInput");
+                if (searchEl) searchEl.placeholder = srvLang === "en" ? "Search log..." : "Pretraži zapisnik...";
+                const dataBtn = document.getElementById("openDataDirBtn");
+                if (dataBtn) dataBtn.title = srvLang === "en" ? "Open data & backups folder (data/)" : "Otvori mapu podataka i backupova (data/)";
+                const locBtn = document.getElementById("localAuthBtn");
+                if (locBtn) locBtn.title = srvLang === "en" ? "Manage local access passwords and default PIN" : "Upravljanje lokalnim pristupnim lozinkama i PIN-om";
                 renderUsers(lastRenderedUsers);
             }
 
@@ -1455,19 +1496,41 @@
                     card.className = "srv-user-card";
                     const chPrefix = srvLang === "en" ? "Channel: " : "Kanal: ";
                     const inNet = srvLang === "en" ? "Online" : "U mreži";
+                    const roleKey = String(u.role || "operator").toLowerCase();
+                    const roleShort = roleKey === "admin" ? "ADM" : (roleKey === "commander" ? "ZAP" : "OP");
+                    const displayName = `${u.rank || ""} ${u.name || "Operator"}`.trim();
+                    const kickLabel = srvLang === "en" ? "Kick" : "Odspoji";
                     card.innerHTML = `
                         <div class="srv-user-top">
                             <span class="srv-user-name">
                                 <span class="pulse-dot"></span>
-                                <span>${u.rank || ""} ${u.name || "Operator"}</span>
+                                <span>${escapeHtml(displayName)}</span>
+                                <span class="srv-role-pill is-${escapeHtml(roleKey)}">${escapeHtml(roleShort)}</span>
                             </span>
-                            <span class="srv-user-ip">${u.ip || "LAN"}</span>
+                            <span class="srv-user-ip">${escapeHtml(u.ip || "LAN")}</span>
                         </div>
                         <div class="srv-user-meta">
-                            <span>${u.unit || "TCS"}</span>
-                            <span>${u.joinedChannelName ? chPrefix + u.joinedChannelName : inNet}</span>
+                            <span>${escapeHtml(u.unit || "TCS")}</span>
+                            <span class="srv-user-actions">
+                                <span>${escapeHtml(u.joinedChannelName ? chPrefix + u.joinedChannelName : inNet)}</span>
+                                <button type="button" class="srv-kick-btn" title="${escapeHtml(srvLang === "en" ? "Disconnect operator" : "Odspoji operatera")}">${escapeHtml(kickLabel)}</button>
+                            </span>
                         </div>
                     `;
+                    card.querySelector(".srv-kick-btn")?.addEventListener("click", async () => {
+                        if (!ipcRenderer) return;
+                        const res = await ipcRenderer.invoke("kick-connected-user", {
+                            userId: u.id,
+                            displayName,
+                            lang: srvLang
+                        });
+                        if (res && res.ok) {
+                            showToast(
+                                srvLang === "en" ? `Disconnected: ${displayName}` : `Odspojen operater: ${displayName}`,
+                                true
+                            );
+                        }
+                    });
                     usersList.appendChild(card);
                 });
             }
@@ -1490,10 +1553,17 @@
             }
 
             function matchesFilter(entry) {
-                if (activeFilter === "all") return true;
-                if (activeFilter === "network") return ["MREŽA", "PRIJAVA", "ODJAVA", "SISTEM"].includes(entry.tag);
-                if (activeFilter === "channel") return entry.tag === "KANAL";
-                if (activeFilter === "message") return entry.tag === "PORUKA";
+                let tagMatch = true;
+                if (activeFilter === "network") tagMatch = ["MREŽA", "PRIJAVA", "ODJAVA", "SISTEM"].includes(entry.tag);
+                else if (activeFilter === "channel") tagMatch = entry.tag === "KANAL";
+                else if (activeFilter === "message") tagMatch = entry.tag === "PORUKA";
+                else if (activeFilter === "reports") tagMatch = ["SITREP", "MEDEVAC", "UXO ID", "SALUTE", "LOGREQ", "ZAPOVIJED", "ACK", "PLOČA", "KARTA"].includes(entry.tag);
+                else if (activeFilter === "security") tagMatch = ["SIGURNOST", "PIN", "BACKUP", "OPORAVAK", "GREŠKA", "DATOTEKA"].includes(entry.tag);
+                if (!tagMatch) return false;
+                if (logSearchQuery) {
+                    const hay = `${entry.time} ${entry.tag} ${entry.message}`.toLowerCase();
+                    return hay.includes(logSearchQuery);
+                }
                 return true;
             }
 
@@ -1536,6 +1606,10 @@
 
                 if (entry.stats) {
                     statChannelsEl.textContent = `${entry.stats.channelsCount ?? 1} / ${entry.stats.messagesCount ?? 0}`;
+                    if (typeof entry.stats.snapshotsCount === "number") {
+                        const bakEl = document.getElementById("nodeBackupsLabel");
+                        if (bakEl) bakEl.textContent = String(entry.stats.snapshotsCount);
+                    }
                     if (Array.isArray(entry.stats.users)) {
                         renderUsers(entry.stats.users);
                     }
@@ -1561,6 +1635,29 @@
                 });
             });
 
+            document.getElementById("logSearchInput")?.addEventListener("input", (e) => {
+                logSearchQuery = String(e.target.value || "").trim().toLowerCase();
+                redrawLogs();
+            });
+
+            document.getElementById("exportLogBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const lines = allEntries.filter(matchesFilter).map((e) => `[${e.time}] [${e.tag}] ${e.message}`);
+                const text = lines.join("\n") + "\n";
+                const res = await ipcRenderer.invoke("export-server-logs", { text, lang: srvLang });
+                if (res && res.ok) {
+                    showToast(srvLang === "en" ? `Log exported (${res.filePath})` : `Zapisnik izvezen (${res.filePath})`, false);
+                }
+            });
+
+            document.getElementById("openDataDirBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const res = await ipcRenderer.invoke("open-data-folder");
+                if (res && !res.ok && res.error) {
+                    showToast(res.error, true);
+                }
+            });
+
             document.getElementById("clearLogBtn").addEventListener("click", () => {
                 allEntries.length = 0;
                 logList.innerHTML = "";
@@ -1571,6 +1668,10 @@
                 if (!ipcRenderer) return;
                 const res = await ipcRenderer.invoke("trigger-manual-backup");
                 if (res && res.ok) {
+                    if (typeof res.snapshotsCount === "number") {
+                        const bakEl = document.getElementById("nodeBackupsLabel");
+                        if (bakEl) bakEl.textContent = String(res.snapshotsCount);
+                    }
                     showToast(srvLang === "en" ? "Backup snapshot saved successfully." : "Sigurnosni backup snapshot uspješno spremljen.", false);
                 }
             });
@@ -1615,16 +1716,97 @@
                 if (protoEl) {
                     protoEl.textContent = activeServerProtocol === "https" ? "HTTPS / WSS (TLS)" : "HTTP / WS";
                 }
+                const tlsFpEl = document.getElementById("nodeTlsFpLabel");
+                const tlsRowEl = document.getElementById("nodeTlsRow");
+                activeTlsFingerprint = String(info?.tlsFingerprint || "");
+                if (tlsFpEl && tlsRowEl) {
+                    if (activeTlsFingerprint) {
+                        tlsRowEl.style.display = "";
+                        tlsFpEl.textContent = `${activeTlsFingerprint.slice(0, 14)}…`;
+                        tlsFpEl.title = `SHA-256: ${activeTlsFingerprint} (${srvLang === "en" ? "click to copy" : "klik za kopiranje"})`;
+                    } else {
+                        tlsRowEl.style.display = "none";
+                    }
+                }
+                const bakEl = document.getElementById("nodeBackupsLabel");
+                if (bakEl && typeof info?.snapshotsCount === "number") {
+                    bakEl.textContent = String(info.snapshotsCount);
+                }
 
                 const showLdapUi = Boolean(info?.ldapSupported);
                 const authBtnEl = document.getElementById("authSettingsBtn");
+                const localAuthBtnEl = document.getElementById("localAuthBtn");
                 const authRowEl = document.getElementById("nodeAuthModeRow");
                 if (authBtnEl) authBtnEl.style.display = showLdapUi ? "" : "none";
+                if (localAuthBtnEl) localAuthBtnEl.style.display = showLdapUi ? "none" : "";
                 if (authRowEl) authRowEl.style.display = showLdapUi ? "" : "none";
                 if (showLdapUi) {
                     updateAuthBadge(info?.authMode, info?.directoryType);
                 }
             }
+
+            document.getElementById("nodeTlsFpLabel")?.addEventListener("click", async () => {
+                if (!activeTlsFingerprint) return;
+                try {
+                    await navigator.clipboard.writeText(activeTlsFingerprint);
+                    showToast(srvLang === "en" ? "TLS SHA-256 fingerprint copied." : "TLS SHA-256 otisak kopiran.", false);
+                } catch (_) {}
+            });
+
+            const localAuthModalBackdrop = document.getElementById("localAuthModalBackdrop");
+            const localAuthStatus = document.getElementById("localAuthStatus");
+
+            document.getElementById("localAuthBtn")?.addEventListener("click", async () => {
+                if (localAuthStatus) {
+                    localAuthStatus.className = "srv-auth-status";
+                    localAuthStatus.textContent = "";
+                }
+                if (ipcRenderer) {
+                    try {
+                        const cfg = await ipcRenderer.invoke("get-auth-config");
+                        if (cfg) {
+                            document.getElementById("winLocalAdmin").value = cfg.localAdminPassword || "";
+                            document.getElementById("winLocalCommander").value = cfg.localCommanderPassword || "";
+                            document.getElementById("winLocalOperator").value = cfg.localOperatorPassword || "";
+                            document.getElementById("winDefaultPin").value = cfg.defaultLockedChannelPin || "1234";
+                        }
+                    } catch (_) {}
+                }
+                localAuthModalBackdrop?.classList.add("open");
+            });
+
+            document.getElementById("localAuthModalCloseBtn")?.addEventListener("click", () => {
+                localAuthModalBackdrop?.classList.remove("open");
+            });
+            localAuthModalBackdrop?.addEventListener("click", (e) => {
+                if (e.target === localAuthModalBackdrop) localAuthModalBackdrop.classList.remove("open");
+            });
+
+            document.getElementById("saveLocalAuthBtn")?.addEventListener("click", async () => {
+                if (!ipcRenderer) return;
+                const payload = {
+                    localAdminPassword: document.getElementById("winLocalAdmin").value.trim(),
+                    localCommanderPassword: document.getElementById("winLocalCommander").value.trim(),
+                    localOperatorPassword: document.getElementById("winLocalOperator").value.trim(),
+                    defaultLockedChannelPin: document.getElementById("winDefaultPin").value.trim() || "1234"
+                };
+                try {
+                    const res = await ipcRenderer.invoke("save-local-auth-config", payload);
+                    if (res && res.ok) {
+                        localAuthStatus.className = "srv-auth-status ok";
+                        localAuthStatus.textContent = srvLang === "en"
+                            ? "Saved and applied live immediately."
+                            : "Spremljeno i primijenjeno odmah (bez restarta).";
+                        showToast(srvLang === "en" ? "Local passwords & PIN updated." : "Lokalne lozinke i PIN ažurirani.", false);
+                    } else {
+                        localAuthStatus.className = "srv-auth-status err";
+                        localAuthStatus.textContent = res?.error || "Error";
+                    }
+                } catch (err) {
+                    localAuthStatus.className = "srv-auth-status err";
+                    localAuthStatus.textContent = String(err && err.message ? err.message : err);
+                }
+            });
 
             const nodeAuthModeLabel = document.getElementById("nodeAuthModeLabel");
             const authModalBackdrop = document.getElementById("authModalBackdrop");
