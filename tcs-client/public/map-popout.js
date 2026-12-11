@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const p = new URLSearchParams(window.location.search).get("server");
             if (p && /^https?:\/\//i.test(p)) return p.replace(/\/+$/, "");
         } catch (_) {}
-        return "http://localhost:3000";
+        return "https://localhost:3000";
     })();
     const popoutState = {
         items: [],

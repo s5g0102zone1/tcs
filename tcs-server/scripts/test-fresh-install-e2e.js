@@ -4,6 +4,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const http = require("http");
+const https = require("https");
 const net = require("net");
 const os = require("os");
 const path = require("path");
@@ -217,7 +218,10 @@ function startMockLdapServer() {
 
 function httpRequest(url, options = {}, bodyBuf = null) {
     return new Promise((resolve, reject) => {
-        const req = http.request(url, options, (res) => {
+        const isHttps = String(url).startsWith("https://");
+        const mod = isHttps ? https : http;
+        const reqOpts = isHttps ? { rejectUnauthorized: false, ...options } : options;
+        const req = mod.request(url, reqOpts, (res) => {
             const chunks = [];
             res.on("data", (c) => chunks.push(c));
             res.on("end", () => {
@@ -233,9 +237,10 @@ function httpRequest(url, options = {}, bodyBuf = null) {
 
 function connectAndAuth(port, registerPayload) {
     return new Promise((resolve, reject) => {
-        const sock = ioClient(`http://127.0.0.1:${port}`, {
+        const sock = ioClient(`https://127.0.0.1:${port}`, {
             forceNew: true,
             transports: ["websocket"],
+            rejectUnauthorized: false,
             reconnection: false,
             timeout: 4000
         });
@@ -273,17 +278,21 @@ async function run() {
     await new Promise((r) => setTimeout(r, 350));
 
     try {
-        // 1. Fresh storage & health API check
-        for (const sub of ["logs", "backups", "uploads", "map-tiles"]) {
+        // 1. Fresh storage, auto-generated TLS cert & HTTPS health API check
+        for (const sub of ["logs", "backups", "uploads", "map-tiles", "certs"]) {
             assert.ok(fs.existsSync(path.join(tmpRoot, "data", sub)), `Missing fresh data/${sub}`);
         }
-        const h1 = await httpRequest(`http://127.0.0.1:${testPort}/api/health`);
+        assert.ok(fs.existsSync(path.join(tmpRoot, "data", "certs", "server.crt")), "Missing auto-generated TLS server.crt");
+        assert.ok(fs.existsSync(path.join(tmpRoot, "data", "certs", "server.key")), "Missing auto-generated TLS server.key");
+        const h1 = await httpRequest(`https://127.0.0.1:${testPort}/api/health`);
         assert.strictEqual(h1.status, 200);
         assert.strictEqual(h1.headers["access-control-allow-origin"], "*");
         const health1 = JSON.parse(h1.body.toString("utf8"));
         assert.strictEqual(health1.ok, true);
+        assert.strictEqual(health1.tls, true);
+        assert.strictEqual(health1.protocol, "https");
         assert.strictEqual(health1.authMode, "local");
-        console.log("  ✓ Svježi data/ folderi kreirani, /api/health + CORS OK (authMode=local)");
+        console.log("  ✓ Svježi data/ + automatski TLS certifikat + HTTPS /api/health + CORS OK (tls=true, authMode=local)");
 
         // 2. Local auth + real-time chat + upload + manual backup
         console.log("[2/6] Test lokalne prijave, real-time chata, uploada i backupa...");
@@ -321,7 +330,7 @@ async function run() {
         assert.strictEqual(delivered.text, "TEST PORUKA U REALNOM VREMENU");
 
         const upRes = await httpRequest(
-            `http://127.0.0.1:${testPort}/api/upload`,
+            `https://127.0.0.1:${testPort}/api/upload`,
             { method: "POST", headers: { "x-file-name": "tcs-test.txt", "content-type": "application/octet-stream" } },
             Buffer.from("TCS E2E test payload", "utf8")
         );
@@ -329,7 +338,7 @@ async function run() {
         const upJson = JSON.parse(upRes.body.toString("utf8"));
         assert.strictEqual(upJson.ok, true);
 
-        const dlRes = await httpRequest(`http://127.0.0.1:${testPort}${upJson.url}`);
+        const dlRes = await httpRequest(`https://127.0.0.1:${testPort}${upJson.url}`);
         assert.strictEqual(dlRes.status, 200);
         assert.strictEqual(dlRes.body.toString("utf8"), "TCS E2E test payload");
 
@@ -362,7 +371,7 @@ async function run() {
         assert.strictEqual(savedSamba.ok, true);
         assert.ok(fs.existsSync(savedSamba.configPath), "login.env must be saved to disk");
 
-        const h2 = JSON.parse((await httpRequest(`http://127.0.0.1:${testPort}/api/health`)).body.toString("utf8"));
+        const h2 = JSON.parse((await httpRequest(`https://127.0.0.1:${testPort}/api/health`)).body.toString("utf8"));
         assert.strictEqual(h2.authMode, "ldap");
         assert.strictEqual(h2.directoryType, "samba");
 
@@ -404,7 +413,7 @@ async function run() {
         assert.strictEqual(olTest.ok, true, `OpenLDAP test failed: ${olTest.error}`);
 
         serverModule.saveAuthConfig(openLdapCfg);
-        const h3 = JSON.parse((await httpRequest(`http://127.0.0.1:${testPort}/api/health`)).body.toString("utf8"));
+        const h3 = JSON.parse((await httpRequest(`https://127.0.0.1:${testPort}/api/health`)).body.toString("utf8"));
         assert.strictEqual(h3.authMode, "ldap");
         assert.strictEqual(h3.directoryType, "openldap");
 
