@@ -174,5 +174,21 @@
     "joinedChannelName": "S6",
     "token": "437859cc77f7962fc1f8b8d2cbda5806ba5f4b71325d7659",
     "expiresAt": 1797099661900
+  },
+  {
+    "id": "self-1797013601039-88wq1a",
+    "username": "toc",
+    "name": "TOC",
+    "rank": "Službenik",
+    "unit": "Taktičko operativni centar",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "5303a86b11904f33e90eb75dea7ad43e8416f6fc0a459585",
+    "expiresAt": 1797100001354
   }
 ]
