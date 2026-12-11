@@ -158,13 +158,16 @@ ipcMain.handle("trigger-manual-backup", () => {
     return { ok: false };
 });
 
-ipcMain.handle("reset-all-server-data", async () => {
+ipcMain.handle("reset-all-server-data", async (_event, lang = "hr") => {
+    const isEn = lang === "en";
     const choice = await dialog.showMessageBox(mainWindow, {
         type: "warning",
-        title: "TCS Poslužitelj — Friški start",
-        message: "Obrisati SVE spremljene podatke na poslužitelju?",
-        detail: "Trajno će se ukloniti sve poruke, kanali, grupe, zapovijedi, SITREP izvješća, oznake s karte, datoteke i backup snapshotovi. Koristite samo kad želite krenuti potpuno ispočetka.",
-        buttons: ["Odustani", "Da, obriši sve (Friški start)"],
+        title: isEn ? "TCS Server — Fresh Start" : "TCS Poslužitelj — Friški start",
+        message: isEn ? "Delete ALL stored data on the server?" : "Obrisati SVE spremljene podatke na poslužitelju?",
+        detail: isEn
+            ? "All messages, channels, groups, orders, SITREP reports, map markers, files, and backup snapshots will be permanently deleted. Use only when starting completely fresh."
+            : "Trajno će se ukloniti sve poruke, kanali, grupe, zapovijedi, SITREP izvješća, oznake s karte, datoteke i backup snapshotovi. Koristite samo kad želite krenuti potpuno ispočetka.",
+        buttons: isEn ? ["Cancel", "Yes, delete all (Fresh start)"] : ["Odustani", "Da, obriši sve (Friški start)"],
         defaultId: 0,
         cancelId: 0
     });

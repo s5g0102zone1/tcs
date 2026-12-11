@@ -702,7 +702,7 @@
                         <span class="pulse-dot"></span>
                         <span data-i18n="srv.lanPill">ZATVORENA LAN MREŽA • AES-256</span>
                     </div>
-                    <div class="srv-version">TCS Poslužitelj v2.17</div>
+                    <div class="srv-version">TCS Poslužitelj v2.18</div>
                 </div>
             </div>
         </aside>
@@ -1136,7 +1136,7 @@
 
             document.getElementById("resetDataBtn")?.addEventListener("click", async () => {
                 if (!ipcRenderer) return;
-                const res = await ipcRenderer.invoke("reset-all-server-data");
+                const res = await ipcRenderer.invoke("reset-all-server-data", srvLang);
                 if (res && res.ok) {
                     allEntries.length = 0;
                     logList.innerHTML = "";
