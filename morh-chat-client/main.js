@@ -12,6 +12,19 @@ const ICON_PATH = path.join(__dirname, "build", "icon.ico");
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-client"));
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
 
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+    app.quit();
+} else {
+    app.on("second-instance", () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.show();
+            mainWindow.focus();
+        }
+    });
+}
+
 let mainWindow = null;
 let mapPopoutWindow = null;
 let pendingMapPopoutInit = null;
@@ -73,8 +86,10 @@ function createWindow() {
         show: false,
         autoHideMenuBar: true,
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false,
+            preload: path.join(__dirname, "preload.js"),
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true,
             backgroundThrottling: false
         }
     };
@@ -186,8 +201,10 @@ function openMapPopoutWindow(initPayload = null) {
         show: false,
         autoHideMenuBar: true,
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false,
+            preload: path.join(__dirname, "preload.js"),
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true,
             backgroundThrottling: false
         }
     };
@@ -445,15 +462,17 @@ ipcMain.on("map-sync-from-popout", (_event, action) => {
     }
 });
 
-app.whenReady().then(() => {
-    createWindow();
+if (gotSingleInstanceLock) {
+    app.whenReady().then(() => {
+        createWindow();
 
-    app.on("activate", () => {
-        if (BrowserWindow.getAllWindows().length === 0) {
-            createWindow();
-        }
+        app.on("activate", () => {
+            if (BrowserWindow.getAllWindows().length === 0) {
+                createWindow();
+            }
+        });
     });
-});
+}
 
 app.on("window-all-closed", () => {
     stopAllWindowMotion();

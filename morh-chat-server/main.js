@@ -11,6 +11,19 @@ const logBuffer = [];
 
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-server"));
 
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+    app.quit();
+} else {
+    app.on("second-instance", () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.show();
+            mainWindow.focus();
+        }
+    });
+}
+
 function appendStartupError(prefix, err) {
     const msg = `[${new Date().toISOString()}] ${prefix}: ${err && err.stack ? err.stack : String(err)}\n`;
     try {
@@ -97,8 +110,10 @@ function createWindow() {
         backgroundColor: "#f2f5f3",
         autoHideMenuBar: true,
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false,
+            preload: path.join(__dirname, "preload.js"),
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true,
             backgroundThrottling: false
         }
     };
@@ -179,34 +194,36 @@ ipcMain.handle("reset-all-server-data", async (_event, lang = "hr") => {
     return { ok: false };
 });
 
-app.whenReady().then(() => {
-    loadEnvIfPresent();
+if (gotSingleInstanceLock) {
+    app.whenReady().then(() => {
+        loadEnvIfPresent();
 
-    try {
-        serverModule = require("./server/server");
-        serverInfo = serverModule.startServer((entry) => {
-            logBuffer.push(entry);
-            if (logBuffer.length > 500) logBuffer.shift();
-            if (mainWindow && !mainWindow.isDestroyed()) {
-                mainWindow.webContents.send("server-log", entry);
-            }
-        }, 3000);
-    } catch (err) {
-        appendStartupError("startServer", err);
-        dialog.showErrorBox(
-            "TCS Poslužitelj — Greška pri pokretanju",
-            `Poslužitelj nije uspio pokrenuti pozadinski servis:\n${err && err.message ? err.message : String(err)}`
-        );
-    }
-
-    createWindow();
-
-    app.on("activate", () => {
-        if (BrowserWindow.getAllWindows().length === 0) {
-            createWindow();
+        try {
+            serverModule = require("./server/server");
+            serverInfo = serverModule.startServer((entry) => {
+                logBuffer.push(entry);
+                if (logBuffer.length > 500) logBuffer.shift();
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send("server-log", entry);
+                }
+            }, 3000);
+        } catch (err) {
+            appendStartupError("startServer", err);
+            dialog.showErrorBox(
+                "TCS Poslužitelj — Greška pri pokretanju",
+                `Poslužitelj nije uspio pokrenuti pozadinski servis:\n${err && err.message ? err.message : String(err)}`
+            );
         }
+
+        createWindow();
+
+        app.on("activate", () => {
+            if (BrowserWindow.getAllWindows().length === 0) {
+                createWindow();
+            }
+        });
     });
-});
+}
 
 app.on("before-quit", () => {
     handleGracefulShutdown();

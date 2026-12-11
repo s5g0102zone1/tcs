@@ -84,7 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let ipcRenderer = null;
     try {
-        if (typeof require === "function") {
+        if (typeof window !== "undefined" && window.tcsDesktop) {
+            ipcRenderer = window.tcsDesktop;
+        } else if (typeof require === "function") {
             ipcRenderer = require("electron").ipcRenderer;
         }
     } catch (_) {}

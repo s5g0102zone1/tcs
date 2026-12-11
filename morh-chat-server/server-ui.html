@@ -809,10 +809,14 @@
     <script>
         (function () {
             let ipcRenderer = null;
-            let osMod = null;
 
-            try { ipcRenderer = require("electron").ipcRenderer; } catch (_) {}
-            try { osMod = require("os"); } catch (_) {}
+            try {
+                if (typeof window !== "undefined" && window.tcsServerDesktop) {
+                    ipcRenderer = window.tcsServerDesktop;
+                } else if (typeof require === "function") {
+                    ipcRenderer = require("electron").ipcRenderer;
+                }
+            } catch (_) {}
 
             const lanIpEl = document.getElementById("lanIpValue");
             const portEl = document.getElementById("portValue");
@@ -1161,27 +1165,13 @@
             function applyServerInfo(info) {
                 const ip = info?.ip || "127.0.0.1";
                 const port = info?.port || 3000;
-                const host = info?.hostname || (osMod ? osMod.hostname() : "LOCALHOST");
+                const host = info?.hostname || "LOCALHOST";
                 if (info?.startedAt) startedAt = info.startedAt;
 
                 lanIpEl.textContent = ip;
                 portEl.textContent = String(port);
                 nodeHostEl.textContent = host;
                 nodeAddrEl.textContent = `${ip}:${port}`;
-            }
-
-            if (osMod) {
-                const ifaces = osMod.networkInterfaces();
-                let fallbackIp = "127.0.0.1";
-                for (const name of Object.keys(ifaces)) {
-                    for (const iface of ifaces[name]) {
-                        if (iface.family === "IPv4" && !iface.internal) {
-                            fallbackIp = iface.address;
-                            break;
-                        }
-                    }
-                }
-                applyServerInfo({ ip: fallbackIp, port: 3000, hostname: osMod.hostname() });
             }
 
             async function initIpc() {

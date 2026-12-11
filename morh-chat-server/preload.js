@@ -1,0 +1,29 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+const ALLOWED_INVOKE_CHANNELS = new Set([
+    "get-server-info",
+    "get-log-history",
+    "trigger-manual-backup",
+    "reset-all-server-data"
+]);
+
+const ALLOWED_RECEIVE_CHANNELS = new Set([
+    "server-log"
+]);
+
+contextBridge.exposeInMainWorld("tcsServerDesktop", {
+    invoke(channel, ...args) {
+        if (!ALLOWED_INVOKE_CHANNELS.has(channel)) {
+            return Promise.reject(new Error(`Unauthorized IPC channel: ${channel}`));
+        }
+        return ipcRenderer.invoke(channel, ...args);
+    },
+    on(channel, listener) {
+        if (!ALLOWED_RECEIVE_CHANNELS.has(channel) || typeof listener !== "function") {
+            return () => {};
+        }
+        const wrapped = (_event, ...args) => listener(null, ...args);
+        ipcRenderer.on(channel, wrapped);
+        return () => ipcRenderer.removeListener(channel, wrapped);
+    }
+});
