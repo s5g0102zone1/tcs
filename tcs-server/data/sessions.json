@@ -158,5 +158,21 @@
     "joinedChannelName": "S6",
     "token": "de91fc8b57e347fff77da48cd4b8487f8c9dcc68eee60479",
     "expiresAt": 1797099577785
+  },
+  {
+    "id": "self-1797013261587-qrxqqn",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1.MB Tigrovi",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": "ch-1796770677750",
+    "joinedChannelName": "S6",
+    "token": "437859cc77f7962fc1f8b8d2cbda5806ba5f4b71325d7659",
+    "expiresAt": 1797099661900
   }
 ]

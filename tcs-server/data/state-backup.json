@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-11T18:19:45.817Z",
+  "savedAt": "2026-12-11T18:21:10.346Z",
   "totalMessages": 33,
   "mainChannelMessages": [
     {
@@ -441,74 +441,7 @@
       "doneAt": "16:52:27"
     }
   ],
-  "sitreps": [
-    {
-      "id": "sit-1797013124314-e3786e",
-      "reportType": "medevac",
-      "priority": "urgent",
-      "targetType": "channel",
-      "targetKey": "",
-      "targetChannelId": "ch-1796770677750",
-      "targetLabel": "Kanal: S6 (PRIVATE)",
-      "fields": [
-        {
-          "key": "line1",
-          "label": "L1: Lokacija preuzimanja / PZ (MGRS)",
-          "value": "sadfasdfdas"
-        },
-        {
-          "key": "line2",
-          "label": "L2: Frekvencija / Pozivni znak i kanal",
-          "value": "sadfasdfasdf"
-        },
-        {
-          "key": "line3",
-          "label": "L3: Broj ozlijeđenih po hitnosti",
-          "value": "asdfasdfasdf"
-        },
-        {
-          "key": "line4",
-          "label": "L4: Potrebna posebna oprema",
-          "value": "asdfasdfasdf"
-        },
-        {
-          "key": "line5",
-          "label": "L5: Broj pacijenata po tipu (L / A)",
-          "value": "asdfdasfsadf"
-        },
-        {
-          "key": "line6",
-          "label": "L6: Sigurnost zone preuzimanja (PZ)",
-          "value": "asdfasdfasdf"
-        },
-        {
-          "key": "line7",
-          "label": "L7: Metoda označavanja PZ-a",
-          "value": "asdfasdfasdf"
-        },
-        {
-          "key": "line8",
-          "label": "L8: Državljanstvo i status pacijenata",
-          "value": "asdfasdfasdf"
-        },
-        {
-          "key": "line9",
-          "label": "L9: NBK kontaminacija / Teren za slijetanje (HLZ)",
-          "value": "asdfasdfasdf"
-        }
-      ],
-      "comms": "",
-      "personnel": "",
-      "gear": "",
-      "notes": "",
-      "author": "Pozornik Silvio Gajdek",
-      "authorUnit": "1mbt",
-      "authorKey": "silvio.gajdek",
-      "time": "19:18:44",
-      "date": "2026-12-11",
-      "createdAt": "2026-12-11T18:18:44.314Z"
-    }
-  ],
+  "sitreps": [],
   "tacticalMap": {
     "items": [
       {
