@@ -91,7 +91,18 @@ function createWindow() {
     };
 
     mainWindow.setMenuBarVisibility(false);
-    mainWindow.loadFile(path.join(__dirname, "public", "index.html"));
+    let defaultLang = null;
+    try {
+        const langFile = path.join(process.resourcesPath || __dirname, "default-lang.txt");
+        if (fs.existsSync(langFile)) {
+            const raw = fs.readFileSync(langFile, "utf8").trim().toLowerCase();
+            if (raw === "en" || raw === "hr") defaultLang = raw;
+        }
+    } catch (_) {}
+    mainWindow.loadFile(
+        path.join(__dirname, "public", "index.html"),
+        defaultLang ? { query: { lang: defaultLang } } : undefined
+    );
 
     mainWindow.once("ready-to-show", () => {
         if (mainWindow && !mainWindow.isDestroyed()) {

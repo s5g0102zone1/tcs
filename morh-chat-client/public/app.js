@@ -972,9 +972,10 @@ document.addEventListener("DOMContentLoaded", () => {
             bar.classList.remove("visible");
             return;
         }
+        const tFn = (k, v) => (window.TCS_I18N ? window.TCS_I18N.t(k, v) : k);
         txt.textContent = activeNames.length === 1
-            ? `${activeNames[0]} piše...`
-            : `${activeNames.slice(0, 2).join(", ")} pišu...`;
+            ? tFn("chat.typingOne", { name: activeNames[0] })
+            : tFn("chat.typingMany", { names: activeNames.slice(0, 2).join(", ") });
         bar.classList.add("visible");
     }
 
@@ -986,7 +987,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!isBusy) {
                 btn.classList.remove("is-success");
                 const lbl = btn.querySelector("span");
-                if (lbl) lbl.textContent = "PRIJAVA";
+                if (lbl) lbl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.submit") : "PRIJAVA";
             }
         }
     }
@@ -1009,7 +1010,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const password = passEl?.value || "";
 
             if (!name || !rank || !unit || !password.trim()) {
-                if (errorEl) errorEl.textContent = "Unesite ime i prezime, čin, postrojbu i lozinku.";
+                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu i lozinku.";
                 const missingEl = !name ? nameEl : (!rank ? rankEl : (!unit ? unitEl : passEl));
                 triggerLoginShake(missingEl);
                 missingEl?.focus();
@@ -1168,10 +1169,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (loginBtnEl && !document.body.classList.contains("tcc-no-anim")) {
                 loginBtnEl.classList.add("is-success");
                 const lbl = loginBtnEl.querySelector("span");
-                if (lbl) lbl.textContent = "✓ POVEZANO";
+                if (lbl) lbl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.connected") : "✓ POVEZANO";
                 setTimeout(() => {
                     loginBtnEl.classList.remove("is-success");
-                    if (lbl) lbl.textContent = "PRIJAVA";
+                    if (lbl) lbl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.submit") : "PRIJAVA";
                     enterWorkspace(verifiedOp, payload);
                 }, 170);
             } else {
@@ -4226,6 +4227,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("optDarkTheme").checked = document.body.classList.contains("tcc-dark");
         const optAnim = document.getElementById("optAnimations");
         if (optAnim) optAnim.checked = !document.body.classList.contains("tcc-no-anim");
+        const optLang = document.getElementById("optLanguage");
+        if (optLang && window.TCS_I18N) optLang.value = window.TCS_I18N.getLang();
         const pinEveryTile = ensurePinEveryEntrySettingTile();
         if (pinEveryTile) {
             pinEveryTile.checked = Boolean(state.settings.requirePinOnEveryEntry);
@@ -4291,12 +4294,28 @@ document.addEventListener("DOMContentLoaded", () => {
         const wantsAnim = document.getElementById("optAnimations")?.checked !== false;
         applyAnimationsPreference(wantsAnim);
 
+        const nextLang = document.getElementById("optLanguage")?.value;
+        if (nextLang && window.TCS_I18N) {
+            window.TCS_I18N.setLang(nextLang);
+        }
+
         settingsModal?.classList.remove("active");
         syncQuickRailControls();
         addSystemLog("[TCS] Spremljene postavke klijenta.");
         showTcsToast("Postavke spremljene", wantsAnim ? "Animacije sučelja su aktivne." : "Animacije sučelja su isključene.", "success");
         renderActiveChannel();
     });
+
+    if (window.TCS_I18N) {
+        window.TCS_I18N.onChange(() => {
+            if (state.operator) {
+                syncHeaderUserBadge();
+                renderAll();
+                syncMapToPopout();
+            }
+            renderTypingIndicator();
+        });
+    }
 
     // ==================== TAKTIČKA KARTA RH (ISKLJUČIVO GLAVNI ADMIN + POP-OUT SYNC) ====================
     function syncMapToPopout(extra = {}) {
@@ -4305,6 +4324,7 @@ document.addEventListener("DOMContentLoaded", () => {
             type: "state",
             tacticalMap: state.tacticalMap,
             isDark: document.body.classList.contains("tcc-dark"),
+            lang: window.TCS_I18N ? window.TCS_I18N.getLang() : "hr",
             ...extra
         });
     }
@@ -4448,6 +4468,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tileBaseUrl: SOCKET_URL,
             tacticalMap: state.tacticalMap,
             isDark: document.body.classList.contains("tcc-dark"),
+            lang: window.TCS_I18N ? window.TCS_I18N.getLang() : "hr",
             viewState: tacticalMapCtrl && typeof tacticalMapCtrl.getViewState === "function"
                 ? tacticalMapCtrl.getViewState()
                 : null

@@ -502,12 +502,12 @@
 
     function resolveInitialLang() {
         try {
-            const urlLang = new URLSearchParams(window.location.search).get("lang");
-            if (urlLang === "en" || urlLang === "hr") return urlLang;
-        } catch (_) {}
-        try {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved === "en" || saved === "hr") return saved;
+        } catch (_) {}
+        try {
+            const urlLang = new URLSearchParams(window.location.search).get("lang");
+            if (urlLang === "en" || urlLang === "hr") return urlLang;
         } catch (_) {}
         return "hr";
     }

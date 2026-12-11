@@ -187,6 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.body.classList.toggle("tcc-dark", msg.isDark);
                 if (mapCtrl) mapCtrl.onThemeChange();
             }
+            if ((msg.lang === "en" || msg.lang === "hr") && window.TCS_I18N && window.TCS_I18N.getLang() !== msg.lang) {
+                window.TCS_I18N.setLang(msg.lang, { persist: false });
+            }
             if (msg.tacticalMap && typeof msg.tacticalMap === "object") {
                 popoutState.items = Array.isArray(msg.tacticalMap.items) ? msg.tacticalMap.items.map((x) => ({ ...x })) : [];
                 popoutState.allowAllEdit = false;
