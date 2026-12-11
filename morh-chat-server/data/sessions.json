@@ -382,5 +382,21 @@
     "joinedChannelName": null,
     "token": "d82e558046d63f70aff9008e6c66434e7f56fded088792e5",
     "expiresAt": 1797070599713
+  },
+  {
+    "id": "self-1796984886811-iot532",
+    "username": "silvio.gajdek",
+    "name": "Silvio Gajdek",
+    "rank": "Pozornik",
+    "unit": "1mbt",
+    "adAccount": null,
+    "role": "admin",
+    "roleLabel": "ADMINISTRATOR",
+    "availability": "active",
+    "ip": "127.0.0.1",
+    "joinedChannelId": null,
+    "joinedChannelName": null,
+    "token": "2a8cda25334e7fc2d9e81eae2b669f660381f54989896522",
+    "expiresAt": 1797071287130
   }
 ]
