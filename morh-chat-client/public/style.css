@@ -421,6 +421,20 @@ body.is-maximized .login-popup-card {
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.pill-field-group:has(select) {
+    padding: 0;
+    gap: 0;
+}
+
+.pill-field-group:has(select) .pill-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+}
+
 .pill-field-group:focus-within {
     border-color: var(--tcc-accent);
     box-shadow: 0 0 0 3px var(--tcc-focus-ring);
@@ -430,6 +444,7 @@ body.is-maximized .login-popup-card {
     color: var(--tcc-text-muted);
     display: inline-flex;
     align-items: center;
+    pointer-events: none;
 }
 
 .pill-field-group input,
@@ -442,11 +457,35 @@ body.is-maximized .login-popup-card {
     color: var(--tcc-text);
     outline: none;
     appearance: none;
+    -webkit-appearance: none;
+}
+
+.pill-field-group select {
+    width: 100%;
+    height: 100%;
+    padding: 14px 44px 14px 48px;
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
 }
 
 .select-chevron {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--tcc-text-muted);
     pointer-events: none;
+    z-index: 2;
+    transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.pill-field-group:focus-within .select-chevron {
+    color: var(--tcc-accent);
 }
 
 .pill-eye-btn {
@@ -1114,13 +1153,17 @@ body.is-maximized .tcc-shell {
 }
 
 .tcc-win-ctrl {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
     border: none;
     background: transparent;
     color: var(--tcc-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
 }
 
 .tcc-win-ctrl:hover {
@@ -1207,6 +1250,9 @@ body.is-maximized .tcc-shell {
     font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
@@ -3638,9 +3684,94 @@ body.tcc-dark .tcc-popout-sync-pill {
     transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.pill-field-group:focus-within .pill-icon {
+.pill-field-group:has(select):focus-within .pill-icon {
+    color: var(--tcc-accent);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.pill-field-group:not(:has(select)):focus-within .pill-icon {
     color: var(--tcc-accent);
     transform: scale(1.08);
+}
+
+/* Uniform crisp vector icons across Chat GUI */
+.tcs-ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.tcs-ico-sm {
+    width: 12px;
+    height: 12px;
+}
+
+.tcs-ico-md {
+    width: 16px;
+    height: 16px;
+}
+
+.tcs-ico-warn {
+    color: var(--tcc-warn);
+}
+
+.tcs-ico-gold {
+    color: var(--tcc-gold);
+}
+
+.tcs-ico-accent {
+    color: var(--tcc-accent);
+}
+
+.tcc-tool-icon.is-urgent:hover {
+    border-color: var(--tcc-warn);
+    background: var(--tcc-warn-soft);
+    color: var(--tcc-warn);
+}
+
+.tcc-sub-primary-btn,
+.tcc-map-style-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.tcc-ch-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcc-nav-row-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.tcc-nav-row-ico.is-private {
+    color: #f59e0b;
+    opacity: 1;
+}
+
+.tcc-sitrep-privacy-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tcc-order-pill,
+.tcc-sitrep-target-pill,
+.tcc-map-readonly-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .tcs-shake {
