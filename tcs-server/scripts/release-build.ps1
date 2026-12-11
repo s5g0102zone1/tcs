@@ -72,6 +72,22 @@ if (-not $SkipBuild) {
         Pop-Location
     }
 
+    $signScript = Join-Path $ServerDir "scripts\sign-installer.ps1"
+    if (Test-Path $signScript) {
+        $toSign = @(
+            (Join-Path $ClientDir "dist\TCS-Klijent-Setup-$fullVer.exe"),
+            (Join-Path $ServerDir "dist\TCS-Server-Setup-$fullVer.exe")
+        ) | Where-Object { Test-Path $_ }
+        if ($toSign.Count -gt 0) {
+            Write-Output "`n--- Digitally signing Windows installers (SHA-256) ---"
+            try {
+                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $signScript -FilePaths $toSign
+            } catch {
+                Write-Warning "Signing skipped/warn: $($_.Exception.Message)"
+            }
+        }
+    }
+
     if ($IncludeLinux) {
         Write-Output "`n--- Building TCS Client Linux v$shortVer ---"
         Push-Location $ClientDir
