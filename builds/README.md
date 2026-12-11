@@ -12,4 +12,4 @@ Automatski sortirani instalacijski paketi za **Windows** i **Linux** (s ugradeno
 - `TCS-Klijent-Linux-2.31.0-x64.tar.gz` - **94,52 MB** (SHA-256: `1FDDAD5FFAFBE50C7F368EC4644C36A1505603069079ECF92E490603C9966937`)
 
 ## Linux Posluzitelj (`builds/linux/server/`)
-- `TCS-Server-Linux-2.31.0-x64.tar.gz` - **75 MB** (SHA-256: `826CF0147D8D238C9FBAB3654D5769A8988C112601C692CF76FCBDF30540E18D`)
+- `TCS-Server-Linux-2.31.0-x64.tar.gz` - **95,32 MB** (SHA-256: `100E39232F05AC10DC385001CB22860C2DD9AE6161796A1D605DEE154E21BEC9`)
