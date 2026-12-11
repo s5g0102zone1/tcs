@@ -49,7 +49,7 @@
                             <span data-i18n="login.lanBadge">ZATVORENA LAN MREŽA • AES-256</span>
                         </div>
                         <div class="login-contact-meta">
-                            Tactical Chat System v2.18
+                            Tactical Chat System v2.19
                         </div>
                     </div>
                 </div>
@@ -57,6 +57,29 @@
 
             <div class="login-right-panel">
                 <div class="card-window-toolbar">
+                    <button type="button" id="themeToggleBtn" class="theme-icon-btn" title="Promijeni temu" aria-label="Promijeni temu">
+                        <svg id="sunIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg id="moonIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="loginLangToggleBtn" class="tcs-lang-toggle-btn" title="Promijeni jezik (HR / EN)" aria-label="Language HR/EN">
+                        <span class="is-active">HR</span><span class="tcs-lang-sep">/</span><span>EN</span>
+                    </button>
+
+                    <span class="toolbar-divider"></span>
+
                     <button type="button" id="minimizeWindowBtn" class="window-ctrl-btn" title="Smanji" aria-label="Smanji">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -77,29 +100,6 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-
-                    <span class="toolbar-divider"></span>
-
-                    <button type="button" id="loginLangToggleBtn" class="tcs-lang-toggle-btn" title="Promijeni jezik (HR / EN)" aria-label="Language HR/EN">
-                        <span class="is-active">HR</span><span class="tcs-lang-sep">/</span><span>EN</span>
-                    </button>
-
-                    <button type="button" id="themeToggleBtn" class="theme-icon-btn" title="Promijeni temu" aria-label="Promijeni temu">
-                        <svg id="sunIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                        <svg id="moonIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
                     </button>
                 </div>
