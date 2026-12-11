@@ -1,17 +1,32 @@
 param(
     [ValidateSet("client", "server")]
-    [string]$Mode = "client"
+    [string]$Mode = "client",
+    [ValidateSet("hr", "en")]
+    [string]$Lang = "hr",
+    [string]$TargetRoot = "",
+    [string]$VersionLabel = ""
 )
 
 Add-Type -AssemblyName System.Drawing
 
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = if ($TargetRoot -and (Test-Path $TargetRoot)) { $TargetRoot } else { Split-Path -Parent $PSScriptRoot }
 $buildDir = Join-Path $projectRoot "build"
 if (-not (Test-Path $buildDir)) {
     New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
 }
 
-$outBmpPath = Join-Path $buildDir "installerSidebar.bmp"
+if (-not $VersionLabel) {
+    try {
+        $pkg = Get-Content (Join-Path $projectRoot "package.json") -Raw | ConvertFrom-Json
+        $parts = ([string]$pkg.version).Split(".")
+        $VersionLabel = "v$($parts[0]).$($parts[1])"
+    } catch {
+        $VersionLabel = "v2.20"
+    }
+}
+
+$fileName = if ($Lang -eq "en") { "installerSidebar-en.bmp" } else { "installerSidebar.bmp" }
+$outBmpPath = Join-Path $buildDir $fileName
 $width = 164
 $height = 314
 
@@ -21,12 +36,10 @@ $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $g.TextRenderingHint = [System.Drawing.TextRenderingHint]::AntiAliasGridFit
 
-# Tamna bazna pozadina
 $bgRect = New-Object System.Drawing.Rectangle(0, 0, $width, $height)
 $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(9, 13, 10))
 $g.FillRectangle($bgBrush, $bgRect)
 
-# Slika vojnika (centrirani crop da se ne izobliči)
 $soldierCandidates = @(
     (Join-Path $projectRoot "assets\soldier-bg.jpg"),
     (Join-Path $projectRoot "assets\soldier-bg.png"),
@@ -48,7 +61,6 @@ if ($soldierPath) {
     } catch {}
 }
 
-# Tamni gradijent preko slike vojnika kao na predlošku
 $gradBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
     $bgRect,
     [System.Drawing.Color]::FromArgb(190, 7, 10, 8),
@@ -57,7 +69,6 @@ $gradBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
 )
 $g.FillRectangle($gradBrush, $bgRect)
 
-# Zaobljena kutija za TCS logo (gore lijevo)
 function New-RoundedRectPath([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $d = $r * 2
@@ -75,7 +86,6 @@ $logoBoxPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(110
 $g.FillPath($logoBoxFill, $logoBoxPath)
 $g.DrawPath($logoBoxPen, $logoBoxPath)
 
-# TCS logo unutar kutije
 $logoCandidates = @(
     (Join-Path $projectRoot "assets\tcs-logo-white.png"),
     (Join-Path $projectRoot "public\assets\tcs-logo-white.png"),
@@ -91,11 +101,9 @@ if ($logoPath) {
     } catch {}
 }
 
-# Unicode znakovi (bez greške kodiranja)
 $bullet = [char]0x2022
-$cc     = [char]0x010D # č
-$zz     = [char]0x017E # ž
-$ZZ     = [char]0x017D # Ž
+$cc     = [char]0x010D
+$zz     = [char]0x017E
 
 $goldBrush  = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(199, 154, 72))
 $whiteBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
@@ -107,31 +115,36 @@ $heroFont   = New-Object System.Drawing.Font("Segoe UI", 16.0, [System.Drawing.F
 $descFont   = New-Object System.Drawing.Font("Segoe UI", 7.4, [System.Drawing.FontStyle]::Regular)
 $footerFont = New-Object System.Drawing.Font("Segoe UI", 6.5, [System.Drawing.FontStyle]::Bold)
 
-if ($Mode -eq "server") {
-    $kickerText = "OPERATIVNI SUSTAV $bullet SERVER"
-    $descText   = "Centralni LAN poslu${zz}itelj za sigurnu takti${cc}ku koordinaciju, upravljanje kanalima, nadzor klijenata i arhiviranje."
+if ($Lang -eq "en") {
+    if ($Mode -eq "server") {
+        $kickerText = "OPERATIONAL SYSTEM $bullet SERVER"
+        $descText   = "Central LAN server for secure tactical coordination, channel management, client monitoring, and crash-safe backups."
+    } else {
+        $kickerText = "OPERATIONAL SYSTEM $bullet CLIENT"
+        $descText   = "Closed LAN communications system for secure tactical coordination, operational channels, private messages, and files."
+    }
 } else {
-    $kickerText = "OPERATIVNI SUSTAV $bullet KLIJENT"
-    $descText   = "Zatvoreni LAN komunikacijski sustav za sigurnu takti${cc}ku koordinaciju, kanale, privatne poruke i datoteke."
+    if ($Mode -eq "server") {
+        $kickerText = "OPERATIVNI SUSTAV $bullet SERVER"
+        $descText   = "Centralni LAN poslu${zz}itelj za sigurnu takti${cc}ku koordinaciju, upravljanje kanalima, nadzor klijenata i arhiviranje."
+    } else {
+        $kickerText = "OPERATIVNI SUSTAV $bullet KLIJENT"
+        $descText   = "Zatvoreni LAN komunikacijski sustav za sigurnu takti${cc}ku koordinaciju, kanale, privatne poruke i datoteke."
+    }
 }
 
-# Gornji tekst desno od loga
 $g.DrawString($kickerText, $kickerFont, $goldBrush, (New-Object System.Drawing.RectangleF(49, 16, 110, 14)))
 $g.DrawString("TACTICAL CHAT SYSTEM", $brandFont, $whiteBrush, (New-Object System.Drawing.RectangleF(49, 28, 110, 24)))
 
-# Veliki naslov u sredini (kao na predlošku)
 $g.DrawString("TACTICAL", $heroFont, $whiteBrush, (New-Object System.Drawing.RectangleF(10, 112, 146, 26)))
 $g.DrawString("CHAT",     $heroFont, $whiteBrush, (New-Object System.Drawing.RectangleF(10, 136, 146, 26)))
 $g.DrawString("SYSTEM",   $heroFont, $whiteBrush, (New-Object System.Drawing.RectangleF(10, 160, 146, 26)))
 
-# Poseban opis za Klijent / Server
 $g.DrawString($descText, $descFont, $mutedBrush, (New-Object System.Drawing.RectangleF(10, 194, 144, 88)))
-
-# Donja oznaka
-$g.DrawString("AES-256 $bullet v2.6", $footerFont, $goldBrush, (New-Object System.Drawing.RectangleF(10, 290, 144, 16)))
+$g.DrawString("AES-256 $bullet $VersionLabel", $footerFont, $goldBrush, (New-Object System.Drawing.RectangleF(10, 290, 144, 16)))
 
 $g.Dispose()
 $bmp.Save($outBmpPath, [System.Drawing.Imaging.ImageFormat]::Bmp)
 $bmp.Dispose()
 
-Write-Output "Generirano ($Mode): $outBmpPath (164x314 BMP)"
+Write-Output "Generated ($Mode / $Lang): $outBmpPath (164x314 BMP, $VersionLabel)"
