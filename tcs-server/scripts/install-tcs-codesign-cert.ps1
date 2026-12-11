@@ -1,4 +1,4 @@
-﻿# Instalacija javnog TCS Code Signing certifikata na Windows radne stanice / poslužitelje
+# Instalacija javnog TCS Code Signing certifikata na Windows radne stanice / poslužitelje
 # Pokrenuti kao Administrator (ili distribuirati TCS-CodeSign-Public.cer putem AD GPO -> Trusted Root & Trusted Publishers)
 
 $ErrorActionPreference = "Stop"
