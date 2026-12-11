@@ -3114,8 +3114,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     required: true,
                     maxLength: 200,
                     label: { hr: "Stanje veze", en: "Comms Status" },
-                    defaultValue: { hr: "Veza stabilna (LAN / AES-256)", en: "Comms stable (LAN / AES-256)" },
-                    placeholder: { hr: "Status radio/LAN veze...", en: "Radio/LAN comms status..." }
+                    placeholder: { hr: "Npr. Veza stabilna (LAN / AES-256)", en: "e.g. Comms stable (LAN / AES-256)" }
                 },
                 {
                     key: "personnel",
@@ -3123,8 +3122,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     required: true,
                     maxLength: 250,
                     label: { hr: "Ljudstvo i pozicija", en: "Personnel & Position" },
-                    defaultValue: { hr: "Ljudstvo na poziciji, u punom sastavu", en: "Personnel on position, full strength" },
-                    placeholder: { hr: "Brojno stanje, MGRS pozicija...", en: "Strength, MGRS position..." }
+                    placeholder: { hr: "Npr. Ljudstvo na poziciji, u punom sastavu", en: "e.g. Personnel on position, full strength" }
                 },
                 {
                     key: "gear",
@@ -3132,8 +3130,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     required: false,
                     maxLength: 250,
                     label: { hr: "Tehnika i oprema", en: "Equipment & Gear" },
-                    defaultValue: { hr: "Ispravno, spremno za uporabu", en: "Operational, ready for deployment" },
-                    placeholder: { hr: "Status vozila, naoružanja i opreme...", en: "Vehicles, weapons, equipment status..." }
+                    placeholder: { hr: "Npr. Ispravno, spremno za uporabu", en: "e.g. Operational, ready for deployment" }
                 },
                 {
                     key: "notes",
@@ -3142,8 +3139,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     maxLength: 400,
                     fullWidth: true,
                     label: { hr: "Izvanredni događaji / Napomena", en: "Incidents / Notes" },
-                    defaultValue: { hr: "Bez izvanrednih događaja", en: "No incidents to report" },
-                    placeholder: { hr: "Dodatna operativna zapažanja...", en: "Additional operational notes..." }
+                    placeholder: { hr: "Npr. Bez izvanrednih događaja", en: "e.g. No incidents to report" }
                 }
             ]
         },
