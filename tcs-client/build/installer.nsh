@@ -1,8 +1,15 @@
+!define MUI_LANGDLL_WINDOWTITLE "Jezik instalacije / Installer Language"
+!define MUI_LANGDLL_INFO "Odaberite jezik instalacije (Select installer language):"
+
 !ifdef BUILD_UNINSTALLER
   !define MUI_CUSTOMFUNCTION_UNGUIINIT un.tcsGuiInit
 !else
   !define MUI_CUSTOMFUNCTION_GUIINIT tcsGuiInit
 !endif
+
+!macro preInit
+  StrCpy $LANGUAGE ${LANG_CROATIAN}
+!macroend
 
 !macro customWelcomePage
   !insertmacro MUI_PAGE_WELCOME
