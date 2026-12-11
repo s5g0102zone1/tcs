@@ -499,7 +499,7 @@
                                         <button type="button" id="insertFlashTagBtn" class="tcc-tool-icon is-urgent" title="Umetni oznaku [HITNO]" aria-label="Umetni oznaku HITNO">
                                             <svg class="tcs-ico tcs-ico-md tcs-ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                                         </button>
-                                        <button type="button" id="insertSitrepBtn" class="tcc-tool-icon" title="Umetni predložak izvješća (SITREP)" aria-label="Umetni SITREP">
+                                        <button type="button" id="insertSitrepBtn" class="tcc-tool-icon" title="Umetni taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)" aria-label="Taktičko izvješće">
                                             <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
                                         </button>
                                     </div>
@@ -547,13 +547,13 @@
                         <section id="viewBoard" class="tcc-view">
                             <div class="tcc-channel-card-header">
                                 <div>
-                                    <h1 data-i18n="board.title">OPERATIVNA PLOČA, ZADAĆE I SITREP</h1>
-                                    <p data-i18n="board.sub">Operativne zadaće te zaštićena SITREP izvješća vidljiva isključivo odabranim primateljima</p>
+                                    <h1 data-i18n="board.title">OPERATIVNA PLOČA, ZADAĆE I IZVJEŠĆA</h1>
+                                    <p data-i18n="board.sub">Operativne zadaće te zaštićena taktička izvješća (SITREP, MEDEVAC, UXO ID, SALUTE, LOGREQ)</p>
                                 </div>
                                 <div class="tcc-channel-header-tools">
-                                    <button type="button" id="openSitrepFromBoardBtn" class="tcc-sub-primary-btn" title="Kreiraj privatni ili usmjereni SITREP">
+                                    <button type="button" id="openSitrepFromBoardBtn" class="tcc-sub-primary-btn" title="Kreiraj taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)">
                                         <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-                                        <span data-i18n="board.newSitrep">Novi SITREP</span>
+                                        <span data-i18n="board.newSitrep">Novo izvješće</span>
                                     </button>
                                 </div>
                             </div>
@@ -564,7 +564,7 @@
                                 </button>
                                 <button type="button" class="tcc-board-tab-btn" data-board-tab="sitreps">
                                     <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                    <span data-i18n="board.tabSitreps">SITREP izvješća</span>
+                                    <span data-i18n="board.tabSitreps">Taktička izvješća</span>
                                     <span id="sitrepTabCountBadge" class="tcc-board-tab-badge" style="display:none;">0</span>
                                 </button>
                             </div>
@@ -586,7 +586,17 @@
                             <div id="boardSitrepsPane" class="tcc-board-pane">
                                 <div class="tcc-sitrep-privacy-banner">
                                     <svg class="tcs-ico tcs-ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                    <span data-i18n="board.privacyBanner">Prikazuju se isključivo SITREP izvješća koja ste vi poslali ili koja su izravno upućena vama, vašem aktivnom kanalu ili zapovjednom lancu (ZAP/ADM). Ostali korisnici ih ne vide.</span>
+                                    <span data-i18n="board.privacyBanner">Prikazuju se isključivo taktička izvješća (SITREP, MEDEVAC, UXO ID, SALUTE, LOGREQ) koja ste vi poslali ili koja su izravno upućena vama, vašem aktivnom kanalu ili zapovjednom lancu (ZAP/ADM). Ostali korisnici ih ne vide.</span>
+                                </div>
+                                <div class="tcc-report-toolbar">
+                                    <div class="tcc-report-quickbar">
+                                        <button type="button" class="tcc-report-quick-btn is-sitrep" data-quick-report="sitrep">+ SITREP</button>
+                                        <button type="button" class="tcc-report-quick-btn is-medevac" data-quick-report="medevac">✚ MEDEVAC (9-Line)</button>
+                                        <button type="button" class="tcc-report-quick-btn is-uxo" data-quick-report="uxo">⚠ UXO ID (9-Line)</button>
+                                        <button type="button" class="tcc-report-quick-btn is-salute" data-quick-report="salute">◎ SALUTE / KONTAKT</button>
+                                        <button type="button" class="tcc-report-quick-btn is-logreq" data-quick-report="logreq">▣ LOGREQ</button>
+                                    </div>
+                                    <div id="reportTypeFilterBar" class="tcc-report-filter-bar" role="group" aria-label="Filter izvješća"></div>
                                 </div>
                                 <div id="boardSitrepsList" class="tcc-subview-scroll"></div>
                             </div>
@@ -951,31 +961,41 @@
         </div>
     </div>
 
-    <!-- MODAL: SITREP OBRAZAC -->
+    <!-- MODAL: TAKTIČKO IZVJEŠĆE (SITREP / MEDEVAC / UXO ID / SALUTE / LOGREQ) -->
     <div id="sitrepModal" class="modal">
-        <div class="modal-box">
+        <div class="modal-box modal-box-wide modal-box-report">
             <div class="modal-header">
                 <div>
-                    <span class="modal-badge">TACTICAL CHAT SYSTEM • OBRAZAC</span>
-                    <h3>Strukturirano SITREP izvješće</h3>
+                    <span class="modal-badge" id="sitrepModalBadge">TACTICAL CHAT SYSTEM • TAKTIČKO IZVJEŠĆE</span>
+                    <h3 id="sitrepModalTitle">Strukturirano SITREP izvješće</h3>
                 </div>
                 <button type="button" id="closeSitrepModal" class="modal-close">✕</button>
             </div>
-            <form id="sitrepForm" class="modal-body-form">
-                <label class="modal-field-label" for="sitrepTargetSelect">🔒 Kome šaljete SITREP (tko smije vidjeti)</label>
-                <select id="sitrepTargetSelect" required></select>
+            <form id="sitrepForm" class="modal-body-form modal-report-form">
+                <div class="tcc-report-type-switcher" id="reportTypeSwitcher" role="tablist" aria-label="Vrsta izvješća">
+                    <button type="button" class="tcc-report-type-tab active is-sitrep" data-report-type="sitrep">SITREP</button>
+                    <button type="button" class="tcc-report-type-tab is-medevac" data-report-type="medevac">✚ MEDEVAC (9-Line)</button>
+                    <button type="button" class="tcc-report-type-tab is-uxo" data-report-type="uxo">⚠ UXO ID (9-Line)</button>
+                    <button type="button" class="tcc-report-type-tab is-salute" data-report-type="salute">◎ SALUTE</button>
+                    <button type="button" class="tcc-report-type-tab is-logreq" data-report-type="logreq">▣ LOGREQ</button>
+                </div>
 
-                <label class="modal-field-label" for="sitrepComms">Stanje veze</label>
-                <input type="text" id="sitrepComms" value="Veza stabilna (LAN / AES-256)" maxlength="200" required>
+                <div class="tcc-report-meta-row">
+                    <div class="tcc-report-meta-col">
+                        <label class="modal-field-label" for="sitrepTargetSelect">🔒 Kome šaljete izvješće (tko smije vidjeti)</label>
+                        <select id="sitrepTargetSelect" required></select>
+                    </div>
+                    <div class="tcc-report-meta-col tcc-report-meta-prio">
+                        <label class="modal-field-label" for="sitrepPrioritySelect">Prioritet izvješća</label>
+                        <select id="sitrepPrioritySelect">
+                            <option value="urgent">⚡ HITNO (URGENT)</option>
+                            <option value="priority">▲ PRIORITETNO (PRIORITY)</option>
+                            <option value="normal" selected>● REDOVNO (ROUTINE)</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label class="modal-field-label" for="sitrepPersonnel">Ljudstvo i pozicija</label>
-                <input type="text" id="sitrepPersonnel" value="Ljudstvo na poziciji, u punom sastavu" maxlength="250" required>
-
-                <label class="modal-field-label" for="sitrepGear">Tehnika i oprema</label>
-                <input type="text" id="sitrepGear" value="Ispravno, spremno za uporabu" maxlength="250">
-
-                <label class="modal-field-label" for="sitrepNotes">Izvanredni događaji / Napomena</label>
-                <input type="text" id="sitrepNotes" value="Bez izvanrednih događaja" maxlength="400">
+                <div id="reportDynamicFields" class="tcc-report-fields-grid"></div>
 
                 <label class="tcc-map-check-row" style="margin-top:2px;">
                     <input type="checkbox" id="sitrepAlsoChatCheck">
@@ -984,7 +1004,7 @@
 
                 <div class="modal-actions-row">
                     <button type="button" id="cancelSitrepBtn" class="modal-btn-secondary">Odustani</button>
-                    <button type="submit" class="modal-btn">Pošalji SITREP →</button>
+                    <button type="submit" id="sitrepSubmitBtn" class="modal-btn">Pošalji SITREP →</button>
                 </div>
             </form>
         </div>
