@@ -1,37 +1,5 @@
 [
   {
-    "id": "self-1796898681569-3eyvpw",
-    "username": "sven.čakarić",
-    "name": "Sven Čakarić",
-    "rank": "Desetnik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "operator",
-    "roleLabel": "OPERATER",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": "ch-1796770677750",
-    "joinedChannelName": "S6",
-    "token": "e794fb89ff821109dbd37cf369329911bd3b809825c6544d",
-    "expiresAt": 1796985081887
-  },
-  {
-    "id": "self-1796898822359-xdjian",
-    "username": "zoran.balžević",
-    "name": "Zoran Balžević",
-    "rank": "Razvodnik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "operator",
-    "roleLabel": "OPERATER",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": "ch-1796770674996",
-    "joinedChannelName": "S2",
-    "token": "862eb11e9adfc6084fb620671f4d95de7b73a79e1ebdd3f1",
-    "expiresAt": 1796985222677
-  },
-  {
     "id": "self-1796899402495-9toied",
     "username": "silvio.gajdek",
     "name": "Silvio Gajdek",
