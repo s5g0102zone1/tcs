@@ -15,3 +15,6 @@
 [10:55:49] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
 [10:57:37] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: yiYcv-5XcXVmOBFhAAAC)
 [10:57:37] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
+[11:16:03] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
+[11:16:05] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[11:16:08] [SISTEM] Glavni poslužitelj aktivan na http://192.168.100.23:3000 (S5G0102ZONE) [AUTH_MODE=local]
