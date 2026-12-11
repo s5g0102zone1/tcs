@@ -856,14 +856,35 @@ document.addEventListener("DOMContentLoaded", () => {
         applyAnimationsPreference(localStorage.getItem("tcsAnimations") !== "false");
     } catch (_) {}
 
+    const TCS_ICONS = {
+        hash: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>`,
+        lock: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+        folder: `<svg class="tcs-ico tcs-ico-sm tcs-ico-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+        chevDown: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+        chevRight: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+        edit: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+        plus: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        close: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+        zap: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        info: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+        checkCircle: `<svg class="tcs-ico tcs-ico-md tcs-ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+        alertTri: `<svg class="tcs-ico tcs-ico-md" style="color:var(--tcc-danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        download: `<svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+    };
+
     function showTcsToast(title, message, variant = "success") {
         const stack = document.getElementById("tcsToastStack");
         if (!stack) return;
-        const icons = { success: "✓", info: "ℹ", warn: "⚡", danger: "⚠" };
+        const icons = {
+            success: TCS_ICONS.checkCircle,
+            info: `<span style="color:var(--tcc-info);display:inline-flex;">${TCS_ICONS.info}</span>`,
+            warn: `<span style="color:var(--tcc-warn);display:inline-flex;">${TCS_ICONS.zap}</span>`,
+            danger: TCS_ICONS.alertTri
+        };
         const el = document.createElement("div");
         el.className = `tcs-toast toast-${variant}`;
         el.innerHTML = `
-            <span class="tcs-toast-icon">${icons[variant] || "✓"}</span>
+            <span class="tcs-toast-icon">${icons[variant] || TCS_ICONS.checkCircle}</span>
             <div class="tcs-toast-body">
                 <strong>${escapeHtml(title)}</strong>
                 ${message ? `<span>${escapeHtml(message)}</span>` : ""}
@@ -2146,14 +2167,14 @@ document.addEventListener("DOMContentLoaded", () => {
             ? (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : "")
             : (canManage
                 ? `<div class="tcc-ch-actions" onclick="event.stopPropagation()">
-                       <button type="button" class="tcc-ch-mini-btn edit-ch" title="Uredi kanal / dodijeli grupi">✎</button>
-                       <button type="button" class="tcc-ch-mini-btn del del-ch" title="Obriši kanal">✕</button>
+                       <button type="button" class="tcc-ch-mini-btn edit-ch" title="Uredi kanal / dodijeli grupi">${TCS_ICONS.edit}</button>
+                       <button type="button" class="tcc-ch-mini-btn del del-ch" title="Obriši kanal">${TCS_ICONS.close}</button>
                    </div>`
                 : (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : ""));
 
         row.innerHTML = `
             <div class="tcc-nav-row-left">
-                <span>${ch.isPrivate ? "🔒" : "#"}</span>
+                <span class="tcc-nav-row-ico ${ch.isPrivate ? "is-private" : ""}">${ch.isPrivate ? TCS_ICONS.lock : TCS_ICONS.hash}</span>
                 <span class="tcc-nav-row-name">${escapeHtml(ch.name)}</span>
                 ${ch.isPrivate ? `<span class="tcc-lock-tag">PRIVATE</span>` : ""}
             </div>
@@ -2333,16 +2354,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const groupActionsHtml = canManageGroups
                 ? `<div class="tcc-ch-group-actions" onclick="event.stopPropagation()">
-                       <button type="button" class="tcc-ch-mini-btn add-ch-to-grp" title="Novi kanal u ovoj grupi">+</button>
-                       <button type="button" class="tcc-ch-mini-btn edit-grp" title="Uredi grupu i dodijeli kanale">✎</button>
-                       <button type="button" class="tcc-ch-mini-btn del del-grp" title="Obriši grupu (kanali ostaju)">✕</button>
+                       <button type="button" class="tcc-ch-mini-btn add-ch-to-grp" title="Novi kanal u ovoj grupi">${TCS_ICONS.plus}</button>
+                       <button type="button" class="tcc-ch-mini-btn edit-grp" title="Uredi grupu i dodijeli kanale">${TCS_ICONS.edit}</button>
+                       <button type="button" class="tcc-ch-mini-btn del del-grp" title="Obriši grupu (kanali ostaju)">${TCS_ICONS.close}</button>
                    </div>`
                 : "";
 
             header.innerHTML = `
                 <div class="tcc-ch-group-left">
-                    <span class="tcc-ch-group-chevron">${isCollapsed ? "▸" : "▾"}</span>
-                    <span>📁</span>
+                    <span class="tcc-ch-group-chevron">${isCollapsed ? TCS_ICONS.chevRight : TCS_ICONS.chevDown}</span>
+                    ${TCS_ICONS.folder}
                     <span class="tcc-ch-group-title">${escapeHtml(grp.name)}</span>
                     <span class="tcc-ch-group-count">${grpAllChannels.length}</span>
                 </div>
@@ -2538,7 +2559,7 @@ document.addEventListener("DOMContentLoaded", () => {
                            <strong>${escapeHtml(m.file.name)}</strong>
                            <span>${escapeHtml(m.file.sizeLabel)}</span>
                        </div>
-                       <a class="tcc-att-dl" href="${escapeHtml(m.file.url)}" download="${escapeHtml(m.file.name)}">⬇ Preuzmi</a>
+                       <a class="tcc-att-dl" href="${escapeHtml(m.file.url)}" download="${escapeHtml(m.file.name)}" style="display:inline-flex;align-items:center;gap:4px;">${TCS_ICONS.download} Preuzmi</a>
                    </div>`
                 : "";
 
@@ -2820,7 +2841,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const iAcked = Boolean(myKey && ackedKeys.has(myKey));
 
             const prio = order.priority || "operativno";
-            const prioLabel = prio === "hitno" ? "⚡ HITNO" : (prio === "info" ? "ℹ INFO" : "● OPERATIVNO");
+            const prioLabel = prio === "hitno"
+                ? `${TCS_ICONS.zap} <span>HITNO</span>`
+                : (prio === "info" ? `${TCS_ICONS.info} <span>INFO</span>` : `<span>● OPERATIVNO</span>`);
 
             const statusSummary = acks.length > 0
                 ? `Upoznati sa zapovijedi (<strong>${acks.length}</strong>):`
@@ -2963,7 +2986,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="tcc-sitrep-head">
                     <div class="tcc-sitrep-badges">
                         <span class="tcc-sitrep-dir-pill ${isOwn ? "sent" : ""}">${isOwn ? "POSLANO" : "PRIMLJENO"}</span>
-                        <span class="tcc-sitrep-target-pill">🔒 ${escapeHtml(s.targetLabel || "Privatno")}</span>
+                        <span class="tcc-sitrep-target-pill">${TCS_ICONS.lock} <span>${escapeHtml(s.targetLabel || "Privatno")}</span></span>
                         <strong style="font-size:0.8rem;">${escapeHtml(s.author || "")}${s.authorUnit ? ` (${escapeHtml(s.authorUnit)})` : ""}</strong>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
