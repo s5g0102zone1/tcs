@@ -51,7 +51,12 @@
       "requestedExecutionLevel": "requireAdministrator",
       "artifactName": "TCS-Klijent-Setup-${version}.${ext}",
       "files": [
-        "!build/icon.png"
+        "main.js",
+        "preload.js",
+        "public/**/*",
+        "build/icon.ico",
+        "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
+        "!dist/**/*"
       ]
     },
     "nsis": {

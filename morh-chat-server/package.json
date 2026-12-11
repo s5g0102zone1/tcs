@@ -59,9 +59,16 @@
       "requestedExecutionLevel": "requireAdministrator",
       "artifactName": "TCS-Server-Setup-${version}.${ext}",
       "files": [
+        "main.js",
+        "preload.js",
+        "server-ui.html",
+        "server/**/*",
+        "assets/**/*",
+        "build/icon.ico",
         "!node_modules/ldapts/**/*",
         "!node_modules/asn1/**/*",
-        "!build/icon.png"
+        "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
+        "!dist/**/*"
       ]
     },
     "nsis": {
