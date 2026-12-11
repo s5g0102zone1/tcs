@@ -34,7 +34,7 @@ $bmp = New-Object System.Drawing.Bitmap($width, $height, [System.Drawing.Imaging
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$g.TextRenderingHint = [System.Drawing.TextRenderingHint]::AntiAliasGridFit
+$g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
 
 $bgRect = New-Object System.Drawing.Rectangle(0, 0, $width, $height)
 $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(9, 13, 10))
