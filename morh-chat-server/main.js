@@ -73,6 +73,9 @@ process.on("SIGTERM", () => {
 });
 
 function loadEnvIfPresent() {
+    if (process.platform !== "linux" && process.env.TCS_ENABLE_LDAP !== "true") {
+        return;
+    }
     const candidates = [
         process.env.TCS_CONFIG_FILE ? String(process.env.TCS_CONFIG_FILE).trim() : null,
         path.join(app.getPath("userData"), "login.env"),

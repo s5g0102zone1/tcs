@@ -94,14 +94,23 @@ function loadDotEnvFile(forceOverride = false) {
     return envPath;
 }
 
-let activeEnvFilePath = loadDotEnvFile(false);
+let activeEnvFilePath = null;
+
+function isLdapSupportedPlatform() {
+    return process.platform === "linux" || process.env.TCS_ENABLE_LDAP === "true";
+}
+
+if (isLdapSupportedPlatform()) {
+    activeEnvFilePath = loadDotEnvFile(false);
+}
 
 let activeServerInfo = null;
 let activeEmitLogFn = null;
 
 function readAuthConfigFromEnv() {
+    const ldapSupported = isLdapSupportedPlatform();
     const modeRaw = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
-    const authMode = modeRaw === "ldap" ? "ldap" : "local";
+    const authMode = (ldapSupported && modeRaw === "ldap") ? "ldap" : "local";
     const dirRaw = String(process.env.AD_DIRECTORY_TYPE || "samba").trim().toLowerCase();
     const directoryType = dirRaw === "openldap" ? "openldap" : "samba";
 
@@ -545,10 +554,12 @@ function authenticateLocal(password) {
 }
 
 function getAuthConfig() {
+    const ldapSupported = isLdapSupportedPlatform();
     return {
-        authMode: authConfig.authMode,
+        ldapSupported,
+        authMode: ldapSupported ? authConfig.authMode : "local",
         directoryType: authConfig.directoryType,
-        ldapReady: Boolean(Client),
+        ldapReady: ldapSupported && Boolean(Client),
         configPath: activeEnvFilePath || resolveWritableEnvPath(),
         writableConfigPath: resolveWritableEnvPath(),
         localAdminPassword: authConfig.localAdminPassword,
@@ -601,6 +612,9 @@ function serializeLoginEnv(cfg) {
 }
 
 function saveAuthConfig(payload = {}) {
+    if (!isLdapSupportedPlatform()) {
+        return { ok: false, error: "LDAP/Samba autentikacija je dostupna isključivo u Linux verziji." };
+    }
     const merged = {
         ...getAuthConfig(),
         ...(payload && typeof payload === "object" ? payload : {})
@@ -649,6 +663,9 @@ function saveAuthConfig(payload = {}) {
 }
 
 async function testLdapConnection(candidate = {}) {
+    if (!isLdapSupportedPlatform()) {
+        return { ok: false, error: "LDAP/Samba autentikacija je dostupna isključivo u Linux verziji." };
+    }
     if (!Client) {
         return { ok: false, error: "Paket 'ldapts' nije instaliran." };
     }
@@ -1097,8 +1114,9 @@ function startServer(onLog, port = 3000) {
             lanIp,
             port,
             hostname,
-            authMode: authConfig.authMode,
-            directoryType: authConfig.directoryType,
+            ldapSupported: isLdapSupportedPlatform(),
+            authMode: isLdapSupportedPlatform() ? authConfig.authMode : "local",
+            directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null,
             snapshotsCount,
             uploadsCount,
             ordersCount: orders.length,
@@ -2616,8 +2634,9 @@ function startServer(onLog, port = 3000) {
         hostname,
         startedAt,
         storageRoot: STORAGE_ROOT,
-        authMode: authConfig.authMode,
-        directoryType: authConfig.directoryType
+        ldapSupported: isLdapSupportedPlatform(),
+        authMode: isLdapSupportedPlatform() ? authConfig.authMode : "local",
+        directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null
     };
     return activeServerInfo;
 }

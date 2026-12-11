@@ -1005,6 +1005,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const isLinuxClient = Boolean(
+        (typeof window !== "undefined" && window.tcsDesktop && window.tcsDesktop.platform === "linux") ||
+        (typeof navigator !== "undefined" && /linux/i.test(navigator.platform || navigator.userAgent || ""))
+    );
+    const toggleAdUserBtnEl = document.getElementById("toggleAdUserBtn");
+    if (toggleAdUserBtnEl) {
+        toggleAdUserBtnEl.style.display = isLinuxClient ? "" : "none";
+    }
+
     let detectedServerAuthMode = "local";
     let detectedServerDirType = "samba";
     let manualAdUserVisible = false;
@@ -1020,7 +1029,7 @@ document.addEventListener("DOMContentLoaded", () => {
         detectedServerAuthMode = mode === "ldap" ? "ldap" : "local";
         detectedServerDirType = dirType === "openldap" ? "openldap" : "samba";
 
-        const showAdField = detectedServerAuthMode === "ldap" || manualAdUserVisible || Boolean((adInputEl?.value || "").trim());
+        const showAdField = detectedServerAuthMode === "ldap" || (isLinuxClient && (manualAdUserVisible || Boolean((adInputEl?.value || "").trim())));
         if (adGroupEl) {
             adGroupEl.style.display = showAdField ? "" : "none";
         }
@@ -1032,7 +1041,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
         if (badgeEl) {
-            if (!serverOnline) {
+            if (!serverOnline || (!isLinuxClient && detectedServerAuthMode !== "ldap")) {
                 badgeEl.style.display = "none";
             } else {
                 const label = detectedServerAuthMode === "ldap"

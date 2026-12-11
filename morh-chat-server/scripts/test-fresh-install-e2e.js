@@ -8,9 +8,10 @@ const net = require("net");
 const os = require("os");
 const path = require("path");
 
-// Isolate into a brand-new temporary directory simulating a fresh Windows/Linux machine
+// Isolate into a brand-new temporary directory simulating a fresh Linux machine with LDAP/Samba enabled
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tcs-fresh-e2e-"));
 process.env.TCS_DATA_DIR = tmpRoot;
+process.env.TCS_ENABLE_LDAP = "true";
 process.env.AUTH_MODE = "local";
 process.env.LOCAL_ADMIN_PASSWORD = "ADMIN2026";
 process.env.LOCAL_COMMANDER_PASSWORD = "ZAPOVJEDNIK2026";

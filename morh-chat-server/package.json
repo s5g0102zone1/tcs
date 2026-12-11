@@ -42,24 +42,6 @@
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
     ],
-    "extraResources": [
-      {
-        "from": "login.env",
-        "to": "login.env"
-      },
-      {
-        "from": "login.env.example",
-        "to": "login.env.example"
-      },
-      {
-        "from": "build/icon.png",
-        "to": "icon.png"
-      },
-      {
-        "from": "README-LINUX.md",
-        "to": "README-LINUX.md"
-      }
-    ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -75,7 +57,12 @@
       ],
       "icon": "build/icon.ico",
       "requestedExecutionLevel": "requireAdministrator",
-      "artifactName": "TCS-Server-Setup-${version}.${ext}"
+      "artifactName": "TCS-Server-Setup-${version}.${ext}",
+      "files": [
+        "!node_modules/ldapts/**/*",
+        "!node_modules/asn1/**/*",
+        "!build/icon.png"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -106,6 +93,24 @@
         }
       ],
       "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "login.env",
+          "to": "login.env"
+        },
+        {
+          "from": "login.env.example",
+          "to": "login.env.example"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        },
+        {
+          "from": "README-LINUX.md",
+          "to": "README-LINUX.md"
+        }
+      ],
       "category": "Network",
       "maintainer": "Tactical Chat System",
       "synopsis": "Tactical Chat System (TCS) LAN Server with Samba AD & OpenLDAP",

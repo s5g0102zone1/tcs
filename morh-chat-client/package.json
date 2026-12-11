@@ -34,12 +34,6 @@
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
     ],
-    "extraResources": [
-      {
-        "from": "build/icon.png",
-        "to": "icon.png"
-      }
-    ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -55,7 +49,10 @@
       ],
       "icon": "build/icon.ico",
       "requestedExecutionLevel": "requireAdministrator",
-      "artifactName": "TCS-Klijent-Setup-${version}.${ext}"
+      "artifactName": "TCS-Klijent-Setup-${version}.${ext}",
+      "files": [
+        "!build/icon.png"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -86,6 +83,12 @@
         }
       ],
       "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
       "category": "Network",
       "maintainer": "Tactical Chat System",
       "synopsis": "Tactical Chat System (TCS) LAN Client",

@@ -15,6 +15,7 @@ const ALLOWED_RECEIVE_CHANNELS = new Set([
 ]);
 
 contextBridge.exposeInMainWorld("tcsServerDesktop", {
+    platform: process.platform,
     invoke(channel, ...args) {
         if (!ALLOWED_INVOKE_CHANNELS.has(channel)) {
             return Promise.reject(new Error(`Unauthorized IPC channel: ${channel}`));

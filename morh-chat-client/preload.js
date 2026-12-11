@@ -28,6 +28,7 @@ const ALLOWED_RECEIVE_CHANNELS = new Set([
 ]);
 
 contextBridge.exposeInMainWorld("tcsDesktop", {
+    platform: process.platform,
     send(channel, ...args) {
         if (!ALLOWED_SEND_CHANNELS.has(channel)) return;
         ipcRenderer.send(channel, ...args);
