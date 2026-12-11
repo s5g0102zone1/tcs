@@ -37,3 +37,7 @@
 [16:48:58] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
 [16:49:31] [ODJAVA] Pozornik Silvio Gajdek (1mbt) odspojen iz mreže.
 [16:50:00] [SISTEM] Sigurno zaustavljanje poslužitelja — završni backup spremljen.
+[19:16:58] [SISTEM] Glavni poslužitelj aktivan na https://192.168.100.23:3000 (S5G0102ZONE) [TLS/HTTPS • AUTH=LOCAL]
+[19:16:58] [SIGURNOST] LAN TLS certifikat aktivan (SHA-256: 8D:13:98:0D:42:38:18:99:56:3C...)
+[19:17:15] [MREŽA] Novi klijent spojen s IP adrese 127.0.0.1 (ID: HBWxSuweKpkYsklXAAAA)
+[19:17:15] [PRIJAVA] Pozornik Silvio Gajdek (1mbt) [ADMINISTRATOR] prijavljen (LOCAL, IP: 127.0.0.1).
