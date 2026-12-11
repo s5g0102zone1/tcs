@@ -3,7 +3,7 @@
 Automatski sortirani instalacijski paketi za **Windows** i **Linux** (s ugradenom Samba AD / OpenLDAP podrskom).
 
 ## Windows Klijent (`builds/client/`)
-- `TCS-Klijent-Setup-2.26.0.exe` - **84,44 MB** (SHA-256: `2EB969FC67DB7CBFDFC775EF77FAD6A8C6E53922C65B4312A3350CEF11572523`)
+- *(nema izradenog instalera)*
 
 ## Windows Posluzitelj (`builds/server/`)
 - `TCS-Server-Setup-2.26.0.exe` - **84,59 MB** (SHA-256: `CEDD64B7BB1FE41746719C6EC6D7C937EE27B754D46BDDF7EA64513BEC14C97B`)
