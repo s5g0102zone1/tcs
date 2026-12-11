@@ -947,6 +947,12 @@
                 }
                 const isDarkNow = document.body.classList.contains("srv-dark");
                 themeText.textContent = isDarkNow ? dict["srv.lightTheme"] : dict["srv.darkTheme"];
+                const verEl = document.querySelector(".srv-version");
+                if (verEl) {
+                    verEl.textContent = srvLang === "en"
+                        ? verEl.textContent.replace("TCS Poslužitelj", "TCS Server")
+                        : verEl.textContent.replace("TCS Server", "TCS Poslužitelj");
+                }
             }
 
             function applyTheme(isDark) {

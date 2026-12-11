@@ -479,13 +479,20 @@
         ["⛶ Puni zaslon", "⛶ Fullscreen"],
         ["⤢ Izađi (F11)", "⤢ Exit (F11)"],
         ["Otvoreno u prozoru", "Open in window"],
-        ["Fokusiraj prozor", "Focus window"]
+        ["Fokusiraj prozor", "Focus window"],
+        ["Nema poruka u kanalu", "No messages in channel"],
+        ["📍 Skok na lokaciju...", "📍 Jump to location..."],
+        ["automatski prikazuje zone", "automatically displays zones"],
+        ["i metričke kvadrate (100 km → 10 km → 1 km → 100 m).", "and metric grid squares (100 km → 10 km → 1 km → 100 m)."]
     ]);
 
     const DYNAMIC_REGEX_RULES = [
         [/^(\d+)\s+oznaka$/i, "$1 markers"],
         [/^AKTIVNE OZNAKE \((\d+)\)$/i, "ACTIVE MARKERS ($1)"],
         [/^KORISNICI U MREŽI \((\d+)\)$/i, "ONLINE USERS ($1)"],
+        [/^TCS • AKTIVNI KANAL:\s*GLAVNI OPERATIVNI KANAL$/i, "TCS • ACTIVE CHANNEL: MAIN OPERATIONAL CHANNEL"],
+        [/^TCS • AKTIVNI KANAL:\s*(.+)$/i, "TCS • ACTIVE CHANNEL: $1"],
+        [/^TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL.*$/i, "TACTICAL CHAT SYSTEM • SHARED CHANNEL • AES-256-GCM"],
         [/^Upućeno:\s*Svi operateri$/i, "To: All operators"],
         [/^Upućeno:\s*(.+)$/i, "To: $1"],
         [/^Upoznati sa zapovijedi \((\d+)\):$/i, "Acknowledged ($1):"],

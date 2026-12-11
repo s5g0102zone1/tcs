@@ -2173,10 +2173,11 @@ document.addEventListener("DOMContentLoaded", () => {
                    </div>`
                 : (ch.unread > 0 ? `<span class="tcc-row-pill">${ch.unread}</span>` : ""));
 
+        const displayChName = ch.isDefault && window.TCS_I18N ? window.TCS_I18N.t("nav.mainChannel") : ch.name;
         row.innerHTML = `
             <div class="tcc-nav-row-left">
                 <span class="tcc-nav-row-ico ${ch.isPrivate ? "is-private" : ""}">${ch.isPrivate ? TCS_ICONS.lock : TCS_ICONS.hash}</span>
-                <span class="tcc-nav-row-name">${escapeHtml(ch.name)}</span>
+                <span class="tcc-nav-row-name">${escapeHtml(displayChName)}</span>
                 ${ch.isPrivate ? `<span class="tcc-lock-tag">PRIVATE</span>` : ""}
             </div>
             ${actionsHtml}
