@@ -1,12 +1,27 @@
 !macro customInstall
   SetShellVarContext current
   IfFileExists "$APPDATA\tactical-chat-system-client\*.*" 0 doneCleanCheck
-    MessageBox MB_YESNO|MB_ICONQUESTION "Pronadeni su stari podaci prethodne instalacije TCS Klijenta (spremljena prijava i postavke).$\r$\n$\r$\nZelite li ih obrisati za potpuno cistu (frisku) instalaciju?" IDNO doneCleanCheck
+    StrCmp $LANGUAGE "1033" askEnglish
+      MessageBox MB_YESNO|MB_ICONQUESTION "Pronadeni su stari podaci prethodne instalacije TCS Klijenta (spremljena prijava i postavke).$\r$\n$\r$\nZelite li ih obrisati za potpuno cistu (frisku) instalaciju?" IDNO doneCleanCheck
+      Goto doWipe
+    askEnglish:
+      MessageBox MB_YESNO|MB_ICONQUESTION "Previous TCS Client installation data was found (saved login and settings).$\r$\n$\r$\nDo you want to delete it for a completely clean (fresh) installation?" IDNO doneCleanCheck
+    doWipe:
     nsExec::ExecToLog 'taskkill /F /IM "Tactical Chat System - Klijent.exe"'
     RMDir /r "$APPDATA\tactical-chat-system-client"
     RMDir /r "$LOCALAPPDATA\tactical-chat-system-client"
     nsExec::ExecToLog 'cmd.exe /C for /D %U in ("C:\Users\*") do (if exist "%U\AppData\Roaming\tactical-chat-system-client" rmdir /S /Q "%U\AppData\Roaming\tactical-chat-system-client" & if exist "%U\AppData\Local\tactical-chat-system-client" rmdir /S /Q "%U\AppData\Local\tactical-chat-system-client")'
   doneCleanCheck:
+
+  ; Save chosen installer language so first app launch starts in that language
+  FileOpen $9 "$INSTDIR\resources\default-lang.txt" w
+  StrCmp $LANGUAGE "1033" writeEn
+    FileWrite $9 "hr"
+    Goto doneLangWrite
+  writeEn:
+    FileWrite $9 "en"
+  doneLangWrite:
+  FileClose $9
 !macroend
 
 !macro customUnInstall

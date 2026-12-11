@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "author": "Tactical Chat System",
   "main": "main.js",
@@ -69,6 +69,11 @@
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/installerSidebar.bmp",
       "deleteAppDataOnUninstall": true,
+      "installerLanguages": [
+        "hr_HR",
+        "en_US"
+      ],
+      "displayLanguageSelector": true,
       "include": "build/installer.nsh"
     },
     "linux": {
