@@ -2,12 +2,13 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 const ALLOWED_INVOKE_CHANNELS = new Set([
     "get-server-info",
+    "start-server-service",
+    "stop-server-service",
     "get-log-history",
     "trigger-manual-backup",
     "reset-all-server-data",
     "get-auth-config",
     "save-auth-config",
-    "save-local-auth-config",
     "test-ldap-connection",
     "kick-connected-user",
     "open-data-folder",
@@ -16,7 +17,8 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
 ]);
 
 const ALLOWED_RECEIVE_CHANNELS = new Set([
-    "server-log"
+    "server-log",
+    "server-state-changed"
 ]);
 
 contextBridge.exposeInMainWorld("tcsServerDesktop", {

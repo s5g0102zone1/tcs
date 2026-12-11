@@ -2792,7 +2792,11 @@ function startServer(onLog, port = 3000) {
         } catch (_) {}
         try {
             server.close();
+            if (typeof server.closeAllConnections === "function") {
+                server.closeAllConnections();
+            }
         } catch (_) {}
+        connectedUsers.clear();
         activeServerInfo = null;
         activeShutdownFn = null;
         activeEmergencySaveFn = null;
@@ -2832,6 +2836,7 @@ function startServer(onLog, port = 3000) {
     });
 
     activeServerInfo = {
+        running: true,
         ip: lanIp,
         port,
         hostname,
@@ -2847,6 +2852,44 @@ function startServer(onLog, port = 3000) {
         directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null
     };
     return activeServerInfo;
+}
+
+function getStandbyInfo(port = 3000) {
+    ensureStorageDirs();
+    const disableTls = String(process.env.TCS_DISABLE_TLS || "").trim().toLowerCase() === "true" ||
+        String(process.env.TCS_TLS || "").trim().toLowerCase() === "false";
+    let snapshotsCount = 0;
+    try {
+        if (fs.existsSync(BACKUPS_DIR)) {
+            snapshotsCount = fs.readdirSync(BACKUPS_DIR).filter((f) => f.startsWith("snapshot-")).length;
+        }
+    } catch (_) {}
+    let tlsFingerprint = "";
+    try {
+        const certFile = path.join(STORAGE_ROOT, "certs", "server.crt");
+        if (!disableTls && fs.existsSync(certFile)) {
+            tlsFingerprint = computeCertFingerprint(fs.readFileSync(certFile, "utf8"));
+        }
+    } catch (_) {}
+    return {
+        running: Boolean(activeServerInfo),
+        ip: getLocalLanIp(),
+        port: Number(port) || 3000,
+        hostname: os.hostname(),
+        protocol: disableTls ? "http" : "https",
+        tls: !disableTls,
+        tlsFingerprint,
+        startedAt: activeServerInfo ? activeServerInfo.startedAt : null,
+        storageRoot: STORAGE_ROOT,
+        snapshotsCount,
+        ldapSupported: isLdapSupportedPlatform(),
+        authMode: isLdapSupportedPlatform() ? authConfig.authMode : "local",
+        directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null
+    };
+}
+
+function isServerRunning() {
+    return Boolean(activeServerInfo);
 }
 
 function shutdownServer() {
@@ -2911,6 +2954,8 @@ module.exports = {
     resetAllData,
     kickUserById,
     getOnlineCount,
+    getStandbyInfo,
+    isServerRunning,
     getLocalLanIp,
     getAuthConfig,
     saveAuthConfig,

@@ -8,6 +8,7 @@ let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 let currentUiLang = "hr";
+let activePort = 3000;
 let serverInfo = null;
 let serverModule = null;
 const logBuffer = [];
@@ -106,6 +107,72 @@ function loadEnvIfPresent() {
     }
 }
 
+function pushServerStateToUi() {
+    const info = getCurrentServerInfo();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("server-state-changed", info);
+    }
+    return info;
+}
+
+function getCurrentServerInfo() {
+    if (serverModule && typeof serverModule.isServerRunning === "function" && serverModule.isServerRunning() && serverInfo) {
+        return { ...serverInfo, running: true };
+    }
+    if (serverModule && typeof serverModule.getStandbyInfo === "function") {
+        return serverModule.getStandbyInfo(activePort);
+    }
+    return {
+        running: false,
+        ip: "127.0.0.1",
+        port: activePort,
+        hostname: "LOCALHOST",
+        protocol: "https",
+        tls: true,
+        tlsFingerprint: "",
+        startedAt: null,
+        storageRoot: "",
+        snapshotsCount: 0,
+        ldapSupported: process.platform === "linux" || process.env.TCS_ENABLE_LDAP === "true",
+        authMode: "local",
+        directoryType: null
+    };
+}
+
+function startServerService(requestedPort = 3000) {
+    if (!serverModule) {
+        return { ok: false, error: "Server modul nije učitan." };
+    }
+    if (typeof serverModule.isServerRunning === "function" && serverModule.isServerRunning()) {
+        return { ok: true, info: getCurrentServerInfo() };
+    }
+    const parsedPort = Number.parseInt(requestedPort, 10);
+    activePort = (Number.isInteger(parsedPort) && parsedPort >= 1024 && parsedPort <= 65535) ? parsedPort : 3000;
+    try {
+        serverInfo = serverModule.startServer((entry) => {
+            logBuffer.push(entry);
+            if (logBuffer.length > 500) logBuffer.shift();
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send("server-log", entry);
+            }
+        }, activePort);
+        const info = pushServerStateToUi();
+        return { ok: true, info };
+    } catch (err) {
+        appendStartupError("startServer", err);
+        return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+}
+
+function stopServerService() {
+    if (serverModule && typeof serverModule.shutdownServer === "function") {
+        serverModule.shutdownServer();
+    }
+    serverInfo = null;
+    const info = pushServerStateToUi();
+    return { ok: true, info };
+}
+
 function createTray() {
     if (tray) return;
     try {
@@ -128,12 +195,26 @@ function createTray() {
 
         const rebuildTrayMenu = () => {
             const isEn = currentUiLang === "en";
-            const addr = serverInfo ? `${serverInfo.protocol || "https"}://${serverInfo.ip || "127.0.0.1"}:${serverInfo.port || 3000}` : "https://127.0.0.1:3000";
-            const online = serverModule && typeof serverModule.getOnlineCount === "function" ? serverModule.getOnlineCount() : 0;
+            const cur = getCurrentServerInfo();
+            const running = Boolean(cur.running);
+            const addr = `${cur.protocol || "https"}://${cur.ip || "127.0.0.1"}:${cur.port || 3000}`;
+            const online = running && serverModule && typeof serverModule.getOnlineCount === "function" ? serverModule.getOnlineCount() : 0;
+            const statusText = running
+                ? (isEn ? `TCS Server RUNNING (${online} online)` : `TCS Poslužitelj AKTIVAN (${online} online)`)
+                : (isEn ? "TCS Server STANDBY (Stopped)" : "TCS Poslužitelj u PRIPRAVNOSTI");
             const ctxMenu = Menu.buildFromTemplate([
-                { label: isEn ? `TCS Server (${online} online)` : `TCS Poslužitelj (${online} online)`, enabled: false },
+                { label: statusText, enabled: false },
                 { type: "separator" },
                 { label: isEn ? "Open Server Window" : "Otvori prozor poslužitelja", click: showMainWindow },
+                running
+                    ? {
+                        label: isEn ? "Stop Server" : "Zaustavi poslužitelj",
+                        click: () => stopServerService()
+                    }
+                    : {
+                        label: isEn ? "Start Server" : "Pokreni poslužitelj",
+                        click: () => startServerService(activePort)
+                    },
                 {
                     label: isEn ? `Copy LAN address (${addr})` : `Kopiraj LAN adresu (${addr})`,
                     click: () => {
@@ -142,6 +223,7 @@ function createTray() {
                 },
                 {
                     label: isEn ? "Backup now" : "Backup sada",
+                    enabled: running,
                     click: () => {
                         try {
                             if (serverModule && typeof serverModule.createManualBackup === "function") {
@@ -153,14 +235,14 @@ function createTray() {
                 {
                     label: isEn ? "Open data folder (data/)" : "Otvori mapu podataka (data/)",
                     click: () => {
-                        if (serverInfo && serverInfo.storageRoot) {
-                            shell.openPath(serverInfo.storageRoot).catch(() => {});
+                        if (cur.storageRoot) {
+                            shell.openPath(cur.storageRoot).catch(() => {});
                         }
                     }
                 },
                 { type: "separator" },
                 {
-                    label: isEn ? "Stop Server & Quit" : "Zaustavi poslužitelj i izađi",
+                    label: isEn ? "Quit Application" : "Zatvori aplikaciju",
                     click: () => {
                         isQuitting = true;
                         handleGracefulShutdown();
@@ -245,6 +327,11 @@ function createWindow() {
 
     mainWindow.on("close", (event) => {
         if (isQuitting) return;
+        const running = Boolean(serverModule && typeof serverModule.isServerRunning === "function" && serverModule.isServerRunning());
+        if (!running) {
+            isQuitting = true;
+            return;
+        }
         event.preventDefault();
         const isEn = currentUiLang === "en";
         const online = serverModule && typeof serverModule.getOnlineCount === "function"
@@ -280,7 +367,33 @@ function createWindow() {
     });
 }
 
-ipcMain.handle("get-server-info", () => serverInfo);
+ipcMain.handle("get-server-info", () => getCurrentServerInfo());
+ipcMain.handle("start-server-service", (_event, { port = 3000, lang = "hr" } = {}) => {
+    currentUiLang = lang === "en" ? "en" : "hr";
+    return startServerService(port);
+});
+ipcMain.handle("stop-server-service", async (_event, { lang = "hr" } = {}) => {
+    const isEn = lang === "en";
+    currentUiLang = isEn ? "en" : "hr";
+    const online = serverModule && typeof serverModule.getOnlineCount === "function" ? serverModule.getOnlineCount() : 0;
+    if (online > 0) {
+        const choice = await dialog.showMessageBox(mainWindow, {
+            type: "warning",
+            title: isEn ? "Stop TCS Server" : "Zaustavi TCS Poslužitelj",
+            message: isEn
+                ? `Stop server while ${online} operator${online === 1 ? " is" : "s are"} connected?`
+                : `Zaustaviti poslužitelj dok je spojeno ${online} operatera?`,
+            detail: isEn
+                ? "A final backup snapshot will be saved before disconnecting active LAN clients."
+                : "Prije odspajanja aktivnih klijenata spremit će se završni sigurnosni backup.",
+            buttons: isEn ? ["Cancel", "Stop Server"] : ["Odustani", "Zaustavi poslužitelj"],
+            defaultId: 0,
+            cancelId: 0
+        });
+        if (choice.response !== 1) return { ok: false, cancelled: true };
+    }
+    return stopServerService();
+});
 ipcMain.handle("get-log-history", () => logBuffer);
 ipcMain.handle("get-auth-config", () => {
     if (serverModule && typeof serverModule.getAuthConfig === "function") {
@@ -291,12 +404,6 @@ ipcMain.handle("get-auth-config", () => {
 ipcMain.handle("save-auth-config", (_event, payload) => {
     if (serverModule && typeof serverModule.saveAuthConfig === "function") {
         return serverModule.saveAuthConfig(payload);
-    }
-    return { ok: false, error: "Server module not ready." };
-});
-ipcMain.handle("save-local-auth-config", (_event, payload) => {
-    if (serverModule && typeof serverModule.saveLocalAuthConfig === "function") {
-        return serverModule.saveLocalAuthConfig(payload);
     }
     return { ok: false, error: "Server module not ready." };
 });
@@ -331,11 +438,12 @@ ipcMain.handle("kick-connected-user", async (_event, { userId, displayName, lang
 });
 
 ipcMain.handle("open-data-folder", async () => {
-    if (serverInfo && serverInfo.storageRoot) {
+    const cur = getCurrentServerInfo();
+    if (cur && cur.storageRoot) {
         try {
-            fs.mkdirSync(serverInfo.storageRoot, { recursive: true });
-            const errStr = await shell.openPath(serverInfo.storageRoot);
-            return { ok: !errStr, path: serverInfo.storageRoot, error: errStr || null };
+            fs.mkdirSync(cur.storageRoot, { recursive: true });
+            const errStr = await shell.openPath(cur.storageRoot);
+            return { ok: !errStr, path: cur.storageRoot, error: errStr || null };
         } catch (err) {
             return { ok: false, error: String(err && err.message ? err.message : err) };
         }
@@ -414,18 +522,12 @@ if (gotSingleInstanceLock) {
 
         try {
             serverModule = require("./server/server");
-            serverInfo = serverModule.startServer((entry) => {
-                logBuffer.push(entry);
-                if (logBuffer.length > 500) logBuffer.shift();
-                if (mainWindow && !mainWindow.isDestroyed()) {
-                    mainWindow.webContents.send("server-log", entry);
-                }
-            }, 3000);
+            // Server starts in STANDBY mode — admin activates it via the Start CTA button in GUI.
         } catch (err) {
-            appendStartupError("startServer", err);
+            appendStartupError("loadServerModule", err);
             dialog.showErrorBox(
-                "TCS Poslužitelj — Greška pri pokretanju",
-                `Poslužitelj nije uspio pokrenuti pozadinski servis:\n${err && err.message ? err.message : String(err)}`
+                "TCS Poslužitelj — Greška pri učitavanju",
+                `Poslužitelj nije uspio učitati pozadinski modul:\n${err && err.message ? err.message : String(err)}`
             );
         }
 
