@@ -109,7 +109,7 @@ $goldBrush  = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromA
 $whiteBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
 $mutedBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 232, 224))
 
-$kickerFont = New-Object System.Drawing.Font("Segoe UI", 5.6, [System.Drawing.FontStyle]::Bold)
+$kickerFont = New-Object System.Drawing.Font("Segoe UI", 5.1, [System.Drawing.FontStyle]::Bold)
 $brandFont  = New-Object System.Drawing.Font("Segoe UI", 7.0, [System.Drawing.FontStyle]::Bold)
 $heroFont   = New-Object System.Drawing.Font("Segoe UI", 16.0, [System.Drawing.FontStyle]::Bold)
 $descFont   = New-Object System.Drawing.Font("Segoe UI", 7.4, [System.Drawing.FontStyle]::Regular)
@@ -117,23 +117,25 @@ $footerFont = New-Object System.Drawing.Font("Segoe UI", 6.5, [System.Drawing.Fo
 
 if ($Lang -eq "en") {
     if ($Mode -eq "server") {
-        $kickerText = "OPERATIONAL SYSTEM $bullet SERVER"
+        $kickerText = "OPERATIONAL $bullet SERVER"
         $descText   = "Central LAN server for secure tactical coordination, channel management, client monitoring, and crash-safe backups."
     } else {
-        $kickerText = "OPERATIONAL SYSTEM $bullet CLIENT"
+        $kickerText = "OPERATIONAL $bullet CLIENT"
         $descText   = "Closed LAN communications system for secure tactical coordination, operational channels, private messages, and files."
     }
 } else {
     if ($Mode -eq "server") {
-        $kickerText = "OPERATIVNI SUSTAV $bullet SERVER"
+        $kickerText = "OPERATIVNI $bullet SERVER"
         $descText   = "Centralni LAN poslu${zz}itelj za sigurnu takti${cc}ku koordinaciju, upravljanje kanalima, nadzor klijenata i arhiviranje."
     } else {
-        $kickerText = "OPERATIVNI SUSTAV $bullet KLIJENT"
+        $kickerText = "OPERATIVNI $bullet KLIJENT"
         $descText   = "Zatvoreni LAN komunikacijski sustav za sigurnu takti${cc}ku koordinaciju, kanale, privatne poruke i datoteke."
     }
 }
 
-$g.DrawString($kickerText, $kickerFont, $goldBrush, (New-Object System.Drawing.RectangleF(49, 16, 110, 14)))
+$noWrapFmt = New-Object System.Drawing.StringFormat
+$noWrapFmt.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
+$g.DrawString($kickerText, $kickerFont, $goldBrush, (New-Object System.Drawing.RectangleF(49, 15, 112, 13)), $noWrapFmt)
 $g.DrawString("TACTICAL CHAT SYSTEM", $brandFont, $whiteBrush, (New-Object System.Drawing.RectangleF(49, 28, 110, 24)))
 
 $g.DrawString("TACTICAL", $heroFont, $whiteBrush, (New-Object System.Drawing.RectangleF(10, 112, 146, 26)))
