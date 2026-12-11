@@ -842,11 +842,131 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function applyAnimationsPreference(enabled) {
+        const isEnabled = enabled !== false;
+        document.body.classList.toggle("tcc-no-anim", !isEnabled);
+        try {
+            localStorage.setItem("tcsAnimations", isEnabled ? "true" : "false");
+        } catch (_) {}
+        const optEl = document.getElementById("optAnimations");
+        if (optEl) optEl.checked = isEnabled;
+    }
+
+    try {
+        applyAnimationsPreference(localStorage.getItem("tcsAnimations") !== "false");
+    } catch (_) {}
+
+    function showTcsToast(title, message, variant = "success") {
+        const stack = document.getElementById("tcsToastStack");
+        if (!stack) return;
+        const icons = { success: "✓", info: "ℹ", warn: "⚡", danger: "⚠" };
+        const el = document.createElement("div");
+        el.className = `tcs-toast toast-${variant}`;
+        el.innerHTML = `
+            <span class="tcs-toast-icon">${icons[variant] || "✓"}</span>
+            <div class="tcs-toast-body">
+                <strong>${escapeHtml(title)}</strong>
+                ${message ? `<span>${escapeHtml(message)}</span>` : ""}
+            </div>
+        `;
+        stack.appendChild(el);
+        while (stack.children.length > 3) {
+            stack.firstElementChild?.remove();
+        }
+        setTimeout(() => {
+            el.classList.add("is-leaving");
+            setTimeout(() => el.remove(), 220);
+        }, 3200);
+    }
+
+    function triggerLoginShake(fieldEl = null) {
+        const target = fieldEl ? (fieldEl.closest(".pill-field-group") || fieldEl) : document.getElementById("loginForm");
+        if (!target) return;
+        target.classList.remove("tcs-shake", "tcs-field-error");
+        void target.offsetWidth;
+        target.classList.add("tcs-shake");
+        if (target.classList.contains("pill-field-group")) {
+            target.classList.add("tcs-field-error");
+            setTimeout(() => target.classList.remove("tcs-field-error"), 1400);
+        }
+        setTimeout(() => target.classList.remove("tcs-shake"), 380);
+    }
+
+    const typingPeers = new Map();
+    let localTypingStopTimer = null;
+    let lastTypingEmitAt = 0;
+
+    function getCurrentTypingTarget() {
+        if (!state.operator) return null;
+        if (state.activeDmUserId) {
+            return { isPrivateDm: true, toUserId: state.activeDmUserId, channelId: null };
+        }
+        if (state.peekMainChannel) {
+            return { isPrivateDm: false, toUserId: null, channelId: MAIN_CHANNEL_ID };
+        }
+        const joinedId = state.operator.joinedChannelId;
+        if (joinedId && state.channels[joinedId]) {
+            return { isPrivateDm: false, toUserId: null, channelId: joinedId };
+        }
+        return null;
+    }
+
+    function emitTypingState(isTyping) {
+        if (!socket || !socket.connected || !state.operator) return;
+        const target = getCurrentTypingTarget();
+        if (!target) return;
+        socket.emit("typing-status", { ...target, isTyping: Boolean(isTyping) });
+        if (!isTyping) {
+            lastTypingEmitAt = 0;
+            clearTimeout(localTypingStopTimer);
+            localTypingStopTimer = null;
+        }
+    }
+
+    function renderTypingIndicator() {
+        const bar = document.getElementById("typingIndicatorBar");
+        const txt = document.getElementById("typingIndicatorText");
+        if (!bar || !txt) return;
+        if (!state.operator) {
+            bar.classList.remove("visible");
+            return;
+        }
+        const now = Date.now();
+        const activeNames = [];
+        for (const [sid, info] of typingPeers.entries()) {
+            if (!info || now > info.expiresAt) {
+                typingPeers.delete(sid);
+                continue;
+            }
+            const matchesDm = Boolean(state.activeDmUserId && info.isPrivateDm && sid === state.activeDmUserId);
+            const activeChId = state.peekMainChannel
+                ? MAIN_CHANNEL_ID
+                : (state.operator.joinedChannelId || null);
+            const matchesCh = Boolean(!state.activeDmUserId && !info.isPrivateDm && activeChId && info.channelId === activeChId);
+            if (matchesDm || matchesCh) {
+                activeNames.push(`${info.rank || ""} ${info.name || "Operater"}`.trim());
+            }
+        }
+        if (activeNames.length === 0) {
+            bar.classList.remove("visible");
+            return;
+        }
+        txt.textContent = activeNames.length === 1
+            ? `${activeNames[0]} piše...`
+            : `${activeNames.slice(0, 2).join(", ")} pišu...`;
+        bar.classList.add("visible");
+    }
+
     function setLoginSubmitting(isBusy) {
         const btn = document.getElementById("loginBtn");
         if (btn) {
             btn.disabled = isBusy;
-            btn.style.opacity = isBusy ? "0.7" : "1";
+            btn.style.opacity = isBusy ? "0.78" : "1";
+            if (!isBusy) {
+                btn.classList.remove("is-success");
+                const lbl = btn.querySelector("span");
+                if (lbl) lbl.textContent = "PRIJAVA";
+            }
         }
     }
 
@@ -869,6 +989,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!name || !rank || !unit || !password.trim()) {
                 if (errorEl) errorEl.textContent = "Unesite ime i prezime, čin, postrojbu i lozinku.";
+                const missingEl = !name ? nameEl : (!rank ? rankEl : (!unit ? unitEl : passEl));
+                triggerLoginShake(missingEl);
+                missingEl?.focus();
                 return;
             }
 
@@ -953,6 +1076,7 @@ document.addEventListener("DOMContentLoaded", () => {
             clearTimeout(timer);
             setLoginSubmitting(false);
             if (errorEl) errorEl.textContent = message;
+            triggerLoginShake(document.getElementById("passwordInput"));
             try {
                 socket.removeAllListeners();
                 socket.disconnect();
@@ -1019,7 +1143,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             state.sessionToken = payload?.sessionToken || "";
             state.activePassword = "";
-            enterWorkspace(verifiedOp, payload);
+            const loginBtnEl = document.getElementById("loginBtn");
+            if (loginBtnEl && !document.body.classList.contains("tcc-no-anim")) {
+                loginBtnEl.classList.add("is-success");
+                const lbl = loginBtnEl.querySelector("span");
+                if (lbl) lbl.textContent = "✓ POVEZANO";
+                setTimeout(() => {
+                    loginBtnEl.classList.remove("is-success");
+                    if (lbl) lbl.textContent = "PRIJAVA";
+                    enterWorkspace(verifiedOp, payload);
+                }, 170);
+            } else {
+                enterWorkspace(verifiedOp, payload);
+            }
         });
     }
 
@@ -1489,6 +1625,9 @@ document.addEventListener("DOMContentLoaded", () => {
         state.activeDmUserId = null;
         state.peekMainChannel = false;
         state.unlockedChannels.clear();
+        typingPeers.forEach((p) => { if (p?.timer) clearTimeout(p.timer); });
+        typingPeers.clear();
+        renderTypingIndicator();
         setLoginSubmitting(false);
 
         document.getElementById("chatScreen")?.classList.remove("active");
@@ -1528,6 +1667,34 @@ document.addEventListener("DOMContentLoaded", () => {
         socket.off("channel-updated");
         socket.off("channel-deleted");
         socket.off("history-sync");
+        socket.off("typing-status");
+
+        socket.on("typing-status", (payload) => {
+            if (!payload || !payload.senderId || !state.operator) return;
+            if (payload.senderId === state.operator.id) return;
+            if (payload.clearAll || !payload.isTyping) {
+                const prev = typingPeers.get(payload.senderId);
+                if (prev?.timer) clearTimeout(prev.timer);
+                typingPeers.delete(payload.senderId);
+                renderTypingIndicator();
+                return;
+            }
+            const prev = typingPeers.get(payload.senderId);
+            if (prev?.timer) clearTimeout(prev.timer);
+            const timer = setTimeout(() => {
+                typingPeers.delete(payload.senderId);
+                renderTypingIndicator();
+            }, 3800);
+            typingPeers.set(payload.senderId, {
+                name: payload.name || "Operater",
+                rank: payload.rank || "",
+                isPrivateDm: Boolean(payload.isPrivateDm),
+                channelId: payload.channelId || null,
+                expiresAt: Date.now() + 3800,
+                timer
+            });
+            renderTypingIndicator();
+        });
 
         socket.on("permission-denied", (payload) => {
             const msg = payload?.message || "Nemate ovlasti za ovu radnju.";
@@ -1582,10 +1749,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         socket.on("orders-update", (list) => {
-            const prevLen = state.orders.length;
+            const prevIds = new Set((state.orders || []).map((o) => o.id));
             state.orders = Array.isArray(list) ? list : [];
-            if (state.orders.length > prevLen) {
+            const added = state.orders.filter((o) => o && !prevIds.has(o.id));
+            if (added.length > 0) {
                 playBeepIfEnabled();
+                const latest = added[0];
+                const isUrgent = latest.priority === "hitno";
+                showTcsToast(
+                    isUrgent ? "⚡ HITNA ZAPOVIJED" : "Nova zapovijed",
+                    latest.title || "Provjerite sekciju Zapovijedi.",
+                    isUrgent ? "danger" : "warn"
+                );
             }
             updateRailBadges();
             renderOrdersView();
@@ -1611,6 +1786,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (newIncoming.length > 0 && !viewingSitreps) {
                 state.unreadSitreps = (state.unreadSitreps || 0) + newIncoming.length;
                 playBeepIfEnabled();
+                showTcsToast(
+                    "📋 Novo SITREP izvješće",
+                    `${newIncoming[0].author || "Operater"} je poslao izvješće.`,
+                    "info"
+                );
             }
             updateRailBadges();
             renderSitrepsView();
@@ -1787,8 +1967,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     time: msg.time || nowTimeShort(),
                     own: false,
                     text: msg.text || "",
-                    file: incomingFile
+                    file: incomingFile,
+                    _isFresh: true
                 });
+                typingPeers.delete(peerId);
+                renderTypingIndicator();
 
                 if (incomingFile) {
                     registerSharedFile({
@@ -1801,6 +1984,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (state.activeDmUserId !== peerId) {
                     state.unreadDms[peerId] = (state.unreadDms[peerId] || 0) + 1;
+                    showTcsToast(
+                        `Privatna poruka • ${msg.rank || ""} ${msg.name || "Operater"}`.trim(),
+                        String(msg.text || "").slice(0, 70),
+                        "info"
+                    );
                 }
 
                 playBeepIfEnabled();
@@ -1821,8 +2009,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 time: msg.time || nowTimeShort(),
                 own: false,
                 text: msg.text || "",
-                file: incomingChFile
+                file: incomingChFile,
+                _isFresh: true
             });
+            if (msg.senderId) {
+                typingPeers.delete(msg.senderId);
+                renderTypingIndicator();
+            }
 
             if (incomingChFile) {
                 registerSharedFile({
@@ -2335,7 +2528,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         visibleMessages.forEach((m) => {
             const row = document.createElement("div");
-            row.className = `tcc-msg-row ${m.own ? "own" : ""}`;
+            const freshCls = m._isFresh ? " tcs-msg-fresh" : "";
+            if (m._isFresh) m._isFresh = false;
+            row.className = `tcc-msg-row ${m.own ? "own" : ""}${freshCls}`;
 
             const attachmentHtml = m.file && m.file.url
                 ? `<div class="tcc-attachment-card">
@@ -2371,6 +2566,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (state.settings.autoScroll) {
             container.scrollTop = container.scrollHeight;
         }
+        renderTypingIndicator();
     }
 
     document.getElementById("closeDmBtn")?.addEventListener("click", () => {
@@ -2635,7 +2831,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .join("");
 
             const card = document.createElement("div");
-            card.className = `tcc-order-card priority-${prio}`;
+            card.className = `tcc-order-card priority-${prio}${prio === "hitno" && !iAcked ? " is-unacked" : ""}`;
             card.innerHTML = `
                 <div class="tcc-order-head">
                     <div class="tcc-order-title-wrap">
@@ -3396,19 +3592,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
     messageInput?.addEventListener("input", () => {
         if (charCountLabel) charCountLabel.textContent = `${messageInput.value.length}/1000`;
+        const hasText = messageInput.value.trim().length > 0;
+        if (!hasText) {
+            emitTypingState(false);
+            return;
+        }
+        const now = Date.now();
+        if (now - lastTypingEmitAt > 1700) {
+            lastTypingEmitAt = now;
+            emitTypingState(true);
+        }
+        clearTimeout(localTypingStopTimer);
+        localTypingStopTimer = setTimeout(() => {
+            emitTypingState(false);
+        }, 2400);
     });
 
     document.getElementById("composerForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const text = messageInput?.value.trim();
         if (!text || !state.operator) return;
+        emitTypingState(false);
 
         const msgObj = {
             author: `${state.operator.rank} ${state.operator.name}`.trim(),
             initials: state.operator.initials,
             time: nowTimeShort(),
             own: true,
-            text
+            text,
+            _isFresh: true
         };
 
         if (state.activeDmUserId) {
@@ -3989,6 +4201,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("optReadReceipts").checked = Boolean(state.settings.readReceipts);
         document.getElementById("optSoundNotif").checked = Boolean(state.settings.soundNotif);
         document.getElementById("optDarkTheme").checked = document.body.classList.contains("tcc-dark");
+        const optAnim = document.getElementById("optAnimations");
+        if (optAnim) optAnim.checked = !document.body.classList.contains("tcc-no-anim");
         const pinEveryTile = ensurePinEveryEntrySettingTile();
         if (pinEveryTile) {
             pinEveryTile.checked = Boolean(state.settings.requirePinOnEveryEntry);
@@ -4020,8 +4234,10 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.classList.remove("tcc-dark");
             document.getElementById("loginScreen")?.classList.remove("dark-theme");
         }
+        applyAnimationsPreference(true);
         syncSettingsInputs();
         renderActiveChannel();
+        showTcsToast("Postavke vraćene", "Vraćene su zadane postavke i animacije.", "info");
     });
 
     document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
@@ -4049,9 +4265,13 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("loginScreen")?.classList.toggle("dark-theme", wantsDark);
         }
 
+        const wantsAnim = document.getElementById("optAnimations")?.checked !== false;
+        applyAnimationsPreference(wantsAnim);
+
         settingsModal?.classList.remove("active");
         syncQuickRailControls();
         addSystemLog("[TCS] Spremljene postavke klijenta.");
+        showTcsToast("Postavke spremljene", wantsAnim ? "Animacije sučelja su aktivne." : "Animacije sučelja su isključene.", "success");
         renderActiveChannel();
     });
 

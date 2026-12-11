@@ -843,7 +843,7 @@ function startServer(onLog, port = 3000) {
         return new Promise((resolve, reject) => {
             const req = https.get(
                 url,
-                { headers: { "User-Agent": "TCS-Tactical-Map/2.14" } },
+                { headers: { "User-Agent": "TCS-Tactical-Map/2.15" } },
                 (resp) => {
                     if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                         resp.resume();
@@ -2120,10 +2120,38 @@ function startServer(onLog, port = 3000) {
             }
         });
 
+        socket.on("typing-status", (payload) => {
+            const current = connectedUsers.get(socket.id);
+            if (!current || !payload || typeof payload !== "object") return;
+            const out = {
+                senderId: current.id,
+                name: current.name,
+                rank: current.rank,
+                isTyping: Boolean(payload.isTyping),
+                isPrivateDm: Boolean(payload.isPrivateDm),
+                channelId: payload.channelId ? String(payload.channelId) : null
+            };
+            if (out.isPrivateDm && payload.toUserId) {
+                const targetId = String(payload.toUserId);
+                for (const [sid, u] of connectedUsers.entries()) {
+                    if (u && u.id === targetId && sid !== socket.id) {
+                        io.to(sid).emit("typing-status", out);
+                    }
+                }
+            } else if (out.channelId) {
+                socket.broadcast.emit("typing-status", out);
+            }
+        });
+
         socket.on("disconnect", () => {
             const leftUser = connectedUsers.get(socket.id);
             if (leftUser) {
                 connectedUsers.delete(socket.id);
+                socket.broadcast.emit("typing-status", {
+                    senderId: leftUser.id,
+                    isTyping: false,
+                    clearAll: true
+                });
                 emitLog(
                     "ODJAVA",
                     `${leftUser.rank} ${leftUser.name} (${leftUser.unit}) odspojen iz mreže.`,
