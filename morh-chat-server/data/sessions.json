@@ -1,21 +1,5 @@
 [
   {
-    "id": "self-1796898651285-yf0um3",
-    "username": "silvio.gajdek",
-    "name": "Silvio Gajdek",
-    "rank": "Pozornik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "admin",
-    "roleLabel": "ADMINISTRATOR",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": "ch-1796770677750",
-    "joinedChannelName": "S6",
-    "token": "ac985b315d2beaa699e457c56fe1a8c9569794931b0fb3f1",
-    "expiresAt": 1796985051619
-  },
-  {
     "id": "self-1796898681569-3eyvpw",
     "username": "sven.čakarić",
     "name": "Sven Čakarić",
