@@ -13,15 +13,15 @@
             <div class="tcc-channel-card-header tcc-map-header">
                 <div>
                     <h1>
-                        TAKTIČKA KARTA RH
+                        <span data-i18n="map.title">TAKTIČKA KARTA RH</span>
                         <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span>
                         <span class="tcc-popout-sync-pill" title="Svaka izmjena sinkronizira se uživo s glavnim prozorom i poslužiteljem">
                             <span class="tcc-popout-sync-dot"></span>
-                            SINKRONIZIRANO UŽIVO
+                            <span data-i18n="map.liveSync">SINKRONIZIRANO UŽIVO</span>
                         </span>
                         <span id="mapReadOnlyBadge" class="tcc-map-readonly-pill" style="display:none;">🔒 Samo pregled</span>
                     </h1>
-                    <p>Izdvojeni prozor za glavnog administratora • Google Maps (HR) • NATO MGRS/UTM grid (33T/34T) • F11 puni zaslon</p>
+                    <p data-i18n="map.popoutSub">Izdvojeni prozor za glavnog administratora • Google Maps (HR) • NATO MGRS/UTM grid (33T/34T) • F11 puni zaslon</p>
                 </div>
                 <div class="tcc-channel-header-tools">
                     <div class="tcc-map-style-switch" role="group" aria-label="Podloga karte">
@@ -60,6 +60,9 @@
                         <span>Samo karta</span>
                     </button>
                     <button type="button" id="mapFullscreenBtn" class="tcc-map-popout-cta" title="Puni zaslon / izlaz iz punog zaslona (F11)">⛶ Puni zaslon</button>
+                    <button type="button" id="popoutLangBtn" class="tcs-lang-toggle-btn" title="Promijeni jezik (HR / EN)">
+                        <span class="is-active">HR</span><span class="tcs-lang-sep">/</span><span>EN</span>
+                    </button>
                     <button type="button" id="popoutThemeBtn" class="tcc-subtle-btn" title="Promijeni Dark / Light temu">
                         <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
                         <span>Tema</span>
@@ -193,6 +196,7 @@
         </div>
     </div>
 
+    <script src="i18n.js"></script>
     <script src="vendor/leaflet/leaflet.js"></script>
     <script src="croatia-map-data.js"></script>
     <script src="mgrs-grid.js"></script>
