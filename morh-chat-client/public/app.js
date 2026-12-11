@@ -48,9 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (
             val === "commander" ||
             val === "zapovjednik" ||
-            val === "morh" ||
             val.includes("zapovjed") ||
-            val.includes("morh") ||
             val.includes("command")
         ) {
             return "commander";

@@ -236,7 +236,7 @@ body.is-maximized .login-popup-card {
     justify-content: space-between;
 }
 
-.morh-brand-header {
+.tcs-brand-header {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -244,14 +244,14 @@ body.is-maximized .login-popup-card {
     -webkit-app-region: drag;
 }
 
-.morh-brand-text {
+.tcs-brand-text {
     display: flex;
     flex-direction: column;
     gap: 3px;
     min-width: 0;
 }
 
-.morh-kicker {
+.tcs-kicker {
     font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 1.4px;
@@ -259,7 +259,7 @@ body.is-maximized .login-popup-card {
     line-height: 1.25;
 }
 
-.morh-title {
+.tcs-title {
     font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     font-size: 0.95rem;
     font-weight: 800;
