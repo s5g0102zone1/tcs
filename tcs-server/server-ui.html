@@ -850,7 +850,7 @@
                         </div>
                         <div class="srv-node-row">
                             <span data-i18n="srv.protocol">Protokol</span>
-                            <strong>Socket.IO / TCP</strong>
+                            <strong id="nodeProtocolLabel">HTTPS / WSS (TLS)</strong>
                         </div>
                         <div class="srv-node-row" id="nodeAuthModeRow" style="display:none;">
                             <span data-i18n="srv.authModeLabel">Autentikacija</span>
@@ -1446,8 +1446,9 @@
                 }
             });
 
+            let activeServerProtocol = "https";
             copyIpBtn.addEventListener("click", async () => {
-                const addr = `http://${lanIpEl.textContent.trim()}:${portEl.textContent.trim()}`;
+                const addr = `${activeServerProtocol}://${lanIpEl.textContent.trim()}:${portEl.textContent.trim()}`;
                 try {
                     await navigator.clipboard.writeText(addr);
                     copyIpBtn.textContent = srvLang === "en" ? "COPIED ✓" : "KOPIRANO ✓";
@@ -1463,12 +1464,17 @@
                 const ip = info?.ip || "127.0.0.1";
                 const port = info?.port || 3000;
                 const host = info?.hostname || "LOCALHOST";
+                activeServerProtocol = info?.protocol === "http" ? "http" : "https";
                 if (info?.startedAt) startedAt = info.startedAt;
 
                 lanIpEl.textContent = ip;
                 portEl.textContent = String(port);
                 nodeHostEl.textContent = host;
                 nodeAddrEl.textContent = `${ip}:${port}`;
+                const protoEl = document.getElementById("nodeProtocolLabel");
+                if (protoEl) {
+                    protoEl.textContent = activeServerProtocol === "https" ? "HTTPS / WSS (TLS)" : "HTTP / WS";
+                }
 
                 const showLdapUi = Boolean(info?.ldapSupported);
                 const authBtnEl = document.getElementById("authSettingsBtn");
@@ -1628,7 +1634,7 @@
                         addEntry({
                             tag: "SISTEM",
                             level: "system",
-                            message: `Poslužitelj aktivan na http://${lanIpEl.textContent}:${portEl.textContent}`
+                            message: `Poslužitelj aktivan na ${activeServerProtocol}://${lanIpEl.textContent}:${portEl.textContent}`
                         });
                     }
                 } catch (_) {}

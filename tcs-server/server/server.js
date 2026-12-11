@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const crypto = require("crypto");
 const { Server } = require("socket.io");
+const { ensureTlsCredentials } = require("./tls-cert");
 
 let Client = null;
 try {
@@ -1074,7 +1075,30 @@ function startServer(onLog, port = 3000) {
     };
 
     const app = express();
-    const server = http.createServer(app);
+    const disableTls = String(process.env.TCS_DISABLE_TLS || "").trim().toLowerCase() === "true" ||
+        String(process.env.TCS_TLS || "").trim().toLowerCase() === "false";
+    let tlsActive = false;
+    let tlsFingerprint = "";
+    let tlsCertPath = "";
+    let server = null;
+
+    if (!disableTls) {
+        try {
+            const certsDir = path.join(STORAGE_ROOT, "certs");
+            const creds = ensureTlsCredentials(certsDir, { hostname, lanIp });
+            server = https.createServer({ key: creds.key, cert: creds.cert }, app);
+            tlsActive = true;
+            tlsFingerprint = creds.fingerprint || "";
+            tlsCertPath = creds.certPath || "";
+        } catch (tlsErr) {
+            emitLog("SIGURNOST", `TLS certifikat nije učitan (${tlsErr.message}) — fallback na HTTP.`, "warn");
+            server = http.createServer(app);
+        }
+    } else {
+        server = http.createServer(app);
+    }
+
+    const protocol = tlsActive ? "https" : "http";
     const io = new Server(server, {
         cors: {
             origin: "*",
@@ -1114,6 +1138,9 @@ function startServer(onLog, port = 3000) {
             lanIp,
             port,
             hostname,
+            protocol,
+            tls: tlsActive,
+            tlsFingerprint,
             ldapSupported: isLdapSupportedPlatform(),
             authMode: isLdapSupportedPlatform() ? authConfig.authMode : "local",
             directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null,
@@ -2617,11 +2644,15 @@ function startServer(onLog, port = 3000) {
         const modeSummary = authConfig.authMode === "ldap"
             ? `LDAP/${authConfig.directoryType.toUpperCase()}`
             : "LOCAL";
+        const tlsTag = tlsActive ? `TLS/HTTPS` : "HTTP";
         emitLog(
             "SISTEM",
-            `Glavni poslužitelj aktivan na http://${lanIp}:${port} (${hostname}) [AUTH=${modeSummary}]`,
+            `Glavni poslužitelj aktivan na ${protocol}://${lanIp}:${port} (${hostname}) [${tlsTag} • AUTH=${modeSummary}]`,
             "system"
         );
+        if (tlsActive && tlsFingerprint) {
+            emitLog("SIGURNOST", `LAN TLS certifikat aktivan (SHA-256: ${tlsFingerprint.slice(0, 29)}...)`, "success");
+        }
         startupRecoveryNotices.forEach((notice) => {
             emitLog("OPORAVAK", notice, "warn");
         });
@@ -2632,6 +2663,10 @@ function startServer(onLog, port = 3000) {
         ip: lanIp,
         port,
         hostname,
+        protocol,
+        tls: tlsActive,
+        tlsFingerprint,
+        tlsCertPath,
         startedAt,
         storageRoot: STORAGE_ROOT,
         ldapSupported: isLdapSupportedPlatform(),

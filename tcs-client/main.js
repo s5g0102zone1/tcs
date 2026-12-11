@@ -12,6 +12,33 @@ const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-client"));
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
 
+function isPrivateLanHost(rawUrl) {
+    try {
+        const u = new URL(rawUrl);
+        const host = String(u.hostname || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+        if (!host) return false;
+        if (host === "localhost" || host === "127.0.0.1" || host === "::1") return true;
+        if (host.endsWith(".local") || host.endsWith(".lan") || host.endsWith(".internal")) return true;
+        if (!host.includes(".")) return true; // single-label LAN hostname
+        if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+        if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+        const m172 = /^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(host);
+        if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+        return false;
+    } catch (_) {
+        return false;
+    }
+}
+
+app.on("certificate-error", (event, _webContents, url, _error, _certificate, callback) => {
+    if (isPrivateLanHost(url)) {
+        event.preventDefault();
+        callback(true);
+        return;
+    }
+    callback(false);
+});
+
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
     app.quit();

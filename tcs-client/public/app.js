@@ -91,10 +91,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function normalizeServerUrl(raw) {
         const cleaned = String(raw || "").trim().replace(/\/+$/, "");
-        if (!cleaned) return "http://localhost:3000";
+        if (!cleaned) return "https://localhost:3000";
         if (/^https?:\/\//i.test(cleaned)) return cleaned;
-        if (/:\d+$/.test(cleaned)) return `http://${cleaned}`;
-        return `http://${cleaned}:3000`;
+        if (/:\d+$/.test(cleaned)) return `https://${cleaned}`;
+        return `https://${cleaned}:3000`;
     }
 
     let SOCKET_URL = (() => {
@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
             if (saved && saved.serverUrl) return normalizeServerUrl(saved.serverUrl);
         } catch (_) {}
-        return "http://localhost:3000";
+        return "https://localhost:3000";
     })();
 
     function resolveFileUrl(rawUrl) {
@@ -813,7 +813,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
         const serverUrlEl = document.getElementById("serverUrlInput");
         if (serverUrlEl) {
-            serverUrlEl.value = SOCKET_URL.replace(/^http:\/\//i, "");
+            serverUrlEl.value = SOCKET_URL.replace(/^https?:\/\//i, "");
         }
         const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
         if (saved) {
@@ -831,7 +831,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (saved.rank && rankEl) rankEl.value = saved.rank;
             if (saved.unit && unitEl) unitEl.value = saved.unit;
             if (saved.serverUrl && serverUrlEl && !new URLSearchParams(window.location.search).get("server")) {
-                serverUrlEl.value = String(saved.serverUrl).replace(/^http:\/\//i, "");
+                serverUrlEl.value = String(saved.serverUrl).replace(/^https?:\/\//i, "");
             }
             if (rememberEl) rememberEl.checked = true;
         }
