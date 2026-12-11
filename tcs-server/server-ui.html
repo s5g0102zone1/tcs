@@ -4,9 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TACTICAL CHAT SYSTEM — Poslužitelj</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
         :root {
             --bg-canvas: #f2f5f3;
@@ -211,6 +208,16 @@
 
         .srv-node-row strong.accent {
             color: #68b884;
+        }
+
+        .srv-node-row strong.clickable {
+            cursor: pointer;
+            text-decoration: underline dotted rgba(104, 184, 132, 0.5);
+            text-underline-offset: 2px;
+        }
+
+        .srv-node-row strong.clickable:hover {
+            color: #86efac;
         }
 
         .srv-sidebar-footer {
@@ -495,7 +502,41 @@
         .srv-filters {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .srv-log-search {
+            height: 26px;
+            width: 150px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text);
+            font-size: 0.71rem;
+            outline: none;
+        }
+
+        .srv-log-search:focus {
+            border-color: var(--accent-light);
+        }
+
+        .srv-export-btn {
+            border: 1px solid var(--accent-border);
+            background: var(--accent-soft);
+            color: var(--accent-light);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .srv-export-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
         }
 
         .srv-filter-btn,
@@ -618,7 +659,51 @@
             color: var(--text-muted);
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 8px;
+        }
+
+        .srv-user-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .srv-role-pill {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+            background: rgba(100, 116, 139, 0.16);
+            color: var(--text-muted);
+        }
+
+        .srv-role-pill.is-admin {
+            background: rgba(220, 38, 38, 0.16);
+            color: var(--danger-text);
+        }
+
+        .srv-role-pill.is-commander {
+            background: rgba(217, 119, 6, 0.18);
+            color: var(--warn);
+        }
+
+        .srv-kick-btn {
+            border: 1px solid var(--danger-border);
+            background: var(--danger-soft);
+            color: var(--danger-text);
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .srv-kick-btn:hover {
+            background: var(--danger);
+            color: #ffffff;
         }
 
         .srv-toast-stack {
@@ -852,6 +937,14 @@
                             <span data-i18n="srv.protocol">Protokol</span>
                             <strong id="nodeProtocolLabel">HTTPS / WSS (TLS)</strong>
                         </div>
+                        <div class="srv-node-row" id="nodeTlsRow">
+                            <span data-i18n="srv.tlsFp">TLS SHA-256</span>
+                            <strong id="nodeTlsFpLabel" class="accent clickable" title="Kliknite za kopiranje punog SHA-256 otiska">—</strong>
+                        </div>
+                        <div class="srv-node-row">
+                            <span data-i18n="srv.backups">Backupovi</span>
+                            <strong id="nodeBackupsLabel">0</strong>
+                        </div>
                         <div class="srv-node-row" id="nodeAuthModeRow" style="display:none;">
                             <span data-i18n="srv.authModeLabel">Autentikacija</span>
                             <strong id="nodeAuthModeLabel" class="accent">LOCAL</strong>
@@ -881,6 +974,14 @@
                     <button type="button" id="authSettingsBtn" class="srv-theme-btn" style="display:none;" title="Postavke autentikacije (Lokalno / Samba AD / OpenLDAP)">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <span data-i18n="srv.authBtn">LDAP / Samba</span>
+                    </button>
+                    <button type="button" id="localAuthBtn" class="srv-theme-btn" style="display:none;" title="Upravljanje lokalnim pristupnim lozinkama i PIN-om">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        <span data-i18n="srv.localAuthBtn">Lozinke / PIN</span>
+                    </button>
+                    <button type="button" id="openDataDirBtn" class="srv-theme-btn" title="Otvori mapu podataka i backupova (data/)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span data-i18n="srv.dataDirBtn">Podaci</span>
                     </button>
                     <button type="button" id="manualBackupBtn" class="srv-theme-btn srv-btn-accent" title="Spremi sigurnosni backup snapshot odmah">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -944,10 +1045,14 @@
                                 <span data-i18n="srv.sysLog">SISTEMSKI ZAPISNIK</span>
                             </div>
                             <div class="srv-filters">
+                                <input type="search" id="logSearchInput" class="srv-log-search" placeholder="Pretraži zapisnik..." />
                                 <button type="button" class="srv-filter-btn active" data-filter="all" data-i18n="srv.fltAll">Sve</button>
                                 <button type="button" class="srv-filter-btn" data-filter="network" data-i18n="srv.fltLogins">Prijave</button>
                                 <button type="button" class="srv-filter-btn" data-filter="channel" data-i18n="srv.fltChannels">Kanali</button>
                                 <button type="button" class="srv-filter-btn" data-filter="message" data-i18n="srv.fltMessages">Poruke</button>
+                                <button type="button" class="srv-filter-btn" data-filter="reports" data-i18n="srv.fltReports">Izvješća</button>
+                                <button type="button" class="srv-filter-btn" data-filter="security" data-i18n="srv.fltSecurity">Sigurnost</button>
+                                <button type="button" id="exportLogBtn" class="srv-export-btn" data-i18n="srv.exportLog">⬇ Izvezi</button>
                                 <button type="button" id="clearLogBtn" class="srv-clear-btn" data-i18n="srv.clear">Očisti</button>
                             </div>
                         </div>
@@ -971,6 +1076,41 @@
     </div>
 
     <div id="toastStack" class="srv-toast-stack"></div>
+
+    <!-- MODAL: LOKALNE LOZINKE I PIN (WINDOWS) -->
+    <div id="localAuthModalBackdrop" class="srv-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="srv-modal" style="width:min(540px,100%);">
+            <div class="srv-modal-head">
+                <h3 data-i18n="srv.localModalTitle">Lokalne pristupne lozinke i PIN</h3>
+                <button type="button" id="localAuthModalCloseBtn" class="srv-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="srv-modal-body">
+                <div class="srv-form-grid">
+                    <div class="srv-field">
+                        <label for="winLocalAdmin" data-i18n="srv.lblAdminPwd">Administrator lozinka</label>
+                        <input type="text" id="winLocalAdmin" placeholder="ADMIN2026" maxlength="80" />
+                    </div>
+                    <div class="srv-field">
+                        <label for="winLocalCommander" data-i18n="srv.lblCmdPwd">Zapovjednik lozinka</label>
+                        <input type="text" id="winLocalCommander" placeholder="ZAPOVJEDNIK2026" maxlength="80" />
+                    </div>
+                    <div class="srv-field">
+                        <label for="winLocalOperator" data-i18n="srv.lblOpPwd">Operater lozinka</label>
+                        <input type="text" id="winLocalOperator" placeholder="TCS2026" maxlength="80" />
+                    </div>
+                    <div class="srv-field">
+                        <label for="winDefaultPin" data-i18n="srv.lblDefPin">Zadani PIN zaključanih kanala</label>
+                        <input type="text" id="winDefaultPin" placeholder="1234" maxlength="20" />
+                    </div>
+                </div>
+                <div id="localAuthStatus" class="srv-auth-status"></div>
+            </div>
+            <div class="srv-modal-foot">
+                <div id="localAuthPathLabel" class="srv-config-path">data/local-auth.json</div>
+                <button type="button" id="saveLocalAuthBtn" class="srv-theme-btn srv-btn-accent" data-i18n="srv.saveAuth">Spremi i primijeni</button>
+            </div>
+        </div>
+    </div>
 
     <div id="authModalBackdrop" class="srv-modal-backdrop" role="dialog" aria-modal="true">
         <div class="srv-modal">
