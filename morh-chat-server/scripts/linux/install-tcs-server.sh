@@ -21,6 +21,7 @@ if [[ -n "$TARBALL" && -f "$TARBALL" ]]; then
   rm -rf "$INSTALL_DIR"
   mkdir -p "$INSTALL_DIR"
   tar -xzf "$TARBALL" -C "$INSTALL_DIR" --strip-components=1
+  chmod +x "$INSTALL_DIR/tactical-chat-system-server" 2>/dev/null || true
 
   if [[ -f "$INSTALL_DIR/resources/login.env.example" && ! -f "$CONFIG_DIR/login.env" ]]; then
     cp "$INSTALL_DIR/resources/login.env.example" "$CONFIG_DIR/login.env"

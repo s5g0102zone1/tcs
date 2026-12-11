@@ -108,6 +108,7 @@
                     <span class="login-step-badge" data-i18n="login.stepBadge">TCS • AUTORIZACIJA PRISTUPA</span>
                     <h2 data-i18n="login.heading">Prijava u TACTICAL CHAT SYSTEM</h2>
                     <p data-i18n="login.subtitle">Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj.</p>
+                    <div id="loginAuthModeBadge" class="login-auth-mode-badge" style="display:none;"></div>
                 </div>
 
                 <form id="loginForm" class="modern-login-form" novalidate>
@@ -165,6 +166,16 @@
                         <input type="text" id="unitInput" placeholder="Postrojba / Ustrojstvena jedinica" data-i18n-placeholder="login.unitPh" required>
                     </div>
 
+                    <div class="pill-field-group" id="adUsernameGroup" style="display:none;">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="M7 15h0M2 9.5h20"></path>
+                            </svg>
+                        </span>
+                        <input type="text" id="adUsernameInput" placeholder="AD / LDAP korisničko ime (npr. ihorvat ili MORH\ihorvat)" data-i18n-placeholder="login.adUserPh" autocomplete="username">
+                    </div>
+
                     <div class="pill-field-group">
                         <span class="pill-icon" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -196,10 +207,13 @@
                     <div id="loginErrorMsg" class="login-error-msg"></div>
 
                     <div class="login-actions-row">
-                        <label class="remember-check">
-                            <input type="checkbox" id="rememberCredentialsCheck">
-                            <span data-i18n="login.remember">Zapamti podatke</span>
-                        </label>
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <label class="remember-check">
+                                <input type="checkbox" id="rememberCredentialsCheck">
+                                <span data-i18n="login.remember">Zapamti podatke</span>
+                            </label>
+                            <button type="button" id="toggleAdUserBtn" class="login-ad-toggle" data-i18n="login.adToggle">AD / LDAP račun</button>
+                        </div>
 
                         <button type="submit" id="loginBtn" class="modern-login-submit">
                             <span data-i18n="login.submit">PRIJAVA</span>

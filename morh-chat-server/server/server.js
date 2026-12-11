@@ -1437,6 +1437,9 @@ function startServer(onLog, port = 3000) {
                 socket.emit("auth-success", {
                     role: user.role,
                     roleLabel: user.roleLabel,
+                    name: user.name,
+                    unit: user.unit,
+                    username: user.username,
                     adAccount: user.adAccount,
                     sessionToken,
                     users: snapshot.users,

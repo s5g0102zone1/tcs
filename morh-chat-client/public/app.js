@@ -820,10 +820,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
         if (saved) {
             const nameEl = document.getElementById("nameInput");
+            const adUserEl = document.getElementById("adUsernameInput");
             const rankEl = document.getElementById("rankSelect");
             const unitEl = document.getElementById("unitInput");
             const rememberEl = document.getElementById("rememberCredentialsCheck");
             if (saved.name && nameEl) nameEl.value = saved.name;
+            if (saved.adUsername && adUserEl) {
+                adUserEl.value = saved.adUsername;
+                const grp = document.getElementById("adUsernameGroup");
+                if (grp) grp.style.display = "";
+            }
             if (saved.rank && rankEl) rankEl.value = saved.rank;
             if (saved.unit && unitEl) unitEl.value = saved.unit;
             if (saved.serverUrl && serverUrlEl && !new URLSearchParams(window.location.search).get("server")) {
@@ -999,26 +1005,114 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    let detectedServerAuthMode = "local";
+    let detectedServerDirType = "samba";
+    let manualAdUserVisible = false;
+    let authProbeTimer = null;
+
+    function updateLoginAuthModeUI(mode, dirType, serverOnline) {
+        const badgeEl = document.getElementById("loginAuthModeBadge");
+        const adGroupEl = document.getElementById("adUsernameGroup");
+        const adInputEl = document.getElementById("adUsernameInput");
+        const passEl = document.getElementById("passwordInput");
+        const isEn = window.TCS_I18N && window.TCS_I18N.getLang && window.TCS_I18N.getLang() === "en";
+
+        detectedServerAuthMode = mode === "ldap" ? "ldap" : "local";
+        detectedServerDirType = dirType === "openldap" ? "openldap" : "samba";
+
+        const showAdField = detectedServerAuthMode === "ldap" || manualAdUserVisible || Boolean((adInputEl?.value || "").trim());
+        if (adGroupEl) {
+            adGroupEl.style.display = showAdField ? "" : "none";
+        }
+        if (passEl) {
+            if (detectedServerAuthMode === "ldap") {
+                passEl.placeholder = window.TCS_I18N ? window.TCS_I18N.t("login.passLdapPh") : "Domenska (AD / LDAP) lozinka";
+            } else {
+                passEl.placeholder = window.TCS_I18N ? window.TCS_I18N.t("login.passPh") : "Pristupna lozinka";
+            }
+        }
+        if (badgeEl) {
+            if (!serverOnline) {
+                badgeEl.style.display = "none";
+            } else {
+                const label = detectedServerAuthMode === "ldap"
+                    ? (detectedServerDirType === "openldap" ? "OPENLDAP" : "SAMBA AD / LDAP")
+                    : (isEn ? "LOCAL AUTH" : "LOKALNA PRIJAVA");
+                badgeEl.className = `login-auth-mode-badge ${detectedServerAuthMode === "ldap" ? "is-ldap" : "is-local"}`;
+                badgeEl.textContent = `● ${isEn ? "Server online" : "Poslužitelj aktivan"} • ${label}`;
+                badgeEl.style.display = "inline-flex";
+            }
+        }
+    }
+
+    async function probeServerAuthMode(rawUrl) {
+        const target = normalizeServerUrl(rawUrl || document.getElementById("serverUrlInput")?.value || SOCKET_URL);
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tid = setTimeout(() => { try { controller?.abort(); } catch (_) {} }, 1800);
+        try {
+            const resp = await fetch(`${target}/api/health`, {
+                method: "GET",
+                cache: "no-store",
+                signal: controller ? controller.signal : undefined
+            });
+            clearTimeout(tid);
+            if (!resp.ok) {
+                updateLoginAuthModeUI("local", "samba", false);
+                return;
+            }
+            const data = await resp.json();
+            updateLoginAuthModeUI(data?.authMode || "local", data?.directoryType || "samba", true);
+        } catch (_) {
+            clearTimeout(tid);
+            updateLoginAuthModeUI("local", "samba", false);
+        }
+    }
+
+    document.getElementById("toggleAdUserBtn")?.addEventListener("click", () => {
+        manualAdUserVisible = !manualAdUserVisible;
+        const adGroupEl = document.getElementById("adUsernameGroup");
+        if (adGroupEl) {
+            adGroupEl.style.display = (manualAdUserVisible || detectedServerAuthMode === "ldap") ? "" : "none";
+            if (adGroupEl.style.display !== "none") {
+                document.getElementById("adUsernameInput")?.focus();
+            }
+        }
+    });
+
+    const loginServerUrlEl = document.getElementById("serverUrlInput");
+    if (loginServerUrlEl) {
+        const scheduleProbe = () => {
+            clearTimeout(authProbeTimer);
+            authProbeTimer = setTimeout(() => probeServerAuthMode(loginServerUrlEl.value), 350);
+        };
+        loginServerUrlEl.addEventListener("input", scheduleProbe);
+        loginServerUrlEl.addEventListener("blur", () => probeServerAuthMode(loginServerUrlEl.value));
+    }
+    setTimeout(() => probeServerAuthMode(SOCKET_URL), 250);
+
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
         loginForm.addEventListener("submit", (e) => {
             e.preventDefault();
 
             const nameEl = document.getElementById("nameInput");
+            const adUserEl = document.getElementById("adUsernameInput");
             const rankEl = document.getElementById("rankSelect");
             const unitEl = document.getElementById("unitInput");
             const passEl = document.getElementById("passwordInput");
             const errorEl = document.getElementById("loginErrorMsg");
 
             const name = (nameEl?.value || "").trim();
-            const username = name.toLowerCase().replace(/\s+/g, ".");
+            const adUsername = (adUserEl?.value || "").trim();
+            const username = adUsername || name.toLowerCase().replace(/\s+/g, ".");
             const rank = rankEl?.value || "";
             const unit = (unitEl?.value || "").trim();
             const password = passEl?.value || "";
 
-            if (!name || !rank || !unit || !password.trim()) {
+            const hasIdentity = Boolean(name || (detectedServerAuthMode === "ldap" && adUsername));
+            if (!hasIdentity || !rank || !unit || !password.trim()) {
                 if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu i lozinku.";
-                const missingEl = !name ? nameEl : (!rank ? rankEl : (!unit ? unitEl : passEl));
+                const missingEl = !hasIdentity ? (detectedServerAuthMode === "ldap" ? adUserEl : nameEl) : (!rank ? rankEl : (!unit ? unitEl : passEl));
                 triggerLoginShake(missingEl);
                 missingEl?.focus();
                 return;
@@ -1038,7 +1132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const remember = document.getElementById("rememberCredentialsCheck")?.checked;
             try {
                 if (remember) {
-                    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, rank, unit, serverUrl: SOCKET_URL }));
+                    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, adUsername, rank, unit, serverUrl: SOCKET_URL }));
                 } else {
                     localStorage.removeItem(PROFILE_KEY);
                 }
@@ -1047,16 +1141,17 @@ document.addEventListener("DOMContentLoaded", () => {
             state.activeUsername = username;
             state.activePassword = password;
 
+            const displayName = name || adUsername;
             const op = {
                 id: "self-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
                 username,
-                name,
+                name: displayName,
                 rank,
                 unit,
                 role: "operator",
                 roleLabel: ROLE_LABELS.operator,
-                initials: computeInitials(name),
-                email: `${username}@tcs.local`,
+                initials: computeInitials(displayName),
+                email: username.includes("@") ? username : `${username}@tcs.local`,
                 online: true,
                 joinedChannelId: null
             };
@@ -1163,8 +1258,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const rawRole = payload?.role || payload?.roleLabel || payload?.user?.role || "";
             const normalizedRole = normalizeRole(rawRole);
+            const resolvedName = payload?.name || op.name;
+            const resolvedUnit = payload?.unit || op.unit;
             const verifiedOp = {
                 ...op,
+                name: resolvedName,
+                unit: resolvedUnit,
+                initials: computeInitials(resolvedName),
                 role: normalizedRole,
                 roleLabel: payload?.roleLabel || ROLE_LABELS[normalizedRole],
                 adAccount: payload?.adAccount || payload?.user?.username || op.username

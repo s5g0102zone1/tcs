@@ -21,6 +21,7 @@ echo "-> Raspakiravam $TARBALL u $INSTALL_DIR ..."
 rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"
 tar -xzf "$TARBALL" -C "$INSTALL_DIR" --strip-components=1
+chmod +x "$INSTALL_DIR/tactical-chat-system-client" 2>/dev/null || true
 
 cat >/usr/share/applications/tcs-client.desktop <<EOF
 [Desktop Entry]
