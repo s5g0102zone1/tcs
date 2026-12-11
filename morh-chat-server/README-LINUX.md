@@ -6,20 +6,20 @@ Ovaj paket donosi punu Linux podršku za **TCS Klijent** i **TCS Poslužitelj**,
 
 ### Poslužitelj (Desktop GUI)
 ```bash
-sudo bash scripts/linux/install-tcs-server.sh TCS-Server-Linux-2.23.0-x64.tar.gz
+sudo bash scripts/linux/install-tcs-server.sh TCS-Server-Linux-2.26.0-x64.tar.gz
 ```
 Skripta instalira aplikaciju u `/opt/tcs-server`, postavlja `/etc/tcs-server/login.env` i otvara TCP port `3000` u `ufw` ili `firewalld`.
 
 ### Klijent (Desktop GUI)
 ```bash
-sudo bash scripts/linux/install-tcs-client.sh TCS-Klijent-Linux-2.23.0-x64.tar.gz
+sudo bash scripts/linux/install-tcs-client.sh TCS-Klijent-Linux-2.26.0-x64.tar.gz
 ```
 
 ## 2. Nativni `.deb`, `.rpm` i `.AppImage` paketi
 Na Linux stroju (ili automatski putem GitHub Actions workflowa `.github/workflows/build-linux.yml`):
 ```bash
-cd morh-chat-client && npm ci && npm run build:linux:all
-cd ../morh-chat-server && npm ci && npm run build:linux:all
+cd tcs-client && npm ci && npm run build:linux:all
+cd ../tcs-server && npm ci && npm run build:linux:all
 ```
 
 ## 3. Headless Linux Poslužitelj (bez monitora / GUI-a, putem `systemd`)
@@ -41,10 +41,10 @@ sudo systemctl enable --now tcs-server
   - `AUTH_MODE=ldap`
   - `AD_DIRECTORY_TYPE=samba` (ili `openldap`)
   - `AD_LDAP_URL=ldaps://192.168.100.10:636`
-  - `AD_BASE_DN=DC=morh,DC=lan`
-  - `AD_DOMAIN=morh.lan`
-  - `AD_BIND_DN=CN=tcc-bind,CN=Users,DC=morh,DC=lan`
+  - `AD_BASE_DN=DC=tcs,DC=lan`
+  - `AD_DOMAIN=tcs.lan`
+  - `AD_BIND_DN=CN=tcs-bind,CN=Users,DC=tcs,DC=lan`
   - `AD_BIND_PASSWORD=<lozinka>`
-  - `AD_GROUP_ADMIN=CN=TCC-Admins`
-  - `AD_GROUP_COMMANDER=CN=TCC-Commanders`
-  - `AD_GROUP_OPERATOR=CN=TCC-Operators`
+  - `AD_GROUP_ADMIN=CN=TCS-Admins`
+  - `AD_GROUP_COMMANDER=CN=TCS-Commanders`
+  - `AD_GROUP_OPERATOR=CN=TCS-Operators`
