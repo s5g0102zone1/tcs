@@ -3164,6 +3164,363 @@ body.tcc-dark .tcc-sitrep-target-pill {
     word-break: break-word;
 }
 
+.tcc-sitrep-field.is-full {
+    grid-column: 1 / -1;
+}
+
+.tcc-sitrep-grid.is-dense {
+    gap: 5px 8px;
+}
+
+/* ==================== TAKTIČKA IZVJEŠĆA (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ) ==================== */
+.tcc-report-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--tcc-border);
+    background: var(--tcc-surface);
+    flex-shrink: 0;
+}
+
+.tcc-report-quickbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tcc-report-quick-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.tcc-report-quick-btn:hover {
+    transform: translateY(-1px);
+}
+
+.tcc-report-quick-btn.is-sitrep {
+    border-color: rgba(22, 163, 74, 0.45);
+    background: rgba(22, 163, 74, 0.1);
+    color: #15803d;
+}
+body.tcc-dark .tcc-report-quick-btn.is-sitrep {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+}
+
+.tcc-report-quick-btn.is-medevac {
+    border-color: rgba(220, 38, 38, 0.5);
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+}
+body.tcc-dark .tcc-report-quick-btn.is-medevac {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.tcc-report-quick-btn.is-uxo {
+    border-color: rgba(234, 88, 12, 0.5);
+    background: rgba(234, 88, 12, 0.12);
+    color: #c2410c;
+}
+body.tcc-dark .tcc-report-quick-btn.is-uxo {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+}
+
+.tcc-report-quick-btn.is-salute {
+    border-color: rgba(147, 51, 234, 0.45);
+    background: rgba(147, 51, 234, 0.12);
+    color: #7e22ce;
+}
+body.tcc-dark .tcc-report-quick-btn.is-salute {
+    background: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+}
+
+.tcc-report-quick-btn.is-logreq {
+    border-color: rgba(2, 132, 199, 0.45);
+    background: rgba(2, 132, 199, 0.12);
+    color: #0369a1;
+}
+body.tcc-dark .tcc-report-quick-btn.is-logreq {
+    background: rgba(14, 165, 233, 0.2);
+    color: #7dd3fc;
+}
+
+.tcc-report-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tcc-report-filter-pill {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text-muted);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tcc-report-filter-pill.active {
+    background: var(--tcc-accent);
+    border-color: var(--tcc-accent);
+    color: #ffffff;
+}
+
+.tcc-report-filter-pill.active.is-type-medevac {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+.tcc-report-filter-pill.active.is-type-uxo {
+    background: #ea580c;
+    border-color: #ea580c;
+}
+.tcc-report-filter-pill.active.is-type-salute {
+    background: #9333ea;
+    border-color: #9333ea;
+}
+.tcc-report-filter-pill.active.is-type-logreq {
+    background: #0284c7;
+    border-color: #0284c7;
+}
+
+.tcc-report-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 800;
+    background: rgba(128, 128, 128, 0.18);
+}
+
+.tcc-report-filter-pill.active .tcc-report-filter-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+/* Report Cards per Type */
+.tcc-sitrep-card.is-type-medevac {
+    border-left-color: #dc2626;
+    background: linear-gradient(90deg, rgba(220, 38, 38, 0.06) 0%, var(--tcc-surface) 24%);
+}
+.tcc-sitrep-card.is-type-uxo {
+    border-left-color: #ea580c;
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.06) 0%, var(--tcc-surface) 24%);
+}
+.tcc-sitrep-card.is-type-salute {
+    border-left-color: #9333ea;
+    background: linear-gradient(90deg, rgba(147, 51, 234, 0.06) 0%, var(--tcc-surface) 24%);
+}
+.tcc-sitrep-card.is-type-logreq {
+    border-left-color: #0284c7;
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.06) 0%, var(--tcc-surface) 24%);
+}
+
+.tcc-report-type-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: rgba(22, 163, 74, 0.16);
+    color: #15803d;
+}
+body.tcc-dark .tcc-report-type-badge {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+}
+
+.tcc-report-type-badge.is-type-medevac {
+    background: #dc2626;
+    color: #ffffff;
+}
+.tcc-report-type-badge.is-type-uxo {
+    background: #ea580c;
+    color: #ffffff;
+}
+.tcc-report-type-badge.is-type-salute {
+    background: #9333ea;
+    color: #ffffff;
+}
+.tcc-report-type-badge.is-type-logreq {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.tcc-report-prio-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+.tcc-report-prio-pill.is-prio-urgent {
+    background: rgba(220, 38, 38, 0.15);
+    color: #b91c1c;
+    border: 1px solid rgba(220, 38, 38, 0.35);
+}
+body.tcc-dark .tcc-report-prio-pill.is-prio-urgent {
+    background: rgba(239, 68, 68, 0.24);
+    color: #fca5a5;
+}
+.tcc-report-prio-pill.is-prio-priority {
+    background: rgba(217, 119, 6, 0.15);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+}
+body.tcc-dark .tcc-report-prio-pill.is-prio-priority {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+}
+.tcc-report-prio-pill.is-prio-normal {
+    background: rgba(100, 116, 139, 0.14);
+    color: var(--tcc-text-muted);
+}
+
+.tcc-report-copy-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    line-height: 1.4;
+}
+.tcc-report-copy-btn:hover {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-surface);
+}
+
+/* Modal: Unified Tactical Report Composer */
+.modal-box-report {
+    max-width: 720px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-report-form {
+    overflow-y: auto;
+    max-height: calc(90vh - 74px);
+    padding-right: 4px;
+}
+
+.tcc-report-type-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.tcc-report-type-tab {
+    flex: 1 1 auto;
+    min-width: 105px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tcc-report-type-tab.active.is-sitrep {
+    background: var(--tcc-accent);
+    border-color: var(--tcc-accent);
+    color: #ffffff;
+}
+.tcc-report-type-tab.active.is-medevac {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+.tcc-report-type-tab.active.is-uxo {
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #ffffff;
+}
+.tcc-report-type-tab.active.is-salute {
+    background: #9333ea;
+    border-color: #9333ea;
+    color: #ffffff;
+}
+.tcc-report-type-tab.active.is-logreq {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+}
+
+.tcc-report-meta-row {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.tcc-report-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tcc-report-fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin: 4px 0 8px 0;
+}
+
+.tcc-report-field-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tcc-report-field-item.is-full {
+    grid-column: 1 / -1;
+}
+
+.tcc-report-field-item .modal-field-label {
+    margin-top: 0;
+    font-size: 0.72rem;
+}
+
+.tcc-report-field-item input {
+    margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+    .tcc-report-meta-row,
+    .tcc-report-fields-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ==================== GRUPE KANALA U LIJEVOM IZBORNIKU ==================== */
 .tcc-ch-group-section {
     margin-top: 8px;

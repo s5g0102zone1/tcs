@@ -344,9 +344,64 @@ async function run() {
 
         const bak = serverModule.createManualBackup();
         assert.strictEqual(bak.ok, true);
+
+        // Tactical reports (MEDEVAC + UXO ID) + strict recipient privacy isolation
+        const medevacForAdmin = new Promise((resolve, reject) => {
+            const t = setTimeout(() => reject(new Error("MEDEVAC report timeout")), 3000);
+            adminConn.socket.on("sitreps-update", (list) => {
+                const found = Array.isArray(list) && list.find((r) => r && r.reportType === "medevac");
+                if (found) {
+                    clearTimeout(t);
+                    resolve(found);
+                }
+            });
+        });
+        opConn.socket.emit("create-sitrep", {
+            reportType: "medevac",
+            priority: "urgent",
+            targetType: "commanders",
+            targetLabel: "Zapovjednici i Administratori (ZAP / ADM)",
+            fields: [
+                { key: "line1", label: "L1: Lokacija (MGRS)", value: "33T WL 7245 6812" },
+                { key: "line2", label: "L2: Frekvencija / Pozivni znak", value: "45.250 MHz / SOKOL-2" },
+                { key: "line3", label: "L3: Hitnost", value: "1x A-Hitno" }
+            ]
+        });
+        const rxMedevac = await medevacForAdmin;
+        assert.strictEqual(rxMedevac.reportType, "medevac");
+        assert.strictEqual(rxMedevac.priority, "urgent");
+        assert.strictEqual(rxMedevac.fields.length, 3);
+
+        // Verify UXO report directed to commanders is visible to admin, NOT leaked to regular operator
+        let opLatestReports = [];
+        opConn.socket.on("sitreps-update", (list) => { opLatestReports = Array.isArray(list) ? list : []; });
+        const uxoForAdmin = new Promise((resolve, reject) => {
+            const t = setTimeout(() => reject(new Error("UXO report timeout")), 3000);
+            adminConn.socket.on("sitreps-update", (list) => {
+                const found = Array.isArray(list) && list.find((r) => r && r.reportType === "uxo");
+                if (found) {
+                    clearTimeout(t);
+                    resolve(found);
+                }
+            });
+        });
+        adminConn.socket.emit("create-sitrep", {
+            reportType: "uxo",
+            priority: "urgent",
+            targetType: "commanders",
+            fields: [
+                { key: "line2", label: "L2: Lokacija (MGRS)", value: "33T WL 7105 6490" },
+                { key: "line4", label: "L4: Vrsta ubojnog sredstva", value: "Granata 122mm (UXO)" }
+            ]
+        });
+        const rxUxo = await uxoForAdmin;
+        assert.strictEqual(rxUxo.reportType, "uxo");
+        await new Promise((r) => setTimeout(r, 150));
+        assert.ok(!opLatestReports.some((r) => r && r.reportType === "uxo"), "Commanders-only UXO report must not leak to regular operator");
+
         adminConn.socket.disconnect();
         opConn.socket.disconnect();
-        console.log("  ✓ Lokalna prijava, blokada krive lozinke, chat poruka uživo, upload/download i backup OK");
+        console.log("  ✓ Lokalna prijava, blokada krive lozinke, chat poruka uživo, MEDEVAC/UXO izvješća (privatnost), upload/download i backup OK");
 
         // 3. Test Samba AD live connection + live config switch (zero restart!)
         console.log("[3/6] Test Samba AD DC povezivanja i prebacivanja uživo...");
