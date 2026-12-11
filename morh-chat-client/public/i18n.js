@@ -689,30 +689,33 @@
     function translateElementAttributesForEn(el) {
         if (!el || el.nodeType !== 1) return;
         if (el.hasAttribute("title") && !el.hasAttribute("data-i18n-title") && !el.classList.contains("tcs-mil-site-pin")) {
-            const orig = el.__tcsOrigTitle !== undefined ? el.__tcsOrigTitle : el.getAttribute("title");
+            const cur = el.getAttribute("title");
+            const orig = el.__tcsOrigTitle !== undefined ? el.__tcsOrigTitle : cur;
             let next = translateTextString(orig);
             if (next === orig && orig) {
                 next = orig.replace("Aktivan", "Active").replace("Nije u kanalu", "Not in channel").replace("U kanalu", "In channel");
             }
             if (next !== orig) {
                 if (el.__tcsOrigTitle === undefined) el.__tcsOrigTitle = orig;
-                el.setAttribute("title", next);
+                if (cur !== next) el.setAttribute("title", next);
             }
         }
         if (el.hasAttribute("placeholder") && !el.hasAttribute("data-i18n-placeholder")) {
-            const orig = el.__tcsOrigPh !== undefined ? el.__tcsOrigPh : el.getAttribute("placeholder");
+            const cur = el.getAttribute("placeholder");
+            const orig = el.__tcsOrigPh !== undefined ? el.__tcsOrigPh : cur;
             const next = translateTextString(orig);
             if (next !== orig) {
                 if (el.__tcsOrigPh === undefined) el.__tcsOrigPh = orig;
-                el.setAttribute("placeholder", next);
+                if (cur !== next) el.setAttribute("placeholder", next);
             }
         }
         if (el.tagName === "OPTGROUP" && el.hasAttribute("label")) {
-            const orig = el.__tcsOrigLabel !== undefined ? el.__tcsOrigLabel : el.getAttribute("label");
+            const cur = el.getAttribute("label");
+            const orig = el.__tcsOrigLabel !== undefined ? el.__tcsOrigLabel : cur;
             const next = translateTextString(orig);
             if (next !== orig) {
                 if (el.__tcsOrigLabel === undefined) el.__tcsOrigLabel = orig;
-                el.setAttribute("label", next);
+                if (cur !== next) el.setAttribute("label", next);
             }
         }
     }
