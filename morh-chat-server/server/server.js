@@ -374,6 +374,28 @@ function createLdapClient(adCfg) {
     });
 }
 
+function firstLdapAttr(entry, ...keys) {
+    if (!entry || typeof entry !== "object") return null;
+    for (const key of keys) {
+        const val = entry[key];
+        if (Array.isArray(val)) {
+            const found = val.find((v) => v !== undefined && v !== null && String(v).trim().length > 0);
+            if (found !== undefined) return String(found).trim();
+        } else if (val !== undefined && val !== null && String(val).trim().length > 0) {
+            return String(val).trim();
+        }
+    }
+    return null;
+}
+
+function ldapAttrList(entry, key) {
+    if (!entry || typeof entry !== "object") return [];
+    const val = entry[key];
+    if (Array.isArray(val)) return val.map((v) => String(v || "").trim()).filter(Boolean);
+    if (val !== undefined && val !== null && String(val).trim().length > 0) return [String(val).trim()];
+    return [];
+}
+
 async function authenticateAgainstSambaAd(usernameInput, password) {
     if (!Client) {
         throw new Error("Paket 'ldapts' nije instaliran.");
@@ -411,8 +433,9 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
             if (!entry || !entry.dn) {
                 throw new Error("Korisnik nije pronađen u OpenLDAP direktoriju.");
             }
-            if (entry.memberOf) {
-                resolvedGroups = Array.isArray(entry.memberOf) ? entry.memberOf : [entry.memberOf];
+            const memberOfList = ldapAttrList(entry, "memberOf");
+            if (memberOfList.length > 0) {
+                resolvedGroups = memberOfList;
             } else {
                 const { OrFilter, EqualityFilter } = require("ldapts");
                 const grpFilter = new OrFilter({
@@ -427,7 +450,7 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
                     filter: grpFilter,
                     attributes: ["dn", "cn"]
                 }).catch(() => ({ searchEntries: [] }));
-                resolvedGroups = (grpEntries || []).map((g) => g.dn || g.cn).filter(Boolean);
+                resolvedGroups = (grpEntries || []).map((g) => g.dn || firstLdapAttr(g, "cn")).filter(Boolean);
             }
         } finally {
             await lookupClient.unbind().catch(() => {});
@@ -444,8 +467,8 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         return {
             upn: `${shortUser}@${adCfg.domainSuffix}`,
             samAccountName: shortUser,
-            adDisplayName: entry.displayName ? String(entry.displayName) : (entry.cn ? String(entry.cn) : null),
-            adDepartment: entry.department ? String(entry.department) : (entry.ou ? String(entry.ou) : null),
+            adDisplayName: firstLdapAttr(entry, "displayName", "cn"),
+            adDepartment: firstLdapAttr(entry, "department", "ou"),
             role,
             roleLabel: ROLE_LABELS[role]
         };
@@ -481,13 +504,13 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         await lookupClient.unbind().catch(() => {});
     }
 
-    const role = mapGroupsToRole(entry?.memberOf, adCfg);
+    const role = mapGroupsToRole(ldapAttrList(entry, "memberOf"), adCfg);
 
     return {
         upn,
         samAccountName,
-        adDisplayName: entry?.displayName ? String(entry.displayName) : null,
-        adDepartment: entry?.department ? String(entry.department) : null,
+        adDisplayName: firstLdapAttr(entry, "displayName", "cn"),
+        adDepartment: firstLdapAttr(entry, "department", "ou"),
         role,
         roleLabel: ROLE_LABELS[role]
     };

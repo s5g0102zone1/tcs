@@ -148,7 +148,6 @@ function startMockLdapServer() {
                     const baseEl = readBerElement(opEl.value, 0);
                     const scopeEl = readBerElement(opEl.value, baseEl.nextOffset);
                     const rawText = opEl.value.toString("utf8");
-                    console.log("  [MOCK-LDAP SEARCH]", "scope=" + parseIntVal(scopeEl.value), rawText.replace(/[^\x20-\x7E]/g, "."));
                     const baseDn = baseEl.value.toString("utf8");
                     const scope = parseIntVal(scopeEl.value);
 
