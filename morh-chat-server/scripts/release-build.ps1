@@ -1,6 +1,7 @@
-param(
+﻿param(
     [string]$Version = "",
     [switch]$BumpMinor,
+    [switch]$IncludeLinux,
     [switch]$SkipBuild,
     [switch]$SkipPush,
     [string]$Message = ""
@@ -69,6 +70,28 @@ if (-not $SkipBuild) {
         if ($LASTEXITCODE -ne 0) { throw "Server build failed ($LASTEXITCODE)" }
     } finally {
         Pop-Location
+    }
+
+    if ($IncludeLinux) {
+        Write-Output "`n--- Building TCS Client Linux v$shortVer ---"
+        Push-Location $ClientDir
+        try {
+            Get-ChildItem (Join-Path $ClientDir "dist") -Filter "TCS-*-Linux-*.tar.gz" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+            & npm run build:linux
+            if ($LASTEXITCODE -ne 0) { throw "Client Linux build failed ($LASTEXITCODE)" }
+        } finally {
+            Pop-Location
+        }
+
+        Write-Output "`n--- Building TCS Server Linux v$shortVer ---"
+        Push-Location $ServerDir
+        try {
+            Get-ChildItem (Join-Path $ServerDir "dist") -Filter "TCS-*-Linux-*.tar.gz" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+            & npm run build:linux
+            if ($LASTEXITCODE -ne 0) { throw "Server Linux build failed ($LASTEXITCODE)" }
+        } finally {
+            Pop-Location
+        }
     }
 }
 

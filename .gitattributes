@@ -1,3 +1,7 @@
 builds/**/*.exe filter=lfs diff=lfs merge=lfs -text
+builds/**/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+builds/**/*.AppImage filter=lfs diff=lfs merge=lfs -text
+builds/**/*.deb filter=lfs diff=lfs merge=lfs -text
+builds/**/*.rpm filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 *.pdf filter=lfs diff=lfs merge=lfs -text
