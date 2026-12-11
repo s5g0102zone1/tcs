@@ -127,7 +127,7 @@ function readAuthConfigFromEnv() {
             baseDN: String(process.env.AD_BASE_DN || "DC=morh,DC=lan").trim(),
             domainSuffix: String(process.env.AD_DOMAIN || "morh.lan").trim(),
             netbiosDomain: String(process.env.AD_NETBIOS || "MORH").trim(),
-            bindDN: String(process.env.AD_BIND_DN || "CN=tcc-bind,CN=Users,DC=morh,DC=lan").trim(),
+            bindDN: String(process.env.AD_BIND_DN !== undefined ? process.env.AD_BIND_DN : "CN=tcc-bind,CN=Users,DC=morh,DC=lan").trim(),
             bindPassword: String(process.env.AD_BIND_PASSWORD || ""),
             userFilter: String(process.env.AD_USER_FILTER || "(|(uid={{username}})(cn={{username}})(mail={{username}}))").trim(),
             tlsRejectUnauthorized: String(process.env.AD_TLS_REJECT_UNAUTHORIZED || "false").trim().toLowerCase() === "true",

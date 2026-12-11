@@ -296,14 +296,14 @@ async function run() {
 
         const msgReceived = new Promise((resolve, reject) => {
             const t = setTimeout(() => reject(new Error("Message delivery timeout")), 3000);
-            opConn.socket.on("new-message", (msg) => {
+            opConn.socket.on("chat-message", (msg) => {
                 if (msg && msg.text === "TEST PORUKA U REALNOM VREMENU") {
                     clearTimeout(t);
                     resolve(msg);
                 }
             });
         });
-        adminConn.socket.emit("send-message", {
+        adminConn.socket.emit("chat-message", {
             channelId: "glavni-kanal",
             text: "TEST PORUKA U REALNOM VREMENU"
         });
