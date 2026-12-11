@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, dialog, session } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -219,6 +219,15 @@ ipcMain.handle("reset-all-server-data", async (_event, lang = "hr") => {
 
 if (gotSingleInstanceLock) {
     app.whenReady().then(() => {
+        session.defaultSession.setCertificateVerifyProc((request, callback) => {
+            const host = String(request.hostname || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+            if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+                callback(0);
+                return;
+            }
+            callback(-3);
+        });
+
         loadEnvIfPresent();
 
         try {
