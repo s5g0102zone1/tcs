@@ -8,6 +8,7 @@
   "scripts": {
     "start": "electron .",
     "start:headless": "node server/server.js",
+    "test:e2e": "node scripts/test-fresh-install-e2e.js",
     "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "build": "electron-builder --win nsis --x64",
