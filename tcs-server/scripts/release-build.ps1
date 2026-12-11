@@ -81,7 +81,7 @@ if (-not $SkipBuild) {
         if ($toSign.Count -gt 0) {
             Write-Output "`n--- Digitally signing Windows installers (SHA-256) ---"
             try {
-                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $signScript -FilePaths $toSign
+                & $signScript -FilePaths $toSign
             } catch {
                 Write-Warning "Signing skipped/warn: $($_.Exception.Message)"
             }
