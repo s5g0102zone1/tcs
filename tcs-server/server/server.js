@@ -1835,15 +1835,43 @@ function startServer(onLog, port = 3000) {
 
             const rawType = String(payload.targetType || "").trim().toLowerCase();
             if (!["user", "channel", "commanders"].includes(rawType)) {
-                socket.emit("permission-denied", { message: "Odaberite valjanog primatelja za SITREP izvješće." });
+                socket.emit("permission-denied", { message: "Odaberite valjanog primatelja za taktičko izvješće." });
                 return;
+            }
+
+            const allowedReportTypes = new Set(["sitrep", "medevac", "uxo", "salute", "logreq"]);
+            const reportType = allowedReportTypes.has(String(payload.reportType || "").trim().toLowerCase())
+                ? String(payload.reportType).trim().toLowerCase()
+                : "sitrep";
+
+            const allowedPriorities = new Set(["normal", "priority", "urgent"]);
+            const defaultPriority = (reportType === "medevac" || reportType === "uxo")
+                ? "urgent"
+                : (reportType === "salute" ? "priority" : "normal");
+            const priority = allowedPriorities.has(String(payload.priority || "").trim().toLowerCase())
+                ? String(payload.priority).trim().toLowerCase()
+                : defaultPriority;
+
+            // Sanitize structured NATO report fields (up to 12 fields)
+            const fields = [];
+            if (Array.isArray(payload.fields)) {
+                for (const item of payload.fields.slice(0, 12)) {
+                    if (!item || typeof item !== "object") continue;
+                    const key = String(item.key || "").trim().slice(0, 40);
+                    const label = String(item.label || key).trim().slice(0, 80);
+                    const value = String(item.value || "").trim().slice(0, 400);
+                    if (label && value) {
+                        fields.push({ key, label, value });
+                    }
+                }
             }
 
             const comms = String(payload.comms || "").trim().slice(0, 200);
             const personnel = String(payload.personnel || "").trim().slice(0, 250);
             const gear = String(payload.gear || "").trim().slice(0, 250);
             const notes = String(payload.notes || "").trim().slice(0, 400);
-            if (!comms && !personnel && !gear && !notes) return;
+
+            if (fields.length === 0 && !comms && !personnel && !gear && !notes) return;
 
             let targetKey = "";
             let targetChannelId = "";
@@ -1852,7 +1880,7 @@ function startServer(onLog, port = 3000) {
             if (rawType === "user") {
                 targetKey = String(payload.targetKey || "").trim().toLowerCase();
                 if (!targetKey) {
-                    socket.emit("permission-denied", { message: "Odaberite korisnika kojem šaljete SITREP." });
+                    socket.emit("permission-denied", { message: "Odaberite korisnika kojem šaljete izvješće." });
                     return;
                 }
                 targetLabel = String(payload.targetLabel || targetKey).trim().slice(0, 120);
@@ -1860,11 +1888,11 @@ function startServer(onLog, port = 3000) {
                 targetChannelId = String(payload.targetChannelId || "").trim();
                 const ch = customChannels.get(targetChannelId);
                 if (!ch) {
-                    socket.emit("permission-denied", { message: "Odabrani kanal za SITREP ne postoji." });
+                    socket.emit("permission-denied", { message: "Odabrani kanal za izvješće ne postoji." });
                     return;
                 }
                 if (ch.isPrivate && current.joinedChannelId !== targetChannelId && current.role !== "admin" && current.role !== "commander") {
-                    socket.emit("permission-denied", { message: "Morate biti član zaključanog kanala da biste mu poslali SITREP." });
+                    socket.emit("permission-denied", { message: "Morate biti član zaključanog kanala da biste mu poslali izvješće." });
                     return;
                 }
                 targetLabel = `Kanal: ${ch.name}${ch.isPrivate ? " (PRIVATE)" : ""}`;
@@ -1874,10 +1902,13 @@ function startServer(onLog, port = 3000) {
 
             const record = {
                 id: `sit-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+                reportType,
+                priority,
                 targetType: rawType,
                 targetKey,
                 targetChannelId,
                 targetLabel,
+                fields,
                 comms,
                 personnel,
                 gear,
@@ -1894,7 +1925,17 @@ function startServer(onLog, port = 3000) {
             if (sitreps.length > 200) sitreps.length = 200;
             saveStateSnapshot(false);
             broadcastSitrepsPerUser();
-            emitLog("SITREP", `${record.author} poslao privatni SITREP → ${record.targetLabel}.`, "info");
+
+            const logTagMap = {
+                sitrep: "SITREP",
+                medevac: "MEDEVAC",
+                uxo: "UXO ID",
+                salute: "SALUTE",
+                logreq: "LOGREQ"
+            };
+            const logTag = logTagMap[reportType] || "SITREP";
+            const logLevel = priority === "urgent" ? "warn" : "info";
+            emitLog(logTag, `${record.author} poslao ${logTag} izvješće → ${record.targetLabel}.`, logLevel);
         });
 
         socket.on("delete-sitrep", (payload) => {
@@ -1907,7 +1948,7 @@ function startServer(onLog, port = 3000) {
             const myKey = getUserKey(current);
             const canDel = Boolean(myKey && target.authorKey === myKey);
             if (!canDel) {
-                socket.emit("permission-denied", { message: "SITREP izvješće može obrisati samo korisnik koji ga je kreirao." });
+                socket.emit("permission-denied", { message: "Taktičko izvješće može obrisati samo korisnik koji ga je kreirao." });
                 return;
             }
             sitreps.splice(idx, 1);
