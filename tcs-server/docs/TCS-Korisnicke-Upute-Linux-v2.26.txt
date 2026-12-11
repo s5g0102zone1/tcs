@@ -1,0 +1,342 @@
+================================================================================
+TACTICAL CHAT SYSTEM (TCS) v2.26 — KORISNIČKE UPUTE ZA LINUX BUILD
+(Desktop GUI + Headless systemd + Samba AD DC + OpenLDAP)
+================================================================================
+Verzija dokumenta: 2.26.0
+Platforma:         Linux 64-bit (x64, glibc >= 2.28)
+Distribucije:      Rocky Linux 8/9, RHEL, AlmaLinux, Fedora, Ubuntu, Debian, Mint
+Autentikacija:     Lokalna prijava | Samba AD DC / Windows AD | OpenLDAP / POSIX
+Paketi:            TCS-Server-Linux-2.26.0-x64.tar.gz (.rpm / .deb / .AppImage)
+                   TCS-Klijent-Linux-2.26.0-x64.tar.gz (.rpm / .deb / .AppImage)
+================================================================================
+
+SADRŽAJ
+-------
+1. Pregled sustava, Linux paketi i sistemski zahtjevi
+2. KORAK 1: Instalacija TCS Poslužitelja na Linux s grafičkim sučeljem (Desktop)
+3. KORAK 2: Instalacija Headless TCS Poslužitelja bez GUI-a (systemd servis)
+4. KORAK 3: Podešavanje autentikacije — Lokalno, Samba AD DC i OpenLDAP
+5. KORAK 4: Instalacija i prijava u TCS Klijent na Linux radnim stanicama
+6. KORAK 5: Mreža, Firewall (firewalld / ufw) i SELinux na Rocky Linuxu
+7. KORAK 6: Izrada Linux buildova, GitHub Actions CI i E2E test svježe instalacije
+8. KORAK 7: Rješavanje najčešćih problema na Linuxu (Troubleshooting)
+
+================================================================================
+1. PREGLED SUSTAVA, LINUX PAKETI I SISTEMSKI ZAHTJEVI
+================================================================================
+
+Linux izdanje TCS v2.26 donosi kompletnu grafičku i headless podršku za
+zatvorene LAN mreže, uz ugrađenu nativnu podršku za:
+  - Lokalnu autentikaciju (lozinke po ulogama)
+  - Samba AD DC i Windows Active Directory (LDAP / LDAPS, sAMAccountName + memberOf)
+  - OpenLDAP / FreeIPA / POSIX LDAP (uid/cn/mail filter + memberOf / memberUid)
+
+Dostupni Linux formati:
+  1) Prijenosni .tar.gz (radi na SVIM distribucijama — Rocky, Ubuntu, Debian, Fedora):
+       - TCS-Server-Linux-2.26.0-x64.tar.gz   (~95,3 MB)
+       - TCS-Klijent-Linux-2.26.0-x64.tar.gz  (~94,5 MB)
+  2) Nativni paketi (.rpm za Rocky/RHEL/Fedora, .deb za Ubuntu/Debian, .AppImage):
+       - Automatski se grade putem GitHub Actions workflowa
+         (.github/workflows/build-linux.yml) ili lokalno naredbom npm run build:linux:all.
+  3) Headless Node.js poslužitelj (systemd servis):
+       - Za Linux servere bez monitora/GUI-a (samo SSH terminal, bez Electrona).
+
+Kompatibilnost u mješovitoj mreži:
+  - Linux poslužitelj i Linux klijenti 100% su mrežno kompatibilni s Windows
+    klijentima i poslužiteljima na istoj LAN mreži (TCP port 3000).
+
+Sistemski zahtjevi:
+  - 64-bitni Linux (x64) s glibc >= 2.28 (Rocky Linux 8 ima 2.28, Rocky 9 ima 2.34,
+    Ubuntu 20.04/22.04/24.04, Debian 11/12, Fedora 38+)
+  - Za Desktop GUI na minimalnom Linuxu (ako nije instaliran puni Workstation):
+      Rocky/RHEL/Fedora: sudo dnf install -y gtk3 nss alsa-lib libXScrnSaver
+      Ubuntu/Debian:     sudo apt install -y libgtk-3-0 libnss3 libasound2 libxss1
+  - Za Headless servis: Node.js 20 LTS
+
+================================================================================
+2. KORAK 1: INSTALACIJA TCS POSLUŽITELJA NA LINUX (DESKTOP GUI)
+================================================================================
+
+Opcija A — Instalacija iz .tar.gz (preporučeno za Rocky, Ubuntu, Debian, Fedora):
+  1. Prebacite datoteku TCS-Server-Linux-2.26.0-x64.tar.gz i skriptu
+     scripts/linux/install-tcs-server.sh na Linux računalo.
+  2. Pokrenite instalacijsku skriptu s root ovlastima:
+       sudo bash install-tcs-server.sh TCS-Server-Linux-2.26.0-x64.tar.gz
+  3. Skripta automatski odrađuje sve korake:
+       - raspakirava aplikaciju u /opt/tcs-server i postavlja chmod +x,
+       - kreira početnu konfiguraciju /etc/tcs-server/login.env (prava 600),
+       - kreira mapu /var/lib/tcs-server,
+       - postavlja prečac /usr/share/applications/tcs-server.desktop (--no-sandbox),
+       - kreira terminal naredbu /usr/local/bin/tcs-server,
+       - automatski otvara TCP port 3000 u firewalld (Rocky/RHEL/Fedora) ili ufw
+         (Ubuntu/Debian).
+  4. Pokretanje poslužitelja:
+       - iz izbornika aplikacija ("Tactical Chat System - Server"), ili
+       - iz terminala naredbom: tcs-server
+
+Opcija B — Instalacija nativnog .rpm / .deb / .AppImage paketa:
+  - Rocky Linux / RHEL / AlmaLinux / Fedora (.rpm):
+      sudo dnf install -y ./TCS-Server-Linux-2.26.0-x64.rpm
+  - Ubuntu / Debian / Mint (.deb):
+      sudo apt install -y ./TCS-Server-Linux-2.26.0-x64.deb
+  - AppImage (bez instalacije):
+      chmod +x TCS-Server-Linux-2.26.0-x64.AppImage
+      ./TCS-Server-Linux-2.26.0-x64.AppImage --no-sandbox
+
+Lokacije podataka za Desktop Linux poslužitelj:
+  - Podaci, baza, backupi, logovi i karte:
+      ~/.config/tactical-chat-system-server/data/
+  - Spremljena konfiguracija autentikacije iz GUI-a:
+      ~/.config/tactical-chat-system-server/login.env
+  - Sistemski fallback konfiguracije (ako korisnički login.env ne postoji):
+      /etc/tcs-server/login.env
+
+================================================================================
+3. KORAK 2: INSTALACIJA HEADLESS TCS POSLUŽITELJA BEZ GUI-A (SYSTEMD SERVIS)
+================================================================================
+
+Ako koristite čisti Linux poslužitelj bez grafičkog sučelja (npr. Rocky Linux
+Minimal Server putem SSH-a), poslužitelj se pokreće izravno pod Node.js-om:
+
+Korak 2.1 — Instalacija Node.js 20 LTS:
+  - Rocky Linux 8 / 9:
+      sudo dnf module reset nodejs -y
+      sudo dnf module enable nodejs:20 -y
+      sudo dnf install -y nodejs
+  - Ubuntu / Debian:
+      curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+      sudo apt install -y nodejs
+
+Korak 2.2 — Postavljanje datoteka i ovisnosti:
+  sudo mkdir -p /opt/tcs-server-headless /etc/tcs-server /var/lib/tcs-server
+  sudo cp -r tcs-server/server tcs-server/package.json tcs-server/package-lock.json /opt/tcs-server-headless/
+  cd /opt/tcs-server-headless
+  sudo npm ci --omit=dev
+
+Korak 2.3 — Konfiguracija /etc/tcs-server/login.env:
+  sudo cp tcs-server/login.env.example /etc/tcs-server/login.env
+  sudo chmod 600 /etc/tcs-server/login.env
+  sudo nano /etc/tcs-server/login.env
+  (Uredite AUTH_MODE, Samba AD ili OpenLDAP podatke — vidi Korak 3 ispod.)
+
+Korak 2.4 — Instalacija i pokretanje systemd servisa:
+  sudo cp tcs-server/scripts/linux/tcs-server.service /etc/systemd/system/tcs-server.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now tcs-server
+
+Korak 2.5 — Provjera rada i pregled logova:
+  sudo systemctl status tcs-server
+  sudo journalctl -u tcs-server -f
+  curl -s http://localhost:3000/api/health
+
+U headless načinu svi podaci spremaju se u /var/lib/tcs-server/data/, a servis
+se automatski pokreće pri svakom restartu Linux servera (Restart=always).
+
+================================================================================
+4. KORAK 3: PODEŠAVANJE AUTENTIKACIJE — LOKALNO, SAMBA AD DC I OPENLDAP
+================================================================================
+
+4.1 Podešavanje kroz grafičko sučelje poslužitelja (najbrži način — bez restarta!)
+  1. Otvorite TCS Poslužitelj na Linuxu i kliknite gumb "LDAP / Samba" u gornjoj
+     traci. (U bočnoj traci vidljiv je trenutni status: LOKALNO / SAMBA AD / OPENLDAP.)
+  2. Odaberite:
+       - Način autentikacije:
+           * Lokalno (lozinke po ulogama)
+           * LDAP / Samba AD / Active Directory
+       - Tip direktorija (kada je odabran LDAP):
+           * Samba AD DC / Windows Active Directory
+           * OpenLDAP / FreeIPA / POSIX LDAP
+  3. Popunite polja:
+       - LDAP / LDAPS URL:       ldaps://192.168.100.10:636 (ili ldap://...:389)
+       - Base DN:                DC=tcs,DC=lan
+       - Domena (DNS):           tcs.lan
+       - NetBIOS domena:         TCS
+       - Bind DN:                CN=tcs-bind,CN=Users,DC=tcs,DC=lan
+                                 (za OpenLDAP može ostati prazno za anonimni lookup)
+       - Bind lozinka:           lozinka servisnog računa za pretragu direktorija
+       - OpenLDAP filter:        (|(uid={{username}})(cn={{username}})(mail={{username}}))
+       - Admin grupa:            CN=TCS-Admins       -> dodjeljuje ulogu ADMINISTRATOR
+       - Zapovjednik grupa:      CN=TCS-Commanders   -> dodjeljuje ulogu ZAPOVJEDNIK
+       - Operater grupa:         CN=TCS-Operators    -> dodjeljuje ulogu OPERATER
+       - Strogo provjeri TLS:    isključeno za samopotpisani certifikat;
+                                 uključeno ako sustav ima instaliran interni CA
+       - Lokalne lozinke i PIN:  ADMIN2026 / ZAPOVJEDNIK2026 / TCS2026 / PIN 1234
+  4. Kliknite "Testiraj LDAP / Samba vezu" — poslužitelj odmah provjerava mrežnu
+     vezu, Bind i Base DN te ispisuje latenciju u milisekundama ili točnu grešku.
+  5. Kliknite "Spremi i primijeni" — promjene se atomski zapisuju u login.env i
+     aktiviraju ODMAH BEZ RESTARTA poslužitelja!
+
+4.2 Priprema Samba AD DC poslužitelja (primjer s samba-tool)
+  Na vašem Samba AD Domain Controlleru kreirajte servisni račun i grupe:
+    sudo samba-tool user create tcs-bind 'JakaBindLozinka2026!' --description="TCS LDAP lookup"
+    sudo samba-tool user setexpiry tcs-bind --noexpiry
+    sudo samba-tool group add TCS-Admins
+    sudo samba-tool group add TCS-Commanders
+    sudo samba-tool group add TCS-Operators
+    sudo samba-tool group addmembers TCS-Admins ihorvat
+    sudo samba-tool group addmembers TCS-Commanders kpetrovic
+
+  Primjer /etc/tcs-server/login.env za Samba AD DC:
+    AUTH_MODE=ldap
+    AD_DIRECTORY_TYPE=samba
+    AD_LDAP_URL=ldaps://192.168.100.10:636
+    AD_BASE_DN=DC=tcs,DC=lan
+    AD_DOMAIN=tcs.lan
+    AD_NETBIOS=TCS
+    AD_BIND_DN=CN=tcs-bind,CN=Users,DC=tcs,DC=lan
+    AD_BIND_PASSWORD=JakaBindLozinka2026!
+    AD_TLS_REJECT_UNAUTHORIZED=false
+    AD_GROUP_ADMIN=CN=TCS-Admins
+    AD_GROUP_COMMANDER=CN=TCS-Commanders
+    AD_GROUP_OPERATOR=CN=TCS-Operators
+
+4.3 Primjer konfiguracije za OpenLDAP / POSIX LDAP
+  Poslužitelj u OpenLDAP načinu:
+    1) pronađe korisnički DN po filteru AD_USER_FILTER (uid / cn / mail),
+    2) pročita uloge iz memberOf ili automatski pretraži POSIX/groupOfNames grupe
+       (member, uniqueMember, memberUid),
+    3) izvrši LDAP Bind pronađenim korisničkim DN-om i korisnikovom lozinkom.
+
+  Primjer /etc/tcs-server/login.env za OpenLDAP:
+    AUTH_MODE=ldap
+    AD_DIRECTORY_TYPE=openldap
+    AD_LDAP_URL=ldaps://192.168.100.20:636
+    AD_BASE_DN=dc=tcs,dc=lan
+    AD_DOMAIN=tcs.lan
+    AD_BIND_DN=cn=readonly,dc=tcs,dc=lan
+    AD_BIND_PASSWORD=TajnaOpenLdapLozinka
+    AD_USER_FILTER=(|(uid={{username}})(cn={{username}})(mail={{username}}))
+    AD_TLS_REJECT_UNAUTHORIZED=false
+    AD_GROUP_ADMIN=cn=TCS-Admins
+    AD_GROUP_COMMANDER=cn=TCS-Commanders
+    AD_GROUP_OPERATOR=cn=TCS-Operators
+
+4.4 Redoslijed učitavanja login.env datoteke (prioritet)
+  1. Varijabla okoline TCS_CONFIG_FILE (ako je zadana)
+  2. $TCS_DATA_DIR/login.env
+  3. ~/.config/tactical-chat-system-server/login.env (GUI spremljene postavke)
+  4. /etc/tcs-server/login.env (sistemska Linux konfiguracija)
+  5. <instalacijska-mapa>/resources/login.env
+
+================================================================================
+5. KORAK 4: INSTALACIJA I PRIJAVA U TCS KLIJENT NA LINUX RADNIM STANICAMA
+================================================================================
+
+Korak 4.1 — Instalacija klijenta na Rocky / Ubuntu / Fedora:
+  Opcija A (.tar.gz — sve distribucije):
+    sudo bash install-tcs-client.sh TCS-Klijent-Linux-2.26.0-x64.tar.gz
+    (Instalira u /opt/tcs-client, dodaje ikonu, .desktop prečac s --no-sandbox
+     i naredbu /usr/local/bin/tcs-client.)
+
+  Opcija B (.rpm na Rocky/Fedora ili .deb na Ubuntu/Debian):
+    sudo dnf install -y ./TCS-Klijent-Linux-2.26.0-x64.rpm
+    # ili:
+    sudo apt install -y ./TCS-Klijent-Linux-2.26.0-x64.deb
+
+Korak 4.2 — Pokretanje i automatska detekcija LDAP / Samba prijave:
+  1. Pokrenite "Tactical Chat System - Klijent" iz izbornika aplikacija ili
+     naredbom: tcs-client
+  2. U polje "Poslužitelj" upišite IP adresu i port poslužitelja
+     (npr. 192.168.100.10:3000).
+  3. Klijent automatski provjerava poslužitelj (/api/health) i prikazuje statusnu
+     oznaku iznad obrasca:
+       - "● Poslužitelj aktivan • LOKALNA PRIJAVA"
+       - "● Poslužitelj aktivan • SAMBA AD / LDAP"
+       - "● Poslužitelj aktivan • OPENLDAP"
+  4. Kada poslužitelj koristi Samba AD ili OpenLDAP:
+       - Automatski se otvara polje "AD / LDAP korisničko ime" (možete ga
+         otvoriti i ručno klikom na link "AD / LDAP račun").
+       - Unesite domenski račun u bilo kojem formatu:
+           ihorvat  |  TCS\ihorvat  |  ihorvat@tcs.lan
+       - Unesite domensku (AD / LDAP) lozinku, odaberite čin i postrojbu.
+       - Ako "Ime i prezime" ili "Postrojba" ostanu prazni, poslužitelj ih
+         automatski popunjava iz direktorija (displayName / cn / department / ou).
+  5. Kliknite "PRIJAVA" — otvara se puni Chat GUI (kanali, DM, datoteke,
+     zapovijedi ACK, ploča/SITREP, Taktička karta RH s NATO MGRS mrežom i
+     Pop-out prozorom karte).
+
+================================================================================
+6. KORAK 5: MREŽA, FIREWALL (FIREWALLD / UFW) I SELINUX NA ROCKY LINUXU
+================================================================================
+
+Potrebni mrežni portovi:
+  - Klijenti -> TCS Poslužitelj:           TCP 3000 (ulazni na poslužitelju)
+  - TCS Poslužitelj -> Samba AD/OpenLDAP:  TCP 636 (LDAPS) ili TCP 389 (LDAP)
+  - Klijenti NE trebaju izravan pristup LDAP/Samba serveru!
+
+Ručno otvaranje Firewalla (ako niste koristili install-tcs-server.sh):
+  - Rocky Linux / RHEL / AlmaLinux / Fedora (firewalld):
+      sudo firewall-cmd --permanent --add-port=3000/tcp
+      sudo firewall-cmd --reload
+      sudo firewall-cmd --list-ports
+
+  - Ubuntu / Debian (ufw):
+      sudo ufw allow 3000/tcp comment "TCS Posluzitelj"
+      sudo ufw status
+
+Provjera da poslužitelj sluša i odgovara:
+  ss -tlnp | grep 3000
+  curl -s http://127.0.0.1:3000/api/health
+
+SELinux napomena na Rocky Linuxu:
+  - Standardno Node.js / Electron na portu 3000 i čitanje /etc/tcs-server/login.env
+    radi bez promjena SELinux politike. Ako premjestite podatke u nestandardnu
+    mapu i SELinux blokira zapis, provjerite s: sudo ausearch -m avc -ts recent.
+
+================================================================================
+7. KORAK 6: IZRADA LINUX BUILDOVA, GITHUB ACTIONS CI I E2E TEST
+================================================================================
+
+7.1 Izrada Linux .tar.gz paketa (radi na Windowsu i Linuxu):
+  cd tcs-client && npm run build:linux
+  cd tcs-server && npm run build:linux
+
+7.2 Izrada svih nativnih Linux formata na Linux stroju (.AppImage, .deb, .rpm, .tar.gz):
+  sudo dnf install -y rpm-build    # na Rocky/Fedori (na Ubuntu: sudo apt install -y rpm)
+  cd tcs-client && npm ci && npm run build:linux:all
+  cd ../tcs-server && npm ci && npm run build:linux:all
+
+7.3 Automatski GitHub Actions build:
+  - U repozitoriju s5g0102zone1/tcs nalazi se workflow
+    .github/workflows/build-linux.yml.
+  - Na GitHubu otvorite karticu Actions -> "Build Linux Packages" -> Run workflow
+    za automatsko generiranje .AppImage, .deb, .rpm i .tar.gz artefakata.
+
+7.4 Pokretanje real-time E2E testa svježe instalacije:
+  cd tcs-server
+  npm run test:e2e
+  (Diže svjež poslužitelj u praznoj privremenoj mapi + lokalni TCP LDAPv3 test
+   poslužitelj i provjerava lokalnu prijavu, chat uživo, upload/download, backup,
+   Samba AD DC s NETBIOS/UPN prijavom i OpenLDAP s POSIX memberUid grupama.)
+
+================================================================================
+8. KORAK 7: RJEŠAVANJE NAJČEŠĆIH PROBLEMA NA LINUXU (TROUBLESHOOTING)
+================================================================================
+
+Problem 1: Electron se ne pokreće na Rocky / Ubuntu ("SUID sandbox" greška)
+  - Pokrenite aplikaciju sa zastavicom --no-sandbox (već je uključena u
+    install-tcs-client.sh i install-tcs-server.sh .desktop prečace):
+      tcs-client --no-sandbox
+      tcs-server --no-sandbox
+
+Problem 2: Greška TLS certifikata pri LDAPS spajanju (self-signed certificate)
+  - U prozoru "LDAP / Samba" isključite opciju "Strogo provjeri TLS/LDAPS
+    certifikat" (u login.env: AD_TLS_REJECT_UNAUTHORIZED=false), ili instalirajte
+    CA certifikat vašeg DC-a u sustav (/etc/pki/ca-trust/source/anchors/ +
+    sudo update-ca-trust na Rockyju).
+
+Problem 3: "Invalid credentials Code: 0x31" pri LDAP/Samba prijavi
+  - Provjerite AD_BIND_DN i AD_BIND_PASSWORD u login.env (kliknite "Testiraj
+    LDAP / Samba vezu" u sučelju poslužitelja).
+  - Provjerite je li korisnikov račun aktivan u Samba AD-u (nije zaključan/istekao)
+    i odgovara li AD_DOMAIN vašoj stvarnoj UPN domeni (npr. tcs.lan).
+
+Problem 4: Korisnik iz OpenLDAP-a dobiva ulogu OPERATER umjesto ADMIN/ZAPOVJEDNIK
+  - Provjerite točan naziv/DN grupe u AD_GROUP_ADMIN / AD_GROUP_COMMANDER
+    (npr. CN=TCS-Admins ili cn=admins,ou=Groups,dc=tcs,dc=lan) i je li korisnik
+    član te grupe putem memberOf, member ili memberUid atributa.
+
+Problem 5: Klijenti se ne mogu spojiti na Linux poslužitelj s drugog računala
+  - Provjerite firewalld: sudo firewall-cmd --list-ports (mora sadržavati 3000/tcp).
+  - Provjerite servis: sudo systemctl status tcs-server && ss -tlnp | grep 3000.
+================================================================================
