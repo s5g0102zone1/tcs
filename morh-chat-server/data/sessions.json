@@ -1,21 +1,5 @@
 [
   {
-    "id": "self-1796897658482-zllg3w",
-    "username": "igor.micovski",
-    "name": "Igor Micovski",
-    "rank": "Časnički namjesnik",
-    "unit": "1.MB Tigrovi",
-    "adAccount": null,
-    "role": "admin",
-    "roleLabel": "ADMINISTRATOR",
-    "availability": "active",
-    "ip": "127.0.0.1",
-    "joinedChannelId": "ch-1796770677750",
-    "joinedChannelName": "S6",
-    "token": "25512d04ad0359e325d20014d2999b927c22b617b6267ff3",
-    "expiresAt": 1796984058802
-  },
-  {
     "id": "self-1796897943252-5r4fh5",
     "username": "silvio.gajdek",
     "name": "Silvio Gajdek",
