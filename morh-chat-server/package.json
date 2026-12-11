@@ -1,13 +1,14 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "author": "Tactical Chat System",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "prepare:sidebar": "powershell -ExecutionPolicy Bypass -File scripts/make-nsis-sidebar.ps1 -Mode server",
+    "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
+    "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "build": "electron-builder --win nsis --x64",
     "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
     "build:rpm": "electron-builder --linux rpm"
@@ -21,23 +22,29 @@
     "appId": "hr.tcs.tactical.chat.server",
     "productName": "Tactical Chat System - Server",
     "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "hr",
+      "en-US"
+    ],
     "files": [
       "main.js",
+      "preload.js",
       "server-ui.html",
       "server/**/*",
       "assets/**/*",
       "build/icon.ico",
-      "build/installerSidebar.bmp",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
     ],
     "extraResources": [
       {
         "from": "login.env",
-        "to": "login.env",
-        "filter": [
-          "**/*"
-        ]
+        "to": "login.env"
+      },
+      {
+        "from": "login.env.example",
+        "to": "login.env.example"
       }
     ],
     "directories": {
@@ -54,7 +61,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "requestedExecutionLevel": "requireAdministrator",
+      "requestedExecutionLevel": "asInvoker",
       "artifactName": "TCS-Server-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -68,7 +75,7 @@
       "uninstallerIcon": "build/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/installerSidebar.bmp",
-      "deleteAppDataOnUninstall": true,
+      "deleteAppDataOnUninstall": false,
       "installerLanguages": [
         "hr_HR",
         "en_US"

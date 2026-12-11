@@ -1,29 +1,33 @@
 {
   "name": "tactical-chat-system-client",
   "productName": "Tactical Chat System - Klijent",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "description": "Klijentska aplikacija za Tactical Chat System (TCS) — sigurna LAN komunikacija, operativni kanali, privatne poruke i razmjena datoteka",
   "author": "Tactical Chat System",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client",
+    "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client",
     "build": "electron-builder --win nsis --x64",
-    "build:all": "electron-builder --win nsis --x64 --ia32",
+    "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
     "build:rpm": "electron-builder --linux rpm"
   },
-  "dependencies": {
-    "socket.io-client": "^4.8.0"
-  },
+  "dependencies": {},
   "build": {
     "appId": "hr.tcs.tactical.chat.client",
     "productName": "Tactical Chat System - Klijent",
     "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "hr",
+      "en-US"
+    ],
     "files": [
       "main.js",
+      "preload.js",
       "public/**/*",
-      "!public/app-base.js",
       "build/icon.ico",
-      "build/installerSidebar.bmp",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
     ],
@@ -41,7 +45,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "requestedExecutionLevel": "requireAdministrator",
+      "requestedExecutionLevel": "asInvoker",
       "artifactName": "TCS-Klijent-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -55,7 +59,7 @@
       "uninstallerIcon": "build/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/installerSidebar.bmp",
-      "deleteAppDataOnUninstall": true,
+      "deleteAppDataOnUninstall": false,
       "installerLanguages": [
         "hr_HR",
         "en_US"
@@ -72,6 +76,7 @@
   },
   "devDependencies": {
     "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "socket.io-client": "^4.8.0"
   }
 }
