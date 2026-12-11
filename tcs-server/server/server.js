@@ -105,6 +105,30 @@ if (isLdapSupportedPlatform()) {
     activeEnvFilePath = loadDotEnvFile(false);
 }
 
+const LOCAL_AUTH_FILE_PATH = path.join(STORAGE_ROOT, "local-auth.json");
+
+function loadLocalAuthOverrides() {
+    try {
+        if (!fs.existsSync(LOCAL_AUTH_FILE_PATH)) return;
+        const parsed = JSON.parse(fs.readFileSync(LOCAL_AUTH_FILE_PATH, "utf8"));
+        if (!parsed || typeof parsed !== "object") return;
+        if (typeof parsed.localAdminPassword === "string" && parsed.localAdminPassword.trim() && process.env.LOCAL_ADMIN_PASSWORD === undefined) {
+            process.env.LOCAL_ADMIN_PASSWORD = parsed.localAdminPassword.trim();
+        }
+        if (typeof parsed.localCommanderPassword === "string" && parsed.localCommanderPassword.trim() && process.env.LOCAL_COMMANDER_PASSWORD === undefined) {
+            process.env.LOCAL_COMMANDER_PASSWORD = parsed.localCommanderPassword.trim();
+        }
+        if (typeof parsed.localOperatorPassword === "string" && parsed.localOperatorPassword.trim() && process.env.LOCAL_OPERATOR_PASSWORD === undefined) {
+            process.env.LOCAL_OPERATOR_PASSWORD = parsed.localOperatorPassword.trim();
+        }
+        if (typeof parsed.defaultLockedChannelPin === "string" && parsed.defaultLockedChannelPin.trim() && process.env.DEFAULT_LOCKED_CHANNEL_PIN === undefined) {
+            process.env.DEFAULT_LOCKED_CHANNEL_PIN = parsed.defaultLockedChannelPin.trim();
+        }
+    } catch (_) {}
+}
+
+loadLocalAuthOverrides();
+
 let activeServerInfo = null;
 let activeEmitLogFn = null;
 
@@ -173,6 +197,8 @@ let activeShutdownFn = null;
 let activeEmergencySaveFn = null;
 let activeManualBackupFn = null;
 let activeResetAllDataFn = null;
+let activeKickUserFn = null;
+let activeOnlineCountFn = null;
 
 function ensureStorageDirs() {
     fs.mkdirSync(LOGS_DIR, { recursive: true });
@@ -663,6 +689,43 @@ function saveAuthConfig(payload = {}) {
     return { ok: true, config: getAuthConfig(), configPath: targetPath };
 }
 
+function saveLocalAuthConfig(payload = {}) {
+    const adminPwd = String(payload?.localAdminPassword ?? authConfig.localAdminPassword ?? "").trim().slice(0, 80);
+    const cmdPwd = String(payload?.localCommanderPassword ?? authConfig.localCommanderPassword ?? "").trim().slice(0, 80);
+    const opPwd = String(payload?.localOperatorPassword ?? authConfig.localOperatorPassword ?? "").trim().slice(0, 80);
+    const pin = String(payload?.defaultLockedChannelPin ?? authConfig.defaultLockedChannelPin ?? "1234").trim().slice(0, 20) || "1234";
+
+    if (!adminPwd || !cmdPwd || !opPwd) {
+        return { ok: false, error: "Sve tri pristupne lozinke (Administrator, Zapovjednik, Operater) moraju biti popunjene." };
+    }
+    const lowerSet = new Set([adminPwd.toLowerCase(), cmdPwd.toLowerCase(), opPwd.toLowerCase()]);
+    if (lowerSet.size < 3) {
+        return { ok: false, error: "Lozinke za Administratora, Zapovjednika i Operatera moraju biti međusobno različite." };
+    }
+
+    ensureStorageDirs();
+    const record = {
+        localAdminPassword: adminPwd,
+        localCommanderPassword: cmdPwd,
+        localOperatorPassword: opPwd,
+        defaultLockedChannelPin: pin,
+        updatedAt: new Date().toISOString()
+    };
+    writeFileAtomic(LOCAL_AUTH_FILE_PATH, JSON.stringify(record, null, 2), "utf8");
+    try { fs.chmodSync(LOCAL_AUTH_FILE_PATH, 0o600); } catch (_) {}
+
+    process.env.LOCAL_ADMIN_PASSWORD = adminPwd;
+    process.env.LOCAL_COMMANDER_PASSWORD = cmdPwd;
+    process.env.LOCAL_OPERATOR_PASSWORD = opPwd;
+    process.env.DEFAULT_LOCKED_CHANNEL_PIN = pin;
+    authConfig = readAuthConfigFromEnv();
+
+    if (typeof activeEmitLogFn === "function") {
+        activeEmitLogFn("SIGURNOST", "Ažurirane lokalne pristupne lozinke i zadani PIN (primijenjeno odmah).", "success");
+    }
+    return { ok: true, config: getAuthConfig(), configPath: LOCAL_AUTH_FILE_PATH };
+}
+
 async function testLdapConnection(candidate = {}) {
     if (!isLdapSupportedPlatform()) {
         return { ok: false, error: "LDAP/Samba autentikacija je dostupna isključivo u Linux verziji." };
@@ -1049,10 +1112,20 @@ function startServer(onLog, port = 3000) {
     loadSavedState();
     loadSavedSessions();
 
+    const countBackupSnapshots = () => {
+        try {
+            if (fs.existsSync(BACKUPS_DIR)) {
+                return fs.readdirSync(BACKUPS_DIR).filter((f) => f.startsWith("snapshot-")).length;
+            }
+        } catch (_) {}
+        return 0;
+    };
+
     const getStats = () => ({
         onlineCount: connectedUsers.size,
         channelsCount: 1 + customChannels.size,
         messagesCount: totalMessages,
+        snapshotsCount: countBackupSnapshots(),
         users: Array.from(connectedUsers.values())
     });
 
@@ -2613,7 +2686,36 @@ function startServer(onLog, port = 3000) {
         saveStateSnapshot(true);
         saveSessions();
         emitLog("BACKUP", `Ručni sigurnosni snapshot spremljen u ${BACKUPS_DIR}.`, "success");
-        return { ok: true, backupsDir: BACKUPS_DIR };
+        return { ok: true, backupsDir: BACKUPS_DIR, snapshotsCount: countBackupSnapshots() };
+    };
+
+    activeOnlineCountFn = () => connectedUsers.size;
+
+    activeKickUserFn = (userId) => {
+        const targetId = String(userId || "").trim();
+        if (!targetId) return { ok: false, error: "Nedostaje ID korisnika." };
+        let kickedName = null;
+        for (const [sockId, u] of Array.from(connectedUsers.entries())) {
+            if (u.id === targetId || sockId === targetId) {
+                kickedName = `${u.rank || ""} ${u.name || "Operater"}`.trim();
+                io.to(sockId).emit("kicked", { reason: "Administrator TCS poslužitelja vas je odspojio." });
+                const targetSock = io.sockets.sockets.get(sockId);
+                connectedUsers.delete(sockId);
+                for (const [tok, sess] of Array.from(sessionTokens.entries())) {
+                    if (sess.id === u.id) sessionTokens.delete(tok);
+                }
+                if (targetSock) {
+                    setTimeout(() => {
+                        try { targetSock.disconnect(true); } catch (_) {}
+                    }, 120);
+                }
+            }
+        }
+        if (!kickedName) return { ok: false, error: "Korisnik više nije spojen." };
+        saveSessions();
+        broadcastUsers();
+        emitLog("SIGURNOST", `Administrator poslužitelja odspojio korisnika: ${kickedName}.`, "warn", "user-leave");
+        return { ok: true, kickedName };
     };
 
     activeResetAllDataFn = () => {
@@ -2696,6 +2798,8 @@ function startServer(onLog, port = 3000) {
         activeEmergencySaveFn = null;
         activeManualBackupFn = null;
         activeResetAllDataFn = null;
+        activeKickUserFn = null;
+        activeOnlineCountFn = null;
     };
 
     server.on("error", (err) => {
@@ -2737,6 +2841,7 @@ function startServer(onLog, port = 3000) {
         tlsCertPath,
         startedAt,
         storageRoot: STORAGE_ROOT,
+        snapshotsCount: countBackupSnapshots(),
         ldapSupported: isLdapSupportedPlatform(),
         authMode: isLdapSupportedPlatform() ? authConfig.authMode : "local",
         directoryType: isLdapSupportedPlatform() ? authConfig.directoryType : null
@@ -2771,6 +2876,20 @@ function resetAllData() {
     return { ok: false };
 }
 
+function kickUserById(userId) {
+    if (typeof activeKickUserFn === "function") {
+        return activeKickUserFn(userId);
+    }
+    return { ok: false, error: "Server nije aktivan." };
+}
+
+function getOnlineCount() {
+    if (typeof activeOnlineCountFn === "function") {
+        return activeOnlineCountFn();
+    }
+    return 0;
+}
+
 if (require.main === module) {
     const cliPort = Number(process.env.PORT || process.env.TCS_PORT || 3000) || 3000;
     startServer((entry) => {
@@ -2790,8 +2909,11 @@ module.exports = {
     emergencySave,
     createManualBackup,
     resetAllData,
+    kickUserById,
+    getOnlineCount,
     getLocalLanIp,
     getAuthConfig,
     saveAuthConfig,
+    saveLocalAuthConfig,
     testLdapConnection
 };
