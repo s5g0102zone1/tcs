@@ -414,10 +414,17 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
             if (entry.memberOf) {
                 resolvedGroups = Array.isArray(entry.memberOf) ? entry.memberOf : [entry.memberOf];
             } else {
-                const safeDn = escapeLdapFilter(entry.dn);
+                const { OrFilter, EqualityFilter } = require("ldapts");
+                const grpFilter = new OrFilter({
+                    filters: [
+                        new EqualityFilter({ attribute: "member", value: entry.dn }),
+                        new EqualityFilter({ attribute: "uniqueMember", value: entry.dn }),
+                        new EqualityFilter({ attribute: "memberUid", value: shortUser })
+                    ]
+                });
                 const { searchEntries: grpEntries } = await lookupClient.search(adCfg.baseDN, {
                     scope: "sub",
-                    filter: `(|(member=${safeDn})(uniqueMember=${safeDn})(memberUid=${safeUser}))`,
+                    filter: grpFilter,
                     attributes: ["dn", "cn"]
                 }).catch(() => ({ searchEntries: [] }));
                 resolvedGroups = (grpEntries || []).map((g) => g.dn || g.cn).filter(Boolean);
