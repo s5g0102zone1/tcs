@@ -2624,35 +2624,41 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!rosterEl) return;
         rosterEl.innerHTML = "";
 
+        const isEn = Boolean(window.TCS_I18N && window.TCS_I18N.getLang() === "en");
         sorted.forEach((u) => {
             const isSelf = state.operator && u.id === state.operator.id;
             const isDmActive = !isSelf && state.activeDmUserId === u.id;
             const unreadDmCount = !isSelf ? (state.unreadDms[u.id] || 0) : 0;
             const userChannel = u.joinedChannelId ? state.channels[u.joinedChannelId] : null;
-            const userChannelName = userChannel?.name || (u.joinedChannelId ? u.joinedChannelName : null);
+            const rawChName = userChannel?.name || (u.joinedChannelId ? u.joinedChannelName : null);
+            const userChannelName = (userChannel?.isDefault && isEn) ? "Main Operational Channel" : rawChName;
             const isInChannel = Boolean(u.joinedChannelId && (userChannel || userChannelName));
             const statusLabel = isInChannel
-                ? (userChannelName ? `U kanalu • ${userChannelName}` : "U kanalu")
-                : "Nije u kanalu";
+                ? (userChannelName ? `${isEn ? "In channel" : "U kanalu"} • ${userChannelName}` : (isEn ? "In channel" : "U kanalu"))
+                : (isEn ? "Not in channel" : "Nije u kanalu");
             const statusClass = isInChannel ? "tcc-roster-status in-channel" : "tcc-roster-status";
-            const roleShort = u.role === "admin" ? "ADM" : (u.role === "commander" ? "ZAP" : "");
+            const roleShort = u.role === "admin" ? "ADM" : (u.role === "commander" ? (isEn ? "CMD" : "ZAP") : "");
             const availKey = AVAILABILITY_META[u.availability] ? u.availability : "active";
             const availInfo = AVAILABILITY_META[availKey];
-            const availSuffix = availKey !== "active" ? ` • ${availInfo.label}` : "";
+            const availLabelEn = availKey === "active" ? "Active" : (availKey === "duty" ? "On duty" : (availKey === "busy" ? "Busy" : "Away"));
+            const availLabelDisp = isEn ? availLabelEn : availInfo.label;
+            const availSuffix = availKey !== "active" ? ` • ${availLabelDisp}` : "";
+            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(u.rank) : u.rank;
+            const youTag = isSelf ? (isEn ? " (you)" : " (vi)") : "";
 
             const row = document.createElement("div");
             row.className = `tcc-roster-row ${isSelf ? "is-self" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
             row.title = isSelf
-                ? `Desni klik za uređivanje vlastitog profila • ${availInfo.label} • ${statusLabel}`
+                ? `${isEn ? "Right-click to edit your profile" : "Desni klik za uređivanje vlastitog profila"} • ${availLabelDisp} • ${statusLabel}`
                 : (isAdmin()
-                    ? `Dvoklik za privatni razgovor • Desni klik za izbacivanje (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`
-                    : `Dvoklik za privatni razgovor (${u.rank} ${u.name}) • ${availInfo.label} • ${statusLabel}`);
+                    ? `${isEn ? "Double-click for private chat • Right-click to kick" : "Dvoklik za privatni razgovor • Desni klik za izbacivanje"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`
+                    : `${isEn ? "Double-click for private chat" : "Dvoklik za privatni razgovor"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`);
 
             row.innerHTML = `
-                <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availInfo.label)}"></i>
+                <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availLabelDisp)}"></i>
                 <div class="tcc-roster-info">
-                    <span class="tcc-roster-name">${escapeHtml(u.name)}${isSelf ? " (vi)" : ""}${roleShort ? ` [${roleShort}]` : ""}</span>
-                    <span class="tcc-roster-rank">${escapeHtml(u.rank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
+                    <span class="tcc-roster-name">${escapeHtml(u.name)}${youTag}${roleShort ? ` [${roleShort}]` : ""}</span>
+                    <span class="tcc-roster-rank">${escapeHtml(dispRank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
                 </div>
                 ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
             `;

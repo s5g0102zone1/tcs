@@ -931,6 +931,7 @@
             }
 
             let srvLang = resolveSrvLang();
+            let lastRenderedUsers = [];
             const langToggleBtn = document.getElementById("langToggleBtn");
             const langToggleLabel = document.getElementById("langToggleLabel");
 
@@ -953,6 +954,13 @@
                         ? verEl.textContent.replace("TCS Poslužitelj", "TCS Server")
                         : verEl.textContent.replace("TCS Server", "TCS Poslužitelj");
                 }
+                const backupBtn = document.getElementById("manualBackupBtn");
+                if (backupBtn) backupBtn.title = srvLang === "en" ? "Save a safety backup snapshot immediately" : "Spremi sigurnosni backup snapshot odmah";
+                const resetBtn = document.getElementById("resetDataBtn");
+                if (resetBtn) resetBtn.title = srvLang === "en" ? "Delete all old messages, channels, and backups for a clean fresh start" : "Obriši sve stare poruke, kanale i backupove za potpuno čisti početak";
+                if (themeToggleBtn) themeToggleBtn.title = srvLang === "en" ? "Switch theme" : "Promijeni temu";
+                if (langToggleBtn) langToggleBtn.title = srvLang === "en" ? "Switch language to Croatian (HR)" : "Prebaci jezik na engleski (EN)";
+                renderUsers(lastRenderedUsers);
             }
 
             function applyTheme(isDark) {
@@ -990,29 +998,33 @@
 
             function renderUsers(users) {
                 const list = Array.isArray(users) ? users : [];
+                lastRenderedUsers = list;
                 statOnlineEl.textContent = String(list.length);
                 usersCountBadge.textContent = `${list.length} ONLINE`;
                 usersList.innerHTML = "";
 
                 if (list.length === 0) {
-                    usersList.innerHTML = `<div class="srv-empty-users">Nema trenutno prijavljenih operatera u mreži.</div>`;
+                    const emptyText = (SRV_I18N[srvLang] || SRV_I18N.hr)["srv.noUsers"];
+                    usersList.innerHTML = `<div class="srv-empty-users">${emptyText}</div>`;
                     return;
                 }
 
                 list.forEach((u) => {
                     const card = document.createElement("div");
                     card.className = "srv-user-card";
+                    const chPrefix = srvLang === "en" ? "Channel: " : "Kanal: ";
+                    const inNet = srvLang === "en" ? "Online" : "U mreži";
                     card.innerHTML = `
                         <div class="srv-user-top">
                             <span class="srv-user-name">
                                 <span class="pulse-dot"></span>
-                                <span>${u.rank || ""} ${u.name || "Operater"}</span>
+                                <span>${u.rank || ""} ${u.name || "Operator"}</span>
                             </span>
                             <span class="srv-user-ip">${u.ip || "LAN"}</span>
                         </div>
                         <div class="srv-user-meta">
                             <span>${u.unit || "TCS"}</span>
-                            <span>${u.joinedChannelName ? "Kanal: " + u.joinedChannelName : "U mreži"}</span>
+                            <span>${u.joinedChannelName ? chPrefix + u.joinedChannelName : inNet}</span>
                         </div>
                     `;
                     usersList.appendChild(card);
@@ -1111,14 +1123,14 @@
             document.getElementById("clearLogBtn").addEventListener("click", () => {
                 allEntries.length = 0;
                 logList.innerHTML = "";
-                addEntry({ tag: "SISTEM", level: "system", message: "Zapisnik poslužitelja očišćen." });
+                addEntry({ tag: srvLang === "en" ? "SYSTEM" : "SISTEM", level: "system", message: srvLang === "en" ? "Server log cleared." : "Zapisnik poslužitelja očišćen." });
             });
 
             document.getElementById("manualBackupBtn")?.addEventListener("click", async () => {
                 if (!ipcRenderer) return;
                 const res = await ipcRenderer.invoke("trigger-manual-backup");
                 if (res && res.ok) {
-                    showToast("💾 Sigurnosni backup snapshot uspješno spremljen.", false);
+                    showToast(srvLang === "en" ? "Backup snapshot saved successfully." : "Sigurnosni backup snapshot uspješno spremljen.", false);
                 }
             });
 
@@ -1129,7 +1141,7 @@
                     allEntries.length = 0;
                     logList.innerHTML = "";
                     statChannelsEl.textContent = "1 / 0";
-                    showToast("🗑 Svi stari podaci su obrisani — poslužitelj je na čistom početku.", true);
+                    showToast(srvLang === "en" ? "All old data deleted — server reset to a clean state." : "Svi stari podaci su obrisani — poslužitelj je na čistom početku.", true);
                 }
             });
 
@@ -1137,10 +1149,10 @@
                 const addr = `http://${lanIpEl.textContent.trim()}:${portEl.textContent.trim()}`;
                 try {
                     await navigator.clipboard.writeText(addr);
-                    copyIpBtn.textContent = "KOPIRANO ✓";
+                    copyIpBtn.textContent = srvLang === "en" ? "COPIED ✓" : "KOPIRANO ✓";
                     copyIpBtn.classList.add("copied");
                     setTimeout(() => {
-                        copyIpBtn.textContent = "KOPIRAJ";
+                        copyIpBtn.textContent = (SRV_I18N[srvLang] || SRV_I18N.hr)["srv.copy"];
                         copyIpBtn.classList.remove("copied");
                     }, 1500);
                 } catch (_) {}
@@ -1174,7 +1186,7 @@
 
             async function initIpc() {
                 if (!ipcRenderer) {
-                    addEntry({ tag: "SISTEM", level: "system", message: "Poslužitelj aktivan (lokalni pregled)." });
+                    addEntry({ tag: srvLang === "en" ? "SYSTEM" : "SISTEM", level: "system", message: srvLang === "en" ? "Server active (local preview)." : "Poslužitelj aktivan (lokalni pregled)." });
                     return;
                 }
 
