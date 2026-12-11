@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-client",
   "productName": "Tactical Chat System - Klijent",
-  "version": "2.22.0",
+  "version": "2.23.0",
   "description": "Klijentska aplikacija za Tactical Chat System (TCS) — sigurna LAN komunikacija, operativni kanali, privatne poruke i razmjena datoteka",
   "author": "Tactical Chat System",
   "main": "main.js",
@@ -11,6 +11,8 @@
     "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client",
     "build": "electron-builder --win nsis --x64",
     "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
+    "build:linux": "electron-builder --linux tar.gz --x64",
+    "build:linux:all": "electron-builder --linux AppImage deb rpm tar.gz --x64",
     "build:rpm": "electron-builder --linux rpm"
   },
   "dependencies": {},
@@ -28,8 +30,15 @@
       "preload.js",
       "public/**/*",
       "build/icon.ico",
+      "build/icon.png",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
     ],
     "directories": {
       "output": "dist",
@@ -69,9 +78,23 @@
     },
     "linux": {
       "target": [
-        "rpm"
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
-      "category": "Network"
+      "icon": "build/icon.png",
+      "category": "Network",
+      "maintainer": "Tactical Chat System",
+      "synopsis": "Tactical Chat System (TCS) LAN Client",
+      "artifactName": "TCS-Klijent-Linux-${version}-${arch}.${ext}",
+      "desktop": {
+        "Name": "Tactical Chat System - Klijent",
+        "Comment": "Sigurna LAN taktička komunikacija (TCS)",
+        "Categories": "Network;InstantMessaging;"
+      }
     }
   },
   "devDependencies": {

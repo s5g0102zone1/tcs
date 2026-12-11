@@ -1,0 +1,21 @@
+[Unit]
+Description=Tactical Chat System (TCS) LAN Server (Local / Samba AD / OpenLDAP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tcs-server-headless
+ExecStart=/usr/bin/node /opt/tcs-server-headless/server/server.js
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=TCS_DATA_DIR=/var/lib/tcs-server
+Environment=TCS_CONFIG_FILE=/etc/tcs-server/login.env
+EnvironmentFile=-/etc/tcs-server/login.env
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

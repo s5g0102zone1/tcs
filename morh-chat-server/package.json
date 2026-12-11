@@ -1,16 +1,19 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.22.0",
+  "version": "2.23.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "author": "Tactical Chat System",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "start:headless": "node server/server.js",
     "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "build": "electron-builder --win nsis --x64",
     "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
+    "build:linux": "electron-builder --linux tar.gz --x64",
+    "build:linux:all": "electron-builder --linux AppImage deb rpm tar.gz --x64",
     "build:rpm": "electron-builder --linux rpm"
   },
   "dependencies": {
@@ -34,6 +37,7 @@
       "server/**/*",
       "assets/**/*",
       "build/icon.ico",
+      "build/icon.png",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
       "!dist/**/*"
     ],
@@ -45,6 +49,14 @@
       {
         "from": "login.env.example",
         "to": "login.env.example"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "README-LINUX.md",
+        "to": "README-LINUX.md"
       }
     ],
     "directories": {
@@ -85,9 +97,23 @@
     },
     "linux": {
       "target": [
-        "rpm"
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
-      "category": "Network"
+      "icon": "build/icon.png",
+      "category": "Network",
+      "maintainer": "Tactical Chat System",
+      "synopsis": "Tactical Chat System (TCS) LAN Server with Samba AD & OpenLDAP",
+      "artifactName": "TCS-Server-Linux-${version}-${arch}.${ext}",
+      "desktop": {
+        "Name": "Tactical Chat System - Server",
+        "Comment": "Centralni LAN poslužitelj (Lokalno / Samba AD / OpenLDAP)",
+        "Categories": "Network;"
+      }
     }
   },
   "devDependencies": {
