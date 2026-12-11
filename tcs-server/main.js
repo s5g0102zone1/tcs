@@ -1,10 +1,13 @@
-const { app, BrowserWindow, ipcMain, Menu, dialog, session } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, dialog, session, Tray, nativeImage, shell, clipboard } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
 const APP_TITLE = "TACTICAL CHAT SYSTEM — Poslužitelj";
 const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png");
 let mainWindow = null;
+let tray = null;
+let isQuitting = false;
+let currentUiLang = "hr";
 let serverInfo = null;
 let serverModule = null;
 const logBuffer = [];
@@ -103,6 +106,80 @@ function loadEnvIfPresent() {
     }
 }
 
+function createTray() {
+    if (tray) return;
+    try {
+        let icon = fs.existsSync(ICON_PATH) ? nativeImage.createFromPath(ICON_PATH) : nativeImage.createEmpty();
+        if (process.platform !== "win32" && !icon.isEmpty()) {
+            icon = icon.resize({ width: 22, height: 22 });
+        }
+        tray = new Tray(icon);
+        tray.setToolTip(APP_TITLE);
+
+        const showMainWindow = () => {
+            if (!mainWindow || mainWindow.isDestroyed()) {
+                createWindow();
+                return;
+            }
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.show();
+            mainWindow.focus();
+        };
+
+        const rebuildTrayMenu = () => {
+            const isEn = currentUiLang === "en";
+            const addr = serverInfo ? `${serverInfo.protocol || "https"}://${serverInfo.ip || "127.0.0.1"}:${serverInfo.port || 3000}` : "https://127.0.0.1:3000";
+            const online = serverModule && typeof serverModule.getOnlineCount === "function" ? serverModule.getOnlineCount() : 0;
+            const ctxMenu = Menu.buildFromTemplate([
+                { label: isEn ? `TCS Server (${online} online)` : `TCS Poslužitelj (${online} online)`, enabled: false },
+                { type: "separator" },
+                { label: isEn ? "Open Server Window" : "Otvori prozor poslužitelja", click: showMainWindow },
+                {
+                    label: isEn ? `Copy LAN address (${addr})` : `Kopiraj LAN adresu (${addr})`,
+                    click: () => {
+                        try { clipboard.writeText(addr); } catch (_) {}
+                    }
+                },
+                {
+                    label: isEn ? "Backup now" : "Backup sada",
+                    click: () => {
+                        try {
+                            if (serverModule && typeof serverModule.createManualBackup === "function") {
+                                serverModule.createManualBackup();
+                            }
+                        } catch (_) {}
+                    }
+                },
+                {
+                    label: isEn ? "Open data folder (data/)" : "Otvori mapu podataka (data/)",
+                    click: () => {
+                        if (serverInfo && serverInfo.storageRoot) {
+                            shell.openPath(serverInfo.storageRoot).catch(() => {});
+                        }
+                    }
+                },
+                { type: "separator" },
+                {
+                    label: isEn ? "Stop Server & Quit" : "Zaustavi poslužitelj i izađi",
+                    click: () => {
+                        isQuitting = true;
+                        handleGracefulShutdown();
+                        app.quit();
+                    }
+                }
+            ]);
+            tray.setContextMenu(ctxMenu);
+        };
+
+        rebuildTrayMenu();
+        tray.on("click", showMainWindow);
+        tray.on("double-click", showMainWindow);
+        tray.on("right-click", rebuildTrayMenu);
+    } catch (err) {
+        appendStartupError("createTray", err);
+    }
+}
+
 function createWindow() {
     Menu.setApplicationMenu(null);
 
@@ -135,7 +212,10 @@ function createWindow() {
         const langFile = path.join(process.resourcesPath || __dirname, "default-lang.txt");
         if (fs.existsSync(langFile)) {
             const raw = fs.readFileSync(langFile, "utf8").trim().toLowerCase();
-            if (raw === "en" || raw === "hr") defaultLang = raw;
+            if (raw === "en" || raw === "hr") {
+                defaultLang = raw;
+                currentUiLang = raw;
+            }
         }
     } catch (_) {}
     mainWindow.loadFile(
@@ -163,6 +243,38 @@ function createWindow() {
         }
     });
 
+    mainWindow.on("close", (event) => {
+        if (isQuitting) return;
+        event.preventDefault();
+        const isEn = currentUiLang === "en";
+        const online = serverModule && typeof serverModule.getOnlineCount === "function"
+            ? serverModule.getOnlineCount()
+            : 0;
+        const choice = dialog.showMessageBoxSync(mainWindow, {
+            type: "question",
+            title: isEn ? "TCS Server — Active Service" : "TCS Poslužitelj — Aktivan servis",
+            message: isEn
+                ? `TCS Server is running (${online} connected operator${online === 1 ? "" : "s"}).`
+                : `TCS Poslužitelj je aktivan (${online} spojenih operatera).`,
+            detail: isEn
+                ? "Hide to System Tray to keep the server running in the background without disconnecting LAN clients, or stop the server completely."
+                : "Sakrijte prozor u sistemsku traku (pokraj sata) kako bi poslužitelj nastavio raditi u pozadini bez prekidanja veze za klijente, ili potpuno zaustavite poslužitelj.",
+            buttons: isEn
+                ? ["Hide to System Tray", "Cancel", "Stop Server"]
+                : ["Sakrij u sistemsku traku", "Odustani", "Zaustavi poslužitelj"],
+            defaultId: 0,
+            cancelId: 1
+        });
+        if (choice === 0) {
+            if (!tray) createTray();
+            mainWindow.hide();
+        } else if (choice === 2) {
+            isQuitting = true;
+            handleGracefulShutdown();
+            app.quit();
+        }
+    });
+
     mainWindow.on("closed", () => {
         mainWindow = null;
     });
@@ -182,11 +294,81 @@ ipcMain.handle("save-auth-config", (_event, payload) => {
     }
     return { ok: false, error: "Server module not ready." };
 });
+ipcMain.handle("save-local-auth-config", (_event, payload) => {
+    if (serverModule && typeof serverModule.saveLocalAuthConfig === "function") {
+        return serverModule.saveLocalAuthConfig(payload);
+    }
+    return { ok: false, error: "Server module not ready." };
+});
 ipcMain.handle("test-ldap-connection", async (_event, payload) => {
     if (serverModule && typeof serverModule.testLdapConnection === "function") {
         return await serverModule.testLdapConnection(payload);
     }
     return { ok: false, error: "Server module not ready." };
+});
+
+ipcMain.handle("kick-connected-user", async (_event, { userId, displayName, lang = "hr" } = {}) => {
+    const isEn = lang === "en";
+    currentUiLang = isEn ? "en" : "hr";
+    const choice = await dialog.showMessageBox(mainWindow, {
+        type: "warning",
+        title: isEn ? "Disconnect Operator" : "Odspoji operatera",
+        message: isEn
+            ? `Disconnect "${displayName || userId}" from TCS Server?`
+            : `Odspojiti operatera "${displayName || userId}" s TCS poslužitelja?`,
+        detail: isEn
+            ? "The operator's active session will be terminated immediately."
+            : "Aktivna sesija operatera bit će odmah prekinuta.",
+        buttons: isEn ? ["Cancel", "Disconnect"] : ["Odustani", "Odspoji"],
+        defaultId: 0,
+        cancelId: 0
+    });
+    if (choice.response !== 1) return { ok: false, cancelled: true };
+    if (serverModule && typeof serverModule.kickUserById === "function") {
+        return serverModule.kickUserById(userId);
+    }
+    return { ok: false, error: "Server module not ready." };
+});
+
+ipcMain.handle("open-data-folder", async () => {
+    if (serverInfo && serverInfo.storageRoot) {
+        try {
+            fs.mkdirSync(serverInfo.storageRoot, { recursive: true });
+            const errStr = await shell.openPath(serverInfo.storageRoot);
+            return { ok: !errStr, path: serverInfo.storageRoot, error: errStr || null };
+        } catch (err) {
+            return { ok: false, error: String(err && err.message ? err.message : err) };
+        }
+    }
+    return { ok: false, error: "Storage folder not initialized." };
+});
+
+ipcMain.handle("export-server-logs", async (_event, { text = "", lang = "hr" } = {}) => {
+    const isEn = lang === "en";
+    currentUiLang = isEn ? "en" : "hr";
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+    const res = await dialog.showSaveDialog(mainWindow, {
+        title: isEn ? "Export TCS Server Log" : "Izvezi zapisnik TCS poslužitelja",
+        defaultPath: path.join(app.getPath("documents"), `TCS-Server-Log-${stamp}.txt`),
+        filters: [{ name: "Text Files (*.txt)", extensions: ["txt"] }]
+    });
+    if (res.canceled || !res.filePath) return { ok: false, cancelled: true };
+    try {
+        fs.writeFileSync(res.filePath, String(text || ""), "utf8");
+        return { ok: true, filePath: res.filePath };
+    } catch (err) {
+        return { ok: false, error: String(err && err.message ? err.message : err) };
+    }
+});
+
+ipcMain.handle("hide-to-tray", () => {
+    if (!tray) createTray();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.hide();
+    }
+    return { ok: true };
 });
 
 ipcMain.handle("trigger-manual-backup", () => {
@@ -248,6 +430,7 @@ if (gotSingleInstanceLock) {
         }
 
         createWindow();
+        createTray();
 
         app.on("activate", () => {
             if (BrowserWindow.getAllWindows().length === 0) {
@@ -258,6 +441,7 @@ if (gotSingleInstanceLock) {
 }
 
 app.on("before-quit", () => {
+    isQuitting = true;
     handleGracefulShutdown();
 });
 

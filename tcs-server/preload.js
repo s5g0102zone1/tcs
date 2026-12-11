@@ -7,7 +7,12 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
     "reset-all-server-data",
     "get-auth-config",
     "save-auth-config",
-    "test-ldap-connection"
+    "save-local-auth-config",
+    "test-ldap-connection",
+    "kick-connected-user",
+    "open-data-folder",
+    "export-server-logs",
+    "hide-to-tray"
 ]);
 
 const ALLOWED_RECEIVE_CHANNELS = new Set([
