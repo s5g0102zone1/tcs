@@ -50,7 +50,7 @@ function Replace-InFile {
 Replace-InFile (Join-Path $ClientDir "package.json") '"version"\s*:\s*"[0-9]+\.[0-9]+\.[0-9]+"' "`"version`": `"$fullVer`""
 Replace-InFile (Join-Path $ServerDir "package.json") '"version"\s*:\s*"[0-9]+\.[0-9]+\.[0-9]+"' "`"version`": `"$fullVer`""
 Replace-InFile (Join-Path $ClientDir "public\index.html") 'Tactical Chat System v[0-9]+\.[0-9]+' "Tactical Chat System v$shortVer"
-Replace-InFile (Join-Path $ServerDir "server-ui.html") 'TCS Poslužitelj v[0-9]+\.[0-9]+' "TCS Poslužitelj v$shortVer"
+Replace-InFile (Join-Path $ServerDir "server-ui.html") '(TCS Poslu[^\s]+ v)[0-9]+\.[0-9]+' "`${1}$shortVer"
 Replace-InFile (Join-Path $ServerDir "server\server.js") 'TCS-Tactical-Map/[0-9]+\.[0-9]+' "TCS-Tactical-Map/$shortVer"
 
 if (-not $SkipBuild) {
