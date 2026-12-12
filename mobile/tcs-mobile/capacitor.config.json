@@ -1,0 +1,17 @@
+{
+  "appId": "hr.tcs.mobile",
+  "appName": "TCS Mobile",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0c100e"
+  },
+  "ios": {
+    "backgroundColor": "#0c100e",
+    "contentInset": "automatic"
+  }
+}

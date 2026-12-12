@@ -1,0 +1,86 @@
+name: Build TCS Mobile Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/tcs-mobile/**'
+      - '.github/workflows/build-mobile-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor dependencies & sync Android assets
+        working-directory: mobile/tcs-mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync android
+
+      - name: Compile Android APK (Gradle)
+        working-directory: mobile/tcs-mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Package TCS-Mobile-v1.0.apk & SHA-256
+        run: |
+          mkdir -p mobile/builds/android
+          cp mobile/tcs-mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/builds/android/TCS-Mobile-v1.0.apk
+          cd mobile/builds/android
+          sha256sum TCS-Mobile-v1.0.apk > SHA256SUMS.txt
+          ls -lh TCS-Mobile-v1.0.apk
+          cat SHA256SUMS.txt
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCS-Mobile-Android-APK
+          path: |
+            mobile/builds/android/TCS-Mobile-v1.0.apk
+            mobile/builds/android/SHA256SUMS.txt
+
+      - name: Commit built APK into mobile/builds/android/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/builds/android/TCS-Mobile-v1.0.apk mobile/builds/android/SHA256SUMS.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "mobile: Update built TCS-Mobile-v1.0.apk [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Publish GitHub Release (mobile-v1.0)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view mobile-v1.0 >/dev/null 2>&1; then
+            gh release upload mobile-v1.0 mobile/builds/android/TCS-Mobile-v1.0.apk mobile/builds/android/SHA256SUMS.txt --clobber
+          else
+            gh release create mobile-v1.0 \
+              mobile/builds/android/TCS-Mobile-v1.0.apk \
+              mobile/builds/android/SHA256SUMS.txt \
+              --title "TCS Mobile v1.0 (Android APK)" \
+              --notes "Samostalna Android aplikacija za Tactical Chat System (TCS) — spaja se preko lokalnog Wi-Fi-ja izravno na desktop TCS Poslužitelj (port 3000, TLS/WSS). Uključuje chat, privatne DM poruke, PIN kanale, ACK zapovijedi, 5 NATO izvješća (SITREP, MEDEVAC 9-Line, UXO ID, SALUTE, LOGREQ) i Taktičku kartu RH s GPS -> MGRS."
+          fi

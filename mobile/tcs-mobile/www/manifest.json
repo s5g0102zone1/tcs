@@ -1,0 +1,20 @@
+{
+  "name": "Tactical Chat System (TCS Mobile)",
+  "short_name": "TCS Mobile",
+  "description": "Zatvoreni LAN taktički komunikacijski sustav, NATO 9-Line izvješća i taktička karta RH (MGRS).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c100e",
+  "theme_color": "#0c100e",
+  "lang": "hr",
+  "icons": [
+    {
+      "src": "./assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

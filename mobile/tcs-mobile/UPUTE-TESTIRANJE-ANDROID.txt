@@ -1,0 +1,38 @@
+====================================================================
+TCS MOBILE v1.0 — BRZE UPUTE ZA TESTIRANJE NA ANDROIDU
+(Potpuno odvojen projekt u F:\tcs-mobile\ — desktop build nije diran)
+====================================================================
+
+KORAK 1 — Pokreni svoj postojeci TCS Posluzitelj
+  - Pokreni TCS Posluzitelj (tcs-server) i klikni "POKRENI POSLUZITELJ"
+    (standardno radi na portu 3000).
+
+KORAK 2 — Pokreni TCS Mobile LAN pokretac
+  - Dvoklik na:  F:\tcs-mobile\Pokreni-TCS-Mobile.bat
+  - U prozoru ces odmah vidjeti svoju tocnu LAN adresu, npr.:
+      http://192.168.x.x:3005   (najbrzi pristup bez upozorenja)
+      https://192.168.x.x:3006  (PWA instalacija na pocetni zaslon + GPS -> MGRS)
+
+KORAK 3 — Otvori na svom Android telefonu
+  - Spoji Android telefon na ISTI Wi-Fi kao racunalo.
+  - Otvori Chrome na Androidu i upisi adresu iz Koraka 2.
+  - Polje "Posluzitelj" se automatski popunjava — upisi samo:
+      Ime i prezime, Cin (Tactical Rank Picker), Postrojbu i Lozinku
+      pa klikni PRIJAVA.
+  - Za prikaz kao prava aplikacija (bez adresne trake):
+      Chrome -> 3 tocke gore desno -> "Dodaj na pocetni zaslon" (ili "Instaliraj aplikaciju").
+
+AKO TELEFON NE MOZE OTVORITI ADRESU (Windows Firewall):
+  - Otvori PowerShell kao Administrator i jednokratno dopusti portove 3005 i 3006:
+      New-NetFirewallRule -DisplayName "TCS Mobile LAN" -Direction Inbound -Protocol TCP -LocalPort 3005,3006 -Action Allow
+
+STO MOZES ODMAH TESTIRATI UZIVO (Android + PC istovremeno):
+  1. Chat poruke, privatni DM i PIN-zakljucani kanali u realnom vremenu.
+  2. Lijevi izbornik (tipka ☰ gore lijevo ili povuci prstom s lijevog ruba ekrana).
+  3. Donja navigacija: Kanali | Zapovijedi (ACK) | Ploca (5 NATO izvjesca) | Karta RH.
+  4. Slanje fotografija iz kamere/galerije mobitela i PDF datoteka.
+  5. Taktička karta RH + MGRS skok + gumb za GPS lokaciju mobitela (preko HTTPS :3006).
+
+FAZA 2 (kasnije — pravi Android .apk):
+  - Mapa F:\tcs-mobile vec ima spreman capacitor.config.json i www\ za pakiranje
+    u offline Android .apk kad god pozelis.

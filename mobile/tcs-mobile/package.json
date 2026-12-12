@@ -1,0 +1,16 @@
+{
+  "name": "tcs-mobile",
+  "version": "1.0.0",
+  "description": "Tactical Chat System (TCS Mobile) — Odvojeni mobilni PWA i Capacitor Android projekt",
+  "private": true,
+  "scripts": {
+    "start": "node server-mobile.js",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  }
+}

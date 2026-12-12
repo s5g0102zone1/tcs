@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0c100e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="TCS Mobile">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon.png">
+    <title>TACTICAL CHAT SYSTEM — Mobile</title>
+    <link rel="stylesheet" href="vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        .tcs-brand-header,
+        .login-form-header,
+        .tcc-sidebar-brand-wrap,
+        .tcc-header-user-status {
+            -webkit-app-region: no-drag !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== LOGIN EKRAN ===== -->
+    <div id="loginScreen" class="screen active">
+        <div id="loginPopupCard" class="login-popup-card">
+            <div class="login-left-panel" style="background-image: url('soldier-bg.jpg'), url('assets/soldier-bg.jpg');">
+                <div class="login-left-overlay"></div>
+                <div class="login-hud-scanline" aria-hidden="true"></div>
+
+                <div class="login-left-content">
+                    <div class="tcs-brand-header">
+                        <div class="tcs-logo-box">
+                            <img src="./assets/tcs-logo-white.png" alt="TCS Logo" class="tcs-logo-img">
+                        </div>
+                        <div class="tcs-brand-text">
+                            <span class="tcs-kicker" data-i18n="login.kicker">OPERATIVNI SUSTAV • KLIJENT</span>
+                            <span class="tcs-title">TACTICAL CHAT SYSTEM</span>
+                        </div>
+                    </div>
+
+                    <div class="login-hero-copy">
+                        <h1>TACTICAL<br>CHAT<br>SYSTEM</h1>
+                        <p data-i18n="login.heroDesc">Zatvoreni LAN komunikacijski sustav za sigurnu taktičku koordinaciju, operativne kanale, privatne poruke i razmjenu datoteka u stvarnom vremenu.</p>
+                    </div>
+
+                    <div class="login-left-footer">
+                        <div class="lan-security-pill">
+                            <span class="pulse-dot"></span>
+                            <span data-i18n="login.lanBadge">ZATVORENA LAN MREŽA • AES-256</span>
+                        </div>
+                        <div class="login-contact-meta">
+                            Tactical Chat System v2.39
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-right-panel">
+                <div class="card-window-toolbar">
+                    <button type="button" id="themeToggleBtn" class="theme-icon-btn" title="Promijeni temu" aria-label="Promijeni temu">
+                        <svg id="sunIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg id="moonIcon" class="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="loginLangToggleBtn" class="tcs-lang-toggle-btn" title="Promijeni jezik (HR / EN)" aria-label="Language HR/EN">
+                        <span class="is-active">HR</span><span class="tcs-lang-sep">/</span><span>EN</span>
+                    </button>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" id="minimizeWindowBtn" class="window-ctrl-btn" title="Smanji" aria-label="Smanji">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="maximizeWindowBtn" class="window-ctrl-btn" title="Povećaj" aria-label="Povećaj">
+                        <svg id="maximizeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                        </svg>
+                        <svg id="restoreIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                            <rect x="4" y="8" width="12" height="12" rx="1.5" ry="1.5"></rect>
+                            <path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="exitWindowBtn" class="window-ctrl-btn window-exit-btn" title="Izlaz" aria-label="Izlaz">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="login-form-header">
+                    <span class="login-step-badge" data-i18n="login.stepBadge">TCS • AUTORIZACIJA PRISTUPA</span>
+                    <h2 data-i18n="login.heading">Prijava u TACTICAL CHAT SYSTEM</h2>
+                    <p data-i18n="login.subtitle">Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj.</p>
+                    <div id="loginAuthModeBadge" class="login-auth-mode-badge" style="display:none;"></div>
+                </div>
+
+                <form id="loginForm" class="modern-login-form" novalidate>
+                    <div class="pill-field-group">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <input type="text" id="nameInput" placeholder="Ime i prezime (npr. Ivan Horvat)" data-i18n-placeholder="login.namePh" autocomplete="name" required>
+                    </div>
+
+                    <div class="pill-field-group tcs-rank-picker-group" id="rankPickerGroup">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                        </span>
+                        <button type="button" id="rankPickerBtn" class="tcs-rank-trigger" aria-haspopup="listbox" aria-expanded="false">
+                            <span id="rankPickerLabel" class="tcs-rank-trigger-label is-placeholder">Odaberi čin ili dužnost...</span>
+                            <span id="rankPickerCode" class="tcs-rank-code-pill" style="display:none;"></span>
+                        </button>
+                        <select id="rankSelect" class="tcs-rank-native-hidden" tabindex="-1" aria-hidden="true" required>
+                            <option value="" disabled selected>Odaberi čin ili dužnost...</option>
+                            <option value="Vojnik">Vojnik</option>
+                            <option value="Pozornik">Pozornik</option>
+                            <option value="Razvodnik">Razvodnik</option>
+                            <option value="Desetnik">Desetnik</option>
+                            <option value="Narednik">Narednik</option>
+                            <option value="Nadnarednik">Nadnarednik</option>
+                            <option value="Stožerni narednik">Stožerni narednik</option>
+                            <option value="Časnički namjesnik">Časnički namjesnik</option>
+                            <option value="Poručnik">Poručnik</option>
+                            <option value="Natporučnik">Natporučnik</option>
+                            <option value="Satnik">Satnik</option>
+                            <option value="Bojnik">Bojnik</option>
+                            <option value="Pukovnik">Pukovnik</option>
+                            <option value="Brigadir">Brigadir</option>
+                            <option value="Brigadni general">Brigadni general</option>
+                            <option value="General bojnik">General bojnik</option>
+                            <option value="General pukovnik">General pukovnik</option>
+                            <option value="General zbora">General zbora</option>
+                            <option value="Službenik">Državni službenik / Namještenik</option>
+                        </select>
+                        <span class="select-chevron" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </span>
+                        <div id="rankPickerMenu" class="tcs-rank-menu" role="listbox" aria-label="Odabir čina">
+                            <div class="tcs-rank-search-wrap">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="search" id="rankPickerSearch" class="tcs-rank-search-input" placeholder="Pretraži čin ili NATO kod (npr. satnik, OF-2)..." autocomplete="off">
+                            </div>
+                            <div id="rankPickerList" class="tcs-rank-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="pill-field-group">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </span>
+                        <input type="text" id="unitInput" placeholder="Postrojba / Ustrojstvena jedinica" data-i18n-placeholder="login.unitPh" required>
+                    </div>
+
+                    <div class="pill-field-group" id="adUsernameGroup" style="display:none;">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="M7 15h0M2 9.5h20"></path>
+                            </svg>
+                        </span>
+                        <input type="text" id="adUsernameInput" placeholder="AD / LDAP korisničko ime (npr. ihorvat ili TCS\ihorvat)" data-i18n-placeholder="login.adUserPh" autocomplete="username">
+                    </div>
+
+                    <div class="pill-field-group">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        <input type="password" id="passwordInput" placeholder="Pristupna lozinka" data-i18n-placeholder="login.passPh" autocomplete="current-password" required>
+                        <button type="button" id="togglePasswordBtn" class="pill-eye-btn" title="Prikaži / sakrij lozinku" tabindex="-1">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="pill-field-group">
+                        <span class="pill-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="8" rx="2"/>
+                                <rect x="2" y="13" width="20" height="8" rx="2"/>
+                                <line x1="6" y1="7" x2="6.01" y2="7"/>
+                                <line x1="6" y1="17" x2="6.01" y2="17"/>
+                            </svg>
+                        </span>
+                        <input type="text" id="serverUrlInput" placeholder="Poslužitelj (npr. 192.168.100.18:3000 ili localhost:3000)" data-i18n-placeholder="login.serverPh" autocomplete="off">
+                    </div>
+
+                    <div id="loginErrorMsg" class="login-error-msg"></div>
+
+                    <div class="login-actions-row">
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <label class="remember-check">
+                                <input type="checkbox" id="rememberCredentialsCheck">
+                                <span data-i18n="login.remember">Zapamti podatke</span>
+                            </label>
+                            <button type="button" id="toggleAdUserBtn" class="login-ad-toggle" style="display:none;" data-i18n="login.adToggle">AD / LDAP račun</button>
+                        </div>
+
+                        <button type="submit" id="loginBtn" class="modern-login-submit">
+                            <span data-i18n="login.submit">PRIJAVA</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="minimizedDock" class="minimized-dock" style="display:none;">
+            <button type="button" id="restoreWindowBtn" class="restore-dock-btn">
+                <span>TACTICAL CHAT SYSTEM • Prijava</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== TACTICAL CHAT SYSTEM RADNI PROSTOR ===== -->
+    <div id="chatScreen" class="screen">
+        <div id="tccShell" class="tcc-shell">
+            <!-- LIJEVA TRAKA -->
+            <aside class="tcc-sidebar" style="background-image: url('soldier-bg.jpg'), url('assets/soldier-bg.jpg');">
+                <div class="tcc-sidebar-overlay"></div>
+
+                <div class="tcc-sidebar-content">
+                    <div class="tcc-sidebar-top">
+                        <div class="tcc-sidebar-brand-wrap">
+                            <div class="tcs-logo-box tcs-logo-box-sm">
+                                <img src="./assets/tcs-logo-white.png" alt="TCS Logo" class="tcs-logo-img">
+                            </div>
+                            <div class="tcc-sidebar-brand">
+                                <span class="tcc-brand-kicker">TCS</span>
+                                <span>TACTICAL CHAT SYSTEM</span>
+                            </div>
+                        </div>
+
+                        <div class="tcc-sidebar-tools">
+                            <button type="button" id="toggleSidebarSearchBtn" class="tcc-sb-icon" title="Pretraži">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                    <circle cx="11" cy="11" r="7"/>
+                                    <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                                </svg>
+                            </button>
+                            <button type="button" id="toggleCompactSidebarBtn" class="tcc-sb-icon" title="Sakrij / prikaži lijevi izbornik" aria-label="Sakrij ili prikaži lijevi izbornik">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                    <line x1="4" y1="7" x2="20" y2="7"/>
+                                    <line x1="4" y1="12" x2="20" y2="12"/>
+                                    <line x1="4" y1="17" x2="20" y2="17"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="sidebarSearchBox" class="tcc-sb-search-box" style="display:none;">
+                        <input type="text" id="sidebarSearchInput" placeholder="Pretraži kanale i poruke...">
+                        <button type="button" id="clearSidebarSearchBtn" class="tcc-sb-clear-btn" title="Očisti pretragu">✕</button>
+                    </div>
+
+                    <div class="tcc-sidebar-body">
+                        <nav class="tcc-rail" aria-label="Glavna navigacija">
+                            <button type="button" id="railHomeChannelsBtn" class="tcc-rail-item active" data-rail-view="channels" title="Operativni kanali (Glavni chat)">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+                                </svg>
+                                <span id="unreadTotalBadge" class="tcc-rail-badge" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" id="railOrdersBtn" class="tcc-rail-item" data-rail-view="orders" title="Zapovijedi i hitne obavijesti (ACK)">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                </svg>
+                                <span id="unreadOrdersBadge" class="tcc-rail-badge warn" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" id="railBoardBtn" class="tcc-rail-item" data-rail-view="board" title="Operativna ploča i zadaće">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 11l3 3L22 4"/>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                                </svg>
+                                <span id="openTasksBadge" class="tcc-rail-badge info" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" id="railMapBtn" class="tcc-rail-item" data-rail-view="map" title="Taktička karta Republike Hrvatske (interaktivna)">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                                    <line x1="8" y1="2" x2="8" y2="18"/>
+                                    <line x1="16" y1="6" x2="16" y2="22"/>
+                                </svg>
+                                <span id="mapItemsRailBadge" class="tcc-rail-badge" style="display:none;">0</span>
+                            </button>
+
+                            <button type="button" class="tcc-rail-item" data-rail-view="files" title="Razmjenjene datoteke">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" class="tcc-rail-item" data-rail-view="log" title="TCS zapisnik">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" id="railNetworkBtn" class="tcc-rail-item" data-rail-view="network" title="Status mreže, backup i izvoz zapisnika">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="2" y1="12" x2="22" y2="12"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </button>
+
+                            <div class="tcc-rail-spacer"></div>
+
+                            <button type="button" id="quickStatusBtn" class="tcc-rail-item tcc-rail-status-btn" title="Status dostupnosti: Aktivan (klik za promjenu)">
+                                <span id="quickStatusDot" class="tcc-status-indicator active"></span>
+                            </button>
+
+                            <button type="button" id="quickMuteBtn" class="tcc-rail-item" title="Zvučne obavijesti: Uključene (klik za utišavanje)">
+                                <svg id="muteIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                </svg>
+                                <svg id="muteIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <line x1="23" y1="9" x2="17" y2="15"/>
+                                    <line x1="17" y1="9" x2="23" y2="15"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" id="chatThemeBtn" class="tcc-rail-item" title="Promijeni Dark / Light temu">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <circle cx="12" cy="12" r="5"/>
+                                    <line x1="12" y1="1" x2="12" y2="3"/>
+                                    <line x1="12" y1="21" x2="12" y2="23"/>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                    <line x1="1" y1="12" x2="3" y2="12"/>
+                                    <line x1="21" y1="12" x2="23" y2="12"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" id="openSettingsModalBtn" class="tcc-rail-item" title="Postavke sustava">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" id="logoutBtn" class="tcc-rail-item danger" title="Odjava iz sustava">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                            </button>
+                        </nav>
+
+                        <!-- SVI KANALI I SUDIONICI ISPOD NAZIVA KANALA -->
+                        <div class="tcc-nav-scroll">
+                            <div class="tcc-nav-group">
+                                <div class="tcc-nav-heading static">
+                                    <span data-i18n="nav.allChannels">SVI KANALI</span>
+                                    <div id="channelHeaderActions" class="tcc-nav-heading-actions">
+                                        <button type="button" id="openCreateGroupBtn" class="tcc-mini-action-btn" title="Kreiraj novu grupu kanala">
+                                            <svg class="tcs-ico tcs-ico-sm tcs-ico-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                                <line x1="12" y1="11" x2="12" y2="17"/>
+                                                <line x1="9" y1="14" x2="15" y2="14"/>
+                                            </svg>
+                                            <span data-i18n="nav.group">Grupa</span>
+                                        </button>
+                                        <button type="button" id="openCreateChannelBtn" class="tcc-mini-action-btn primary" title="Kreiraj novi operativni kanal">
+                                            <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                            </svg>
+                                            <span data-i18n="nav.channel">Kanal</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="tcc-channel-hint" data-i18n="nav.channelHint">1 klik na Glavni kanal za pregled • Dvoklik na ostale kanale za ulazak</div>
+                                <div id="channelsList" class="tcc-nav-items"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- DESNI RADNI PROSTOR -->
+            <div class="tcc-workspace">
+                <header class="tcc-header">
+                    <div class="tcc-header-user-status">
+                        <button type="button" id="headerSidebarToggleBtn" class="tcc-header-menu-btn" title="Sakrij / prikaži lijevi izbornik" aria-label="Sakrij ili prikaži lijevi izbornik">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                <line x1="3" y1="6" x2="21" y2="6"/>
+                                <line x1="3" y1="12" x2="21" y2="12"/>
+                                <line x1="3" y1="18" x2="21" y2="18"/>
+                            </svg>
+                        </button>
+                        <span id="headerUserAvatar" class="tcc-user-avatar">OP</span>
+                        <span id="headerUserTitle" class="tcc-user-label">OPERATER • TACTICAL CHAT SYSTEM</span>
+                        <span class="tcc-header-online-pill">
+                            <span class="tcc-online-dot"></span>
+                            <span>ONLINE</span>
+                        </span>
+                    </div>
+
+                    <div class="tcc-header-right">
+                        <button type="button" id="chatLangToggleBtn" class="tcs-lang-toggle-btn" title="Promijeni jezik (HR / EN)" aria-label="Language HR/EN">
+                            <span class="is-active">HR</span><span class="tcs-lang-sep">/</span><span>EN</span>
+                        </button>
+                        <span id="liveClockDisplay" class="tcc-clock-chip">00:00:00</span>
+                        <button type="button" id="chatMinBtn" class="tcc-win-ctrl" title="Smanji" aria-label="Smanji">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </button>
+                        <button type="button" id="chatMaxBtn" class="tcc-win-ctrl" title="Povećaj" aria-label="Povećaj">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                        </button>
+                        <button type="button" id="chatCloseBtn" class="tcc-win-ctrl close" title="Zatvori" aria-label="Zatvori">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="tcc-body-grid">
+                    <main class="tcc-center-column">
+                        <section id="viewChannels" class="tcc-view active">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 id="channelHeading">GLAVNI OPERATIVNI KANAL</h1>
+                                    <p id="channelSubheading">TACTICAL CHAT SYSTEM • Sigurna LAN komunikacija • AES-256-GCM</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="closeDmBtn" class="tcc-subtle-btn tcc-close-dm-btn" style="display:none;" title="Zatvori privatni razgovor (povijest ostaje spremljena)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                        <span data-i18n="chat.closeDm">Zatvori razgovor</span>
+                                    </button>
+                                    <button type="button" id="leaveChannelBtn" class="tcc-subtle-btn tcc-leave-ch-btn" style="display:none;" title="Izađi iz trenutnog kanala">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                        <span data-i18n="chat.leaveCh">Izađi iz kanala</span>
+                                    </button>
+                                    <button type="button" id="returnToMainChannelBtn" class="tcc-subtle-btn" data-i18n="chat.mainChBtn" title="Prikaži poruke Glavnog operativnog kanala u sredini">Glavni kanal</button>
+                                    <input type="text" id="messageSearchInput" class="tcc-msg-search" placeholder="Pretraži poruke..." data-i18n-placeholder="chat.searchMsgPh">
+                                    <button type="button" id="clearChannelBtn" class="tcc-subtle-btn" data-i18n="chat.clear" title="Očisti poruke">Očisti</button>
+                                </div>
+                            </div>
+
+                            <div class="tcc-date-separator">
+                                <span id="chatDateLabel" data-i18n="chat.today">Danas</span>
+                            </div>
+
+                            <div id="messagesContainer" class="tcc-messages-scroll"></div>
+
+                            <div id="typingIndicatorBar" class="tcc-typing-bar" aria-live="polite">
+                                <span class="tcc-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span id="typingIndicatorText"></span>
+                            </div>
+
+                            <form id="composerForm" class="tcc-composer-box">
+                                <div class="tcc-composer-target-bar">
+                                    <span id="targetChannelBadge" class="tcc-target-pill">TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL</span>
+                                </div>
+                                <div class="tcc-composer-top">
+                                    <input
+                                        type="text"
+                                        id="messageInput"
+                                        placeholder="Upiši operativnu poruku u TACTICAL CHAT SYSTEM..."
+                                        data-i18n-placeholder="chat.msgPh"
+                                        maxlength="1000"
+                                        autocomplete="off"
+                                    >
+                                    <span id="charCountLabel" class="tcc-counter">0/1000</span>
+                                </div>
+                                <div class="tcc-composer-bottom">
+                                    <div class="tcc-composer-left-tools">
+                                        <button type="button" id="insertFlashTagBtn" class="tcc-tool-icon is-urgent" title="Umetni oznaku [HITNO]" aria-label="Umetni oznaku HITNO">
+                                            <svg class="tcs-ico tcs-ico-md tcs-ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                        </button>
+                                        <button type="button" id="insertSitrepBtn" class="tcc-tool-icon" title="Umetni taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)" aria-label="Taktičko izvješće">
+                                            <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+                                        </button>
+                                        <div class="tcc-emoji-anchor">
+                                            <button type="button" id="emojiPickerBtn" class="tcc-tool-icon" title="Umetni smajlić ili taktičku ikonu" aria-label="Smajlići" aria-expanded="false">
+                                                <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                                            </button>
+                                            <div id="emojiPickerPopover" class="tcc-emoji-popover" role="dialog" aria-label="Odabir smajlića">
+                                                <div class="tcc-emoji-tabs" id="emojiCategoryTabs"></div>
+                                                <div class="tcc-emoji-grid" id="emojiPickerGrid"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tcc-composer-right-tools">
+                                        <input type="file" id="hiddenFileInput" style="display:none;">
+                                        <button type="button" id="attachFileBtn" class="tcc-tool-icon" title="Priloži datoteku" aria-label="Priloži datoteku">
+                                            <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                        </button>
+                                        <button type="submit" id="sendMessageBtn" class="tcc-primary-send">
+                                            <span data-i18n="chat.send">POŠALJI</span>
+                                            <span style="display:inline-flex;align-items:center;">
+                                                <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="viewOrders" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 data-i18n="orders.title">ZAPOVIJEDI I HITNE OBAVIJESTI (ACK)</h1>
+                                    <p data-i18n="orders.sub">Službene obavijesti s evidencijom potvrde primitka po operaterima</p>
+                                </div>
+                            </div>
+                            <form id="createOrderForm" class="tcc-subview-form" style="display:none;">
+                                <div class="tcc-subview-form-row">
+                                    <input type="text" id="orderTitleInput" class="tcc-sub-input" placeholder="Naslov zapovijedi / obavijesti..." data-i18n-placeholder="orders.titlePh" maxlength="120" required>
+                                    <select id="orderTargetSelect" class="tcc-sub-select" title="Kome je zapovijed upućena">
+                                        <option value="all">Upućeno: Svi operateri</option>
+                                    </select>
+                                    <select id="orderPrioritySelect" class="tcc-sub-select">
+                                        <option value="hitno">⚡ HITNO</option>
+                                        <option value="operativno" selected>● OPERATIVNO</option>
+                                        <option value="info">ℹ INFO</option>
+                                    </select>
+                                    <button type="submit" class="tcc-sub-primary-btn" data-i18n="orders.publish">Objavi zapovijed</button>
+                                </div>
+                                <textarea id="orderTextInput" class="tcc-sub-textarea" rows="2" placeholder="Tekst zapovijedi ili upute za sve stanice..." data-i18n-placeholder="orders.textPh" maxlength="1500" required></textarea>
+                            </form>
+                            <div id="ordersList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewBoard" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 data-i18n="board.title">OPERATIVNA PLOČA, ZADAĆE I IZVJEŠĆA</h1>
+                                    <p data-i18n="board.sub">Operativne zadaće te zaštićena taktička izvješća (SITREP, MEDEVAC, UXO ID, SALUTE, LOGREQ)</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="openSitrepFromBoardBtn" class="tcc-sub-primary-btn" title="Kreiraj taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)">
+                                        <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                                        <span data-i18n="board.newSitrep">Novo izvješće</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="tcc-board-tabs" role="tablist">
+                                <button type="button" class="tcc-board-tab-btn active" data-board-tab="tasks">
+                                    <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                    <span data-i18n="board.tabTasks">Zadaće</span>
+                                </button>
+                                <button type="button" class="tcc-board-tab-btn" data-board-tab="sitreps">
+                                    <svg class="tcs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <span data-i18n="board.tabSitreps">Taktička izvješća</span>
+                                    <span id="sitrepTabCountBadge" class="tcc-board-tab-badge" style="display:none;">0</span>
+                                </button>
+                            </div>
+                            <div id="boardTasksPane" class="tcc-board-pane active">
+                                <form id="createTaskForm" class="tcc-subview-form">
+                                    <div class="tcc-subview-form-row">
+                                        <input type="text" id="taskTitleInput" class="tcc-sub-input" placeholder="Nova operativna zadaća ili bilješka..." data-i18n-placeholder="board.taskTitlePh" maxlength="200" required>
+                                        <input type="text" id="taskAssigneeInput" class="tcc-sub-input tcc-sub-input-sm" placeholder="Nositelj / postrojba (opcionalno)" data-i18n-placeholder="board.taskAssigneePh" maxlength="80">
+                                        <select id="taskPrioritySelect" class="tcc-sub-select">
+                                            <option value="high">Visok prioritet</option>
+                                            <option value="normal" selected>Redovno</option>
+                                            <option value="low">Informativno</option>
+                                        </select>
+                                        <button type="submit" class="tcc-sub-primary-btn" data-i18n="board.add">+ Dodaj</button>
+                                    </div>
+                                </form>
+                                <div id="boardTasksList" class="tcc-subview-scroll"></div>
+                            </div>
+                            <div id="boardSitrepsPane" class="tcc-board-pane">
+                                <div class="tcc-sitrep-privacy-banner">
+                                    <svg class="tcs-ico tcs-ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <span data-i18n="board.privacyBanner">Prikazuju se isključivo taktička izvješća (SITREP, MEDEVAC, UXO ID, SALUTE, LOGREQ) koja ste vi poslali ili koja su izravno upućena vama, vašem aktivnom kanalu ili zapovjednom lancu (ZAP/ADM). Ostali korisnici ih ne vide.</span>
+                                </div>
+                                <div class="tcc-report-toolbar">
+                                    <div class="tcc-report-quickbar">
+                                        <button type="button" class="tcc-report-quick-btn is-sitrep" data-quick-report="sitrep">+ SITREP</button>
+                                        <button type="button" class="tcc-report-quick-btn is-medevac" data-quick-report="medevac">✚ MEDEVAC (9-Line)</button>
+                                        <button type="button" class="tcc-report-quick-btn is-uxo" data-quick-report="uxo">⚠ UXO ID (9-Line)</button>
+                                        <button type="button" class="tcc-report-quick-btn is-salute" data-quick-report="salute">◎ SALUTE / KONTAKT</button>
+                                        <button type="button" class="tcc-report-quick-btn is-logreq" data-quick-report="logreq">▣ LOGREQ</button>
+                                    </div>
+                                    <div id="reportTypeFilterBar" class="tcc-report-filter-bar" role="group" aria-label="Filter izvješća"></div>
+                                </div>
+                                <div id="boardSitrepsList" class="tcc-subview-scroll"></div>
+                            </div>
+                        </section>
+
+                        <section id="viewMap" class="tcc-view tcc-map-view">
+                            <div class="tcc-channel-card-header tcc-map-header">
+                                <div>
+                                    <h1>
+                                        <span data-i18n="map.title">TAKTIČKA KARTA RH</span>
+                                        <span id="mapItemsCountBadge" class="tcc-map-count-pill">0 oznaka</span>
+                                        <span id="mapReadOnlyBadge" class="tcc-map-readonly-pill" style="display:none;">🔒 Samo pregled</span>
+                                    </h1>
+                                    <p data-i18n="map.sub">Satelitska i topografska karta s hrvatskim nazivima (Google Maps) • NATO MGRS/UTM grid (33T/34T) • zoom do Z20</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <div class="tcc-map-style-switch" role="group" aria-label="Podloga karte">
+                                        <button type="button" class="tcc-map-style-btn active" data-map-style="g-hybrid" title="Satelitska snimka + svi gradovi, naselja, ceste i nazivi (Google Hibrid)">
+                                            <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                                            <span data-i18n="map.hybrid">Hibrid</span>
+                                        </button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="g-sat" title="Čista satelitska snimka (Google Satelit)">
+                                            <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                            <span data-i18n="map.satellite">Satelit</span>
+                                        </button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="g-streets" title="Cestovna karta sa svim mjestima i ulicama (Google Karta)">
+                                            <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                                            <span data-i18n="map.streets">Karta</span>
+                                        </button>
+                                        <button type="button" class="tcc-map-style-btn" data-map-style="g-terrain" title="Reljefna i terenska karta s visinama (Google Teren)">
+                                            <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 8 5-5 5 15H2L8 3z"/></svg>
+                                            <span data-i18n="map.terrain">Teren</span>
+                                        </button>
+                                    </div>
+                                    <button type="button" id="mapCacheRegionBtn" class="tcc-subtle-btn" title="Spremi pločice trenutnog područja (+2 razine zuma) na TCS poslužitelj za offline LAN rad">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                        <span data-i18n="map.cacheRegion">Cache regiju</span>
+                                    </button>
+                                    <button type="button" id="mapUndoBtn" class="tcc-subtle-btn" disabled title="Poništi zadnju radnju (Ctrl+Z)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                        <span data-i18n="map.undo">Poništi</span>
+                                    </button>
+                                    <button type="button" id="mapPopoutBtn" class="tcc-map-popout-cta" title="Otvori taktičku kartu u zasebnom prozoru (puni zaslon / resize) sa sinkronizacijom uživo">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M15 3h6v6"/>
+                                            <path d="M10 14L21 3"/>
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                        </svg>
+                                        <span data-i18n="map.openWindow">Otvori u prozoru</span>
+                                    </button>
+                                    <button type="button" id="mapTogglePermBtn" class="tcc-subtle-btn" style="display:none;" title="Samo glavni administrator">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                        <span>Samo ADM</span>
+                                    </button>
+                                    <button type="button" id="mapShareToChatBtn" class="tcc-subtle-btn" title="Snimi kartu kao sliku i pošalji u aktivni chat kanal">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                        <span data-i18n="map.toChat">U chat</span>
+                                    </button>
+                                    <button type="button" id="mapExportPngBtn" class="tcc-subtle-btn" title="Preuzmi kartu kao PNG sliku">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                        <span>PNG</span>
+                                    </button>
+                                    <button type="button" id="mapClearAllBtn" class="tcc-leave-ch-header-btn" style="display:none;" title="Ukloni sve oznake s karte">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                                        <span data-i18n="map.clear">Očisti</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="tcc-map-toolbar">
+                                <div class="tcc-map-tool-group" role="group" aria-label="Alati karte">
+                                    <button type="button" class="tcc-map-tool-btn active" data-map-tool="select" title="Odabir, pomicanje oznaka i vrhova (Esc)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
+                                        <span data-i18n="map.select">Odabir</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="unit" title="Postavi ikonu vojnika, tenka, vozila, helikoptera...">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                        <span data-i18n="map.unit">Jedinica</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="arrow" title="Nacrtaj smjer kretanja / napada (strelica)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                        <span data-i18n="map.arrow">Smjer</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="line" title="Nacrtaj liniju bojišnice ili faze">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 18 10 10 15 14 20 6"/></svg>
+                                        <span data-i18n="map.line">Linija</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="zone" title="Nacrtaj zonu ili sektor (poligon)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5 12 2"/></svg>
+                                        <span data-i18n="map.zone">Zona</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="circle" title="Postavi kružnu zonu / domet (0.1–300 km)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></svg>
+                                        <span data-i18n="map.circle">Domet</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="label" title="Dodaj tekstualnu bilješku na kartu">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                        <span data-i18n="map.label">Bilješka</span>
+                                    </button>
+                                    <button type="button" class="tcc-map-tool-btn" data-map-tool="measure" title="Mjeri udaljenost u m/km i azimut u stupnjevima">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="M14.5 12.5l2-2"/><path d="M11.5 9.5l2-2"/><path d="M8.5 6.5l2-2"/></svg>
+                                        <span data-i18n="map.measure">Mjeri</span>
+                                    </button>
+                                    <button type="button" id="mapFinishDraftBtn" class="tcc-map-finish-btn" style="display:none;" title="Završi crtanje (Enter / dvoklik)">
+                                        <svg class="tcs-ico tcs-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span data-i18n="map.finish">Završi</span>
+                                    </button>
+                                </div>
+
+                                <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost i lokacija">
+                                    <form id="mapMgrsJumpForm" class="tcc-map-mgrs-form" title="Skok na NATO MGRS (npr. 33T WL 7245 6812) ili Lat, Lon (45.815, 15.981)">
+                                        <input type="text" id="mapMgrsJumpInput" class="tcc-map-mgrs-input" placeholder="MGRS / Lat,Lon..." data-i18n-placeholder="map.mgrsPh" maxlength="40" autocomplete="off">
+                                        <button type="button" id="mapMgrsClearPinBtn" class="tcc-map-mgrs-clear-btn" style="display:none;" title="Ukloni MGRS pin s karte (Esc)">✕</button>
+                                        <button type="submit" class="tcc-map-mgrs-go-btn" title="Skoči na koordinatu">🎯</button>
+                                    </form>
+                                    <select id="mapJumpSelect" class="tcc-map-jump-select" title="Brzi skok i zumiranje na grad ili vojnu lokaciju"></select>
+                                    <button type="button" class="tcc-map-aff-btn aff-friendly active" data-map-aff="friendly" data-i18n="map.blue" title="Prijateljske snage (Plavi / HV)">Plavi</button>
+                                    <button type="button" class="tcc-map-aff-btn aff-hostile" data-map-aff="hostile" data-i18n="map.red" title="Protivničke snage (Crveni)">Crveni</button>
+                                    <button type="button" class="tcc-map-aff-btn aff-neutral" data-map-aff="neutral" data-i18n="map.green" title="Neutralne / Civilne snage (Zeleni)">Zeleni</button>
+                                    <button type="button" class="tcc-map-aff-btn aff-unknown" data-map-aff="unknown" data-i18n="map.yellow" title="Nepoznato (Žuti)">Žuti</button>
+                                    <label class="tcc-map-dashed-pill" title="Isprekidana linija za planirane pravce">
+                                        <input type="checkbox" id="mapDashedToggle">
+                                        <span data-i18n="map.dashed">Isprek.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="mapSymbolPaletteWrap" class="tcc-map-symbol-palette" style="display:none;"></div>
+
+                            <div class="tcc-map-workspace">
+                                <div class="tcc-map-canvas-shell">
+                                    <div id="tacticalMapContainer" class="tcc-leaflet-map"></div>
+
+                                    <div class="tcc-map-zoom-controls">
+                                        <button type="button" id="mapZoomInBtn" title="Povećaj (+)">+</button>
+                                        <button type="button" id="mapZoomOutBtn" title="Smanji (−)">−</button>
+                                        <button type="button" id="mapMaxZoomBtn" title="Maksimalni satelitski zoom (Z18)">MAX</button>
+                                        <button type="button" id="mapFitBtn" title="Prikaži cijelu Hrvatsku (Z7)">RH</button>
+                                    </div>
+
+                                    <div class="tcc-map-top-overlays">
+                                        <div class="tcc-map-layers-bar">
+                                            <label title="Ispravan NATO MGRS / UTM metrički grid (Zone 33T i 34T: 100 km / 10 km / 1 km / 100 m)"><input type="checkbox" id="layerMgrsGridChk" checked> MGRS / UTM Grid</label>
+                                            <label title="Prikaži hrvatske vojne lokacije i poligone"><input type="checkbox" id="layerMilitaryChk" checked> <span data-i18n="map.milSites">Vojne lok.</span></label>
+                                            <label title="Prikaži granice 21 županije RH"><input type="checkbox" id="layerCountiesChk"> <span data-i18n="map.counties">Županije</span></label>
+                                            <span class="tcc-map-zoom-slider-wrap" title="Razina zuma Z5–Z20 (~5 m)">
+                                                <span>Zoom</span>
+                                                <input type="range" id="mapZoomSlider" min="5" max="20" step="1" value="7">
+                                                <strong id="mapZoomLabel">Z7</strong>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" id="mapPopoutOverlayBtn" class="tcc-map-floating-popout" title="Izvuci cijelu kartu u zasebni prozor (puni zaslon / promjena veličine / sinkronizacija uživo)">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M15 3h6v6"/>
+                                            <path d="M10 14L21 3"/>
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                        </svg>
+                                        <span data-i18n="map.popoutOverlay">Izdvoji kartu (Pop-out)</span>
+                                    </button>
+
+                                    <div class="tcc-map-status-bar">
+                                        <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>
+                                        <button type="button" id="mapCoordsReadout" class="tcc-map-coords-btn" title="Kliknite za kopiranje MGRS koordinata (ili tipka C)">MGRS 33T WL 7628 7396 | Z7</button>
+                                    </div>
+                                </div>
+
+                                <aside class="tcc-map-inspector">
+                                    <div id="mapInspectorContent" class="tcc-map-inspector-inner"></div>
+                                </aside>
+                            </div>
+                        </section>
+
+                        <section id="viewFiles" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 data-i18n="files.title">RAZMJENJENE DATOTEKE • TACTICAL CHAT SYSTEM</h1>
+                                    <p data-i18n="files.sub">Sve datoteke razmijenjene u TCS kanalima i privatnim razgovorima</p>
+                                </div>
+                            </div>
+                            <div id="filesRepositoryList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewLog" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 data-i18n="log.title">TCS ZAPISNIK SUSTAVA</h1>
+                                    <p data-i18n="log.sub">Kronološki zapis mrežnih i operativnih događaja u Tactical Chat Systemu</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="exportLogTxtBtn" class="tcc-subtle-btn" title="Izvezi zapisnik u TXT">⬇ Izvezi TXT</button>
+                                </div>
+                            </div>
+                            <div id="tacticalLogList" class="tcc-subview-scroll"></div>
+                        </section>
+
+                        <section id="viewNetwork" class="tcc-view">
+                            <div class="tcc-channel-card-header">
+                                <div>
+                                    <h1 data-i18n="net.title">STATUS MREŽE, BACKUP I IZVOZ</h1>
+                                    <p data-i18n="net.sub">Nadzor veze prema poslužitelju, stanje pričuvnih kopija i izvoz izvješća</p>
+                                </div>
+                                <div class="tcc-channel-header-tools">
+                                    <button type="button" id="refreshNetworkStatusBtn" class="tcc-subtle-btn">↻ Osvježi</button>
+                                    <button type="button" id="exportChatCsvBtn" class="tcc-subtle-btn" title="Izvezi poruke kanala u CSV">⬇ Poruke CSV</button>
+                                    <button type="button" id="exportChatTxtBtn" class="tcc-subtle-btn" title="Izvezi poruke kanala u TXT">⬇ Poruke TXT</button>
+                                </div>
+                            </div>
+                            <div id="networkStatusContainer" class="tcc-subview-scroll"></div>
+                        </section>
+                    </main>
+
+                    <aside class="tcc-inspector">
+                        <div class="tcc-insp-header">
+                            <span><span data-i18n="roster.title">KORISNICI U MREŽI</span> (<strong id="inspRosterCount">0</strong>)</span>
+                            <small data-i18n="roster.rankSort">Čin ↓</small>
+                        </div>
+                        <div class="tcc-insp-hint" data-i18n="roster.hint">Dvoklik na korisnika za privatni razgovor • Desni klik na sebe za profil</div>
+                        <div id="inspRosterList" class="tcc-insp-roster"></div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ZAJEDNIČKI POP-UP POTVRDE IZLAZA -->
+    <div id="exitConfirmBackdrop" class="exit-confirm-backdrop" style="display:none;">
+        <div class="exit-confirm-card">
+            <span class="modal-badge">TACTICAL CHAT SYSTEM • POTVRDA</span>
+            <h3>Izlaz iz aplikacije</h3>
+            <p>Jeste li sigurni da želite izaći iz Tactical Chat Systema?</p>
+            <div class="exit-confirm-actions">
+                <button type="button" id="cancelExitBtn" class="exit-cancel-btn">Odustani</button>
+                <button type="button" id="confirmExitBtn" class="exit-confirm-btn">Da, izađi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NOVI / UREĐIVANJE KANALA -->
+    <div id="createChannelModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TCS • UPRAVLJANJE KANALIMA</span>
+                    <h3 id="channelModalTitle">Novi operativni kanal</h3>
+                </div>
+                <button type="button" id="closeCreateChannelModal" class="modal-close">✕</button>
+            </div>
+            <form id="createChannelForm" class="modal-body-form">
+                <input type="hidden" id="editingChannelId">
+                <label class="modal-field-label">Naziv kanala</label>
+                <input type="text" id="newChannelName" placeholder="Npr. Zapovjedništvo / Izvidnica" required>
+
+                <label class="modal-field-label">Opis kanala</label>
+                <input type="text" id="newChannelDesc" placeholder="Kratki opis namjene kanala">
+
+                <label class="modal-field-label" for="newChannelGroup">Grupa kanala (dodjela grupi)</label>
+                <select id="newChannelGroup">
+                    <option value="">— Bez grupe (samostalni kanal) —</option>
+                </select>
+
+                <label class="modal-checkbox-row">
+                    <input type="checkbox" id="newChannelPrivate">
+                    <span>Zaključaj kao privatni kanal (PRIVATE)</span>
+                </label>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelChannelModalBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" id="channelModalSubmitBtn" class="modal-btn">Spremi kanal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: KREIRANJE / UREĐIVANJE GRUPE KANALA I DODJELA KANALA -->
+    <div id="channelGroupModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TCS • GRUPE KANALA</span>
+                    <h3 id="channelGroupModalTitle">Nova grupa kanala</h3>
+                </div>
+                <button type="button" id="closeChannelGroupModal" class="modal-close">✕</button>
+            </div>
+            <form id="channelGroupForm" class="modal-body-form">
+                <input type="hidden" id="editingGroupId">
+                <label class="modal-field-label" for="channelGroupNameInput">Naziv grupe</label>
+                <input type="text" id="channelGroupNameInput" placeholder="Npr. Stožer (S1–S6), Logistika, Mehanizirane bojne..." maxlength="60" autocomplete="off" required>
+
+                <label class="modal-field-label">Dodijeli postojeće kanale ovoj grupi (opcionalno)</label>
+                <div id="channelGroupMembersList" class="tcc-group-assign-list"></div>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelChannelGroupBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" id="channelGroupSubmitBtn" class="modal-btn">Spremi grupu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: UREĐIVANJE PROFILA -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TCS • PROFIL OPERATERA</span>
+                    <h3>Uređivanje profila</h3>
+                </div>
+                <button type="button" id="closeEditProfileModal" class="modal-close">✕</button>
+            </div>
+            <form id="editProfileForm" class="modal-body-form">
+                <label class="modal-field-label">Ime i prezime</label>
+                <input type="text" id="editProfileName" required>
+
+                <label class="modal-field-label">Čin ili dužnost</label>
+                <select id="editProfileRank" required>
+                    <option value="General zbora">General zbora</option>
+                    <option value="General pukovnik">General pukovnik</option>
+                    <option value="General bojnik">General bojnik</option>
+                    <option value="Brigadni general">Brigadni general</option>
+                    <option value="Brigadir">Brigadir</option>
+                    <option value="Pukovnik">Pukovnik</option>
+                    <option value="Bojnik">Bojnik</option>
+                    <option value="Satnik">Satnik</option>
+                    <option value="Natporučnik">Natporučnik</option>
+                    <option value="Poručnik">Poručnik</option>
+                    <option value="Časnički namjesnik">Časnički namjesnik</option>
+                    <option value="Stožerni narednik">Stožerni narednik</option>
+                    <option value="Nadnarednik">Nadnarednik</option>
+                    <option value="Narednik">Narednik</option>
+                    <option value="Desetnik">Desetnik</option>
+                    <option value="Razvodnik">Razvodnik</option>
+                    <option value="Pozornik">Pozornik</option>
+                    <option value="Vojnik">Vojnik</option>
+                    <option value="Službenik">Državni službenik / Namještenik</option>
+                </select>
+
+                <label class="modal-field-label">Postrojba / Ustrojstvena jedinica</label>
+                <input type="text" id="editProfileUnit" required>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelEditProfileBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" class="modal-btn">Spremi profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP OBAVIJEST / POTVRDA (bez nativnog Electron alert/confirm buga) -->
+    <div id="appDialogModal" class="modal">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge">TACTICAL CHAT SYSTEM</span>
+                    <h3 id="appDialogTitle">Obavijest</h3>
+                </div>
+                <button type="button" id="appDialogCloseBtn" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body-form">
+                <p id="appDialogMessage" style="margin:0;font-size:0.86rem;line-height:1.5;"></p>
+                <div class="modal-actions-row">
+                    <button type="button" id="appDialogCancelBtn" class="modal-btn-secondary" style="display:none;">Odustani</button>
+                    <button type="button" id="appDialogOkBtn" class="modal-btn">U redu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TAKTIČKO IZVJEŠĆE (SITREP / MEDEVAC / UXO ID / SALUTE / LOGREQ) -->
+    <div id="sitrepModal" class="modal">
+        <div class="modal-box modal-box-wide modal-box-report">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge" id="sitrepModalBadge">TACTICAL CHAT SYSTEM • TAKTIČKO IZVJEŠĆE</span>
+                    <h3 id="sitrepModalTitle">Strukturirano SITREP izvješće</h3>
+                </div>
+                <button type="button" id="closeSitrepModal" class="modal-close">✕</button>
+            </div>
+            <form id="sitrepForm" class="modal-body-form modal-report-form">
+                <div class="tcc-report-type-switcher" id="reportTypeSwitcher" role="tablist" aria-label="Vrsta izvješća">
+                    <button type="button" class="tcc-report-type-tab active is-sitrep" data-report-type="sitrep">SITREP</button>
+                    <button type="button" class="tcc-report-type-tab is-medevac" data-report-type="medevac">✚ MEDEVAC (9-Line)</button>
+                    <button type="button" class="tcc-report-type-tab is-uxo" data-report-type="uxo">⚠ UXO ID (9-Line)</button>
+                    <button type="button" class="tcc-report-type-tab is-salute" data-report-type="salute">◎ SALUTE</button>
+                    <button type="button" class="tcc-report-type-tab is-logreq" data-report-type="logreq">▣ LOGREQ</button>
+                </div>
+
+                <div class="tcc-report-meta-row">
+                    <div class="tcc-report-meta-col">
+                        <label class="modal-field-label" for="sitrepTargetSelect">🔒 Kome šaljete izvješće (tko smije vidjeti)</label>
+                        <select id="sitrepTargetSelect" required></select>
+                    </div>
+                    <div class="tcc-report-meta-col tcc-report-meta-prio">
+                        <label class="modal-field-label" for="sitrepPrioritySelect">Prioritet izvješća</label>
+                        <select id="sitrepPrioritySelect">
+                            <option value="urgent">⚡ HITNO (URGENT)</option>
+                            <option value="priority">▲ PRIORITETNO (PRIORITY)</option>
+                            <option value="normal" selected>● REDOVNO (ROUTINE)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="reportDynamicFields" class="tcc-report-fields-grid"></div>
+
+                <label class="tcc-map-check-row" style="margin-top:2px;">
+                    <input type="checkbox" id="sitrepAlsoChatCheck">
+                    <span>Pošalji kopiju i u chat (privatna poruka / odabrani kanal)</span>
+                </label>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="cancelSitrepBtn" class="modal-btn-secondary">Odustani</button>
+                    <button type="submit" id="sitrepSubmitBtn" class="modal-btn">Pošalji SITREP →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: POSTAVKE KLIJENTA -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-box modal-box-wide">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge" data-i18n="settings.badge">TACTICAL CHAT SYSTEM • POSTAVKE</span>
+                    <h3 data-i18n="settings.title">Postavke klijenta</h3>
+                </div>
+                <button type="button" id="closeSettingsModal" class="modal-close">✕</button>
+            </div>
+            <div class="settings-modern-body">
+                <div class="settings-section-title" data-i18n="settings.secDisplay">PRIKAZ I PORUKE</div>
+                <div class="settings-cards-grid">
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.timestamps">Vremenske oznake</strong>
+                            <span data-i18n="settings.timestampsSub">Prikaži vrijeme uz svaku poruku</span>
+                        </div>
+                        <input type="checkbox" id="optShowTimestamps" checked>
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.compact">Kompaktni prikaz</strong>
+                            <span data-i18n="settings.compactSub">Manji razmak između poruka</span>
+                        </div>
+                        <input type="checkbox" id="optCompactMessages">
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.autoscroll">Automatsko pomicanje</strong>
+                            <span data-i18n="settings.autoscrollSub">Prati najnovije poruke</span>
+                        </div>
+                        <input type="checkbox" id="optAutoScroll" checked>
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.receipts">Potvrda čitanja</strong>
+                            <span data-i18n="settings.receiptsSub">Prikaži oznaku isporuke</span>
+                        </div>
+                        <input type="checkbox" id="optReadReceipts" checked>
+                    </label>
+                </div>
+
+                <div class="settings-section-title" data-i18n="settings.secAudioTheme">ZVUK, TEMA I JEZIK</div>
+                <div class="settings-cards-grid">
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.sound">Zvučni signal</strong>
+                            <span data-i18n="settings.soundSub">Obavijest pri novoj poruci</span>
+                        </div>
+                        <input type="checkbox" id="optSoundNotif" checked>
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.darkTheme">Tamna tema</strong>
+                            <span data-i18n="settings.darkThemeSub">Tamni način rada aplikacije</span>
+                        </div>
+                        <input type="checkbox" id="optDarkTheme">
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.animations">Animacije sučelja</strong>
+                            <span data-i18n="settings.animationsSub">Glatki prijelazi, efekti i indikator tipkanja</span>
+                        </div>
+                        <input type="checkbox" id="optAnimations" checked>
+                    </label>
+
+                    <label class="setting-tile">
+                        <div class="setting-tile-text">
+                            <strong data-i18n="settings.language">Jezik sučelja</strong>
+                            <span data-i18n="settings.languageSub">Hrvatski ili engleski prikaz aplikacije</span>
+                        </div>
+                        <select id="optLanguage" class="tcc-lang-select">
+                            <option value="hr">Hrvatski (HR)</option>
+                            <option value="en">English (EN)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="modal-actions-row">
+                    <button type="button" id="resetSettingsBtn" class="modal-btn-secondary" data-i18n="settings.reset">Vrati zadano</button>
+                    <button type="button" id="saveSettingsBtn" class="modal-btn" data-i18n="settings.save">Spremi postavke</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tcsToastStack" class="tcs-toast-stack" aria-live="polite"></div>
+
+    <!-- RUČKE ZA PROMJENU VELIČINE PROZORA MIŠEM TOČNO UZ RUB -->
+    <div class="win-resize-handle n" data-dir="n"></div>
+    <div class="win-resize-handle s" data-dir="s"></div>
+    <div class="win-resize-handle e" data-dir="e"></div>
+    <div class="win-resize-handle w" data-dir="w"></div>
+    <div class="win-resize-handle nw" data-dir="nw"></div>
+    <div class="win-resize-handle ne" data-dir="ne"></div>
+    <div class="win-resize-handle sw" data-dir="sw"></div>
+    <div class="win-resize-handle se" data-dir="se"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let ipc = null;
+            try {
+                if (typeof window !== 'undefined' && window.tcsDesktop) {
+                    ipc = window.tcsDesktop;
+                } else if (typeof require === 'function') {
+                    ipc = require('electron').ipcRenderer;
+                }
+            } catch (_) {}
+
+            const loginScreen = document.getElementById('loginScreen');
+            const chatScreen = document.getElementById('chatScreen');
+            const popupCard = document.getElementById('loginPopupCard');
+            const minimizedDock = document.getElementById('minimizedDock');
+            const maximizeIcon = document.getElementById('maximizeIcon');
+            const restoreIcon = document.getElementById('restoreIcon');
+
+            let activeResizeHandle = null;
+            let isDraggingWindow = false;
+
+            const chatMaxBtnEl = document.getElementById('chatMaxBtn');
+
+            function setMaximizedUI(isMax) {
+                const activeMax = Boolean(isMax);
+                document.body.classList.toggle('is-maximized', activeMax);
+                if (loginScreen) loginScreen.classList.toggle('is-maximized', activeMax);
+                if (chatScreen) chatScreen.classList.toggle('is-maximized', activeMax);
+                if (popupCard) popupCard.classList.toggle('is-maximized', activeMax);
+                if (maximizeIcon && restoreIcon) {
+                    maximizeIcon.style.display = activeMax ? 'none' : 'block';
+                    restoreIcon.style.display = activeMax ? 'block' : 'none';
+                }
+                if (chatMaxBtnEl) {
+                    chatMaxBtnEl.textContent = activeMax ? '❐' : '□';
+                    chatMaxBtnEl.title = activeMax ? 'Vrati prozor (ručni resize)' : 'Povećaj';
+                }
+            }
+
+            function stopResize(pointerId) {
+                if (activeResizeHandle) {
+                    try {
+                        if (pointerId !== undefined) {
+                            activeResizeHandle.releasePointerCapture(pointerId);
+                        }
+                    } catch (_) {}
+                    activeResizeHandle = null;
+                }
+                if (ipc) ipc.send('win-resize-stop');
+            }
+
+            function stopDrag() {
+                if (isDraggingWindow) {
+                    isDraggingWindow = false;
+                    if (ipc) ipc.send('win-drag-stop');
+                }
+            }
+
+            if (ipc) {
+                ipc.on('win-maximized-state', (_event, isMax) => {
+                    stopResize();
+                    stopDrag();
+                    setMaximizedUI(Boolean(isMax));
+                });
+            }
+
+            if (loginScreen) {
+                const loginObserver = new MutationObserver(() => {
+                    if (loginScreen.classList.contains('active')) {
+                        stopResize();
+                        stopDrag();
+                        if (minimizedDock) minimizedDock.style.display = 'none';
+                        if (popupCard) popupCard.classList.remove('is-collapsed');
+                    }
+                });
+                loginObserver.observe(loginScreen, { attributes: true, attributeFilter: ['class'] });
+            }
+
+            // POMICANJE PROZORA MIŠEM (DRAG)
+            const dragZones = document.querySelectorAll('.login-left-panel, .login-right-panel, .tcc-sidebar-top, .tcc-header');
+            dragZones.forEach((zone) => {
+                zone.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || !ipc || document.body.classList.contains('is-maximized')) return;
+                    if (e.target.closest('button, input, select, textarea, label, a, .win-resize-handle, .modern-login-form, .card-window-toolbar, .tcc-sidebar-tools, .tcc-header-right, .modal, .exit-confirm-backdrop')) {
+                        return;
+                    }
+                    e.preventDefault();
+                    isDraggingWindow = true;
+                    ipc.send('win-drag-start');
+                });
+            });
+
+            // RESIZE PROZORA MIŠEM NA RUBOVIMA
+            document.querySelectorAll('.win-resize-handle').forEach((handle) => {
+                handle.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || !ipc || document.body.classList.contains('is-maximized')) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    stopDrag();
+                    activeResizeHandle = handle;
+                    try {
+                        handle.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                    ipc.send('win-resize-start', handle.dataset.dir);
+                });
+
+                handle.addEventListener('pointerup', (e) => {
+                    if (activeResizeHandle === handle) {
+                        stopResize(e.pointerId);
+                    }
+                });
+
+                handle.addEventListener('pointercancel', (e) => {
+                    if (activeResizeHandle === handle) {
+                        stopResize(e.pointerId);
+                    }
+                });
+            });
+
+            window.addEventListener('pointerup', () => {
+                stopResize();
+                stopDrag();
+            });
+
+            window.addEventListener('mouseup', () => {
+                stopResize();
+                stopDrag();
+            });
+
+            window.addEventListener('blur', () => {
+                stopResize();
+                stopDrag();
+            });
+
+            const themeBtn = document.getElementById('themeToggleBtn');
+            const chatThemeBtn = document.getElementById('chatThemeBtn');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+
+            function applyTheme(isDark) {
+                if (loginScreen) loginScreen.classList.toggle('dark-theme', isDark);
+                document.body.classList.toggle('tcc-dark', isDark);
+                const optDark = document.getElementById('optDarkTheme');
+                if (optDark) optDark.checked = Boolean(isDark);
+                if (sunIcon && moonIcon) {
+                    sunIcon.style.display = isDark ? 'block' : 'none';
+                    moonIcon.style.display = isDark ? 'none' : 'block';
+                }
+            }
+            window.__tcsApplyTheme = applyTheme;
+
+            // Zadana početna tema je svijetla (Light); Dark se uključuje samo ako ga korisnik odabere
+            applyTheme(localStorage.getItem('tocTheme') === 'dark');
+
+            function toggleTheme() {
+                const next = !document.body.classList.contains('tcc-dark');
+                localStorage.setItem('tocTheme', next ? 'dark' : 'light');
+                applyTheme(next);
+            }
+
+            themeBtn?.addEventListener('click', toggleTheme);
+            chatThemeBtn?.addEventListener('click', toggleTheme);
+
+            document.getElementById('minimizeWindowBtn')?.addEventListener('click', () => {
+                stopResize();
+                stopDrag();
+                if (ipc) ipc.send('win-minimize');
+                else if (popupCard && minimizedDock) {
+                    popupCard.classList.add('is-collapsed');
+                    minimizedDock.style.display = 'flex';
+                }
+            });
+
+            document.getElementById('restoreWindowBtn')?.addEventListener('click', () => {
+                if (popupCard && minimizedDock) {
+                    popupCard.classList.remove('is-collapsed');
+                    minimizedDock.style.display = 'none';
+                }
+            });
+
+            document.getElementById('maximizeWindowBtn')?.addEventListener('click', () => {
+                stopResize();
+                stopDrag();
+                if (ipc) ipc.send('win-maximize-toggle');
+                else if (popupCard) setMaximizedUI(!popupCard.classList.contains('is-maximized'));
+            });
+
+            document.getElementById('chatMinBtn')?.addEventListener('click', () => {
+                stopResize();
+                stopDrag();
+                if (ipc) ipc.send('win-minimize');
+            });
+
+            document.getElementById('chatMaxBtn')?.addEventListener('click', () => {
+                stopResize();
+                stopDrag();
+                if (ipc) ipc.send('win-maximize-toggle');
+            });
+
+            const exitBackdrop = document.getElementById('exitConfirmBackdrop');
+            const openExitModal = (e) => {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                if (exitBackdrop) exitBackdrop.style.display = 'flex';
+            };
+
+            document.getElementById('exitWindowBtn')?.addEventListener('click', openExitModal);
+            document.getElementById('chatCloseBtn')?.addEventListener('click', openExitModal);
+
+            document.getElementById('cancelExitBtn')?.addEventListener('click', () => {
+                if (exitBackdrop) exitBackdrop.style.display = 'none';
+            });
+
+            exitBackdrop?.addEventListener('click', (e) => {
+                if (e.target === exitBackdrop) exitBackdrop.style.display = 'none';
+            });
+
+            document.getElementById('confirmExitBtn')?.addEventListener('click', () => {
+                if (ipc) ipc.send('win-close');
+                else window.close();
+            });
+
+            const togglePwdBtn = document.getElementById('togglePasswordBtn');
+            const pwdInput = document.getElementById('passwordInput');
+            togglePwdBtn?.addEventListener('click', () => {
+                if (!pwdInput) return;
+                pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+            });
+        });
+    </script>
+    <script src="i18n.js"></script>
+    <script src="socket.io.min.js"></script>
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="croatia-map-data.js"></script>
+    <script src="mgrs-grid.js"></script>
+    <script src="tactical-map.js"></script>
+    <script src="app.js"></script>
+    <script src="mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,994 @@
+/* ==========================================================================
+   TCS MOBILE v1.1 — Authentic TCS v2.39 Responsive Layer (Android / PWA)
+   Preserves 100% of desktop TCS colors, typography, logo, and assets.
+   ========================================================================== */
+
+:root {
+  --tcs-mobile-nav-h: 62px;
+}
+
+/* Hide desktop-only Electron window resize handles & window chrome buttons */
+.win-resize-handle,
+#minimizeWindowBtn,
+#maximizeWindowBtn,
+#exitWindowBtn,
+#chatMinBtn,
+#chatMaxBtn,
+#chatCloseBtn,
+.toolbar-divider,
+#mapPopoutBtn,
+#mapPopoutOverlayBtn {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  background: var(--tcc-bg);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile-only elements hidden on wide desktop screens */
+.tcs-mobile-bottom-nav,
+.tcs-mobile-drawer-backdrop,
+.tcs-mobile-roster-btn,
+.tcs-mobile-roster-close {
+  display: none;
+}
+
+.tcs-mobile-gps-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  background: rgba(15, 23, 18, 0.88);
+  color: #4ade80;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-top: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.tcs-mobile-gps-btn.is-loading {
+  animation: tcsGpsPulse 1s infinite ease-in-out;
+}
+
+@keyframes tcsGpsPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.94); }
+}
+
+.tcs-mobile-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tcs-mobile-nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(14px);
+  z-index: 99999;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: rgba(14, 20, 17, 0.94);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #f3f6f4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.tcs-mobile-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== MOBILE / TABLET BREAKPOINT ==================== */
+@media (max-width: 920px) {
+  body {
+    overflow: hidden;
+  }
+
+  /* ---------- LOGIN SCREEN (AUTHENTIC STACKED HERO + PILL CARD) ---------- */
+  #loginScreen.active {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--tcc-surface);
+  }
+
+  .login-popup-card {
+    flex-direction: column;
+    border-radius: 0 !important;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+  }
+
+  .login-left-panel {
+    width: 100% !important;
+    min-height: 205px;
+    flex-shrink: 0;
+    background-position: center 18%;
+  }
+
+  .login-left-content {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 16px !important;
+    gap: 12px;
+  }
+
+  .tcs-brand-header {
+    padding-right: 92px;
+  }
+
+  .tcs-logo-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .tcs-title {
+    font-size: 0.84rem !important;
+  }
+
+  .tcs-kicker {
+    font-size: 0.58rem !important;
+  }
+
+  #loginScreen.active .login-popup-card,
+  #loginScreen.active .login-form-header,
+  #loginScreen.active .modern-login-form .pill-field-group,
+  #loginScreen.active .modern-login-form .login-actions-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .login-hero-copy {
+    display: none;
+  }
+
+  .login-left-footer {
+    gap: 6px;
+  }
+
+  .login-right-panel {
+    padding: 20px 18px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+    justify-content: flex-start !important;
+    flex: 1;
+  }
+
+  .card-window-toolbar {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 14px;
+    z-index: 40;
+  }
+
+  .card-window-toolbar .theme-icon-btn,
+  .card-window-toolbar .tcs-lang-toggle-btn {
+    background: rgba(12, 18, 15, 0.72);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f3f6f4;
+    backdrop-filter: blur(8px);
+  }
+
+  .login-form-header {
+    margin-bottom: 14px;
+  }
+
+  .login-form-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .modern-login-form {
+    max-width: none;
+    width: 100%;
+    gap: 11px;
+  }
+
+  .pill-field-group {
+    min-height: 46px;
+    padding: 3px 14px;
+  }
+
+  .pill-field-group input,
+  .tcs-rank-trigger {
+    font-size: 16px !important;
+  }
+
+  .tcs-rank-menu {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    top: auto !important;
+    width: auto !important;
+    max-height: 68dvh !important;
+    border-radius: 20px !important;
+    z-index: 9999 !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  .tcs-rank-list {
+    max-height: 52dvh !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tcs-rank-option {
+    padding: 11px 12px;
+    font-size: 0.92rem;
+  }
+
+  .login-actions-row {
+    margin-top: 6px;
+    gap: 10px;
+  }
+
+  .modern-login-submit {
+    min-height: 46px;
+    padding: 0 24px;
+  }
+
+  /* ---------- MAIN WORKSPACE SHELL ---------- */
+  #chatScreen {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .tcc-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Never let desktop sidebar-hidden or sidebar-compact break mobile drawer */
+  .tcc-shell.sidebar-hidden .tcc-sidebar,
+  .tcc-shell.sidebar-compact .tcc-sidebar {
+    width: min(86vw, 336px) !important;
+    min-width: 0 !important;
+    max-width: 86vw !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    overflow: hidden !important;
+  }
+
+  /* Slide-over LEFT Sidebar Drawer (full 100dvh height + smooth scrolling on rail & channels) */
+  .tcc-sidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100dvh !important;
+    width: min(86vw, 336px) !important;
+    min-width: 0 !important;
+    max-width: 86vw !important;
+    z-index: 1300 !important;
+    transform: translateX(-105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+  }
+
+  body.tcs-mobile-drawer-open .tcc-sidebar {
+    transform: translateX(0);
+  }
+
+  .tcc-sidebar-content {
+    height: 100% !important;
+    max-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .tcc-sidebar-top {
+    height: 62px !important;
+    min-height: 62px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .tcc-sidebar-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    display: flex !important;
+    overflow: hidden !important;
+  }
+
+  .tcc-rail {
+    width: 50px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding: 8px 0 calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 5px !important;
+  }
+
+  .tcc-rail-item {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .tcc-rail-spacer {
+    flex: 1 0 12px !important;
+    min-height: 12px !important;
+  }
+
+  .tcc-nav-scroll {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .tcc-channel-item,
+  .tcc-channel-member-item {
+    min-height: 38px;
+  }
+
+  /* Slide-over RIGHT Roster Drawer (KORISNICI U MREŽI & DM) */
+  .tcc-inspector {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    height: 100dvh !important;
+    width: min(84vw, 316px) !important;
+    min-width: 0 !important;
+    max-width: 84vw !important;
+    z-index: 1300 !important;
+    transform: translateX(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--tcc-surface) !important;
+    border-left: 1px solid var(--tcc-border) !important;
+    overflow: hidden !important;
+  }
+
+  body.tcs-mobile-roster-open .tcc-inspector {
+    transform: translateX(0);
+  }
+
+  .tcc-insp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tcs-mobile-roster-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tcc-insp-roster {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding-bottom: 24px !important;
+  }
+
+  /* Shared Backdrop for Left Drawer & Right Roster */
+  .tcs-mobile-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1200 !important;
+    background: rgba(5, 8, 6, 0.58);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  body.tcs-mobile-drawer-open .tcs-mobile-drawer-backdrop,
+  body.tcs-mobile-roster-open .tcs-mobile-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Hide bottom nav cleanly whenever either drawer is open OR virtual keyboard is active */
+  body.tcs-mobile-drawer-open .tcs-mobile-bottom-nav,
+  body.tcs-mobile-roster-open .tcs-mobile-bottom-nav,
+  body.tcs-keyboard-open .tcs-mobile-bottom-nav {
+    transform: translateY(115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.tcs-keyboard-open .tcc-workspace {
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+
+  /* Live LAN Server probe pill on mobile login */
+  .tcs-mobile-lan-probe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--tcc-text-muted);
+  }
+
+  .tcs-mobile-lan-probe.is-online {
+    background: var(--tcc-accent-soft);
+    border-color: var(--tcc-accent-border);
+    color: var(--tcc-accent-text);
+  }
+
+  .tcs-mobile-lan-probe.is-offline {
+    background: var(--tcc-warn-soft);
+    border-color: rgba(217, 119, 6, 0.35);
+    color: var(--tcc-warn-text);
+  }
+
+  .tcs-mobile-lan-probe-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Compact phones (320px - 375px width) */
+  @media (max-width: 375px) {
+    .login-left-panel {
+      min-height: 175px;
+    }
+    .login-form-header h2 {
+      font-size: 1.12rem;
+    }
+    .tcc-user-label {
+      max-width: 112px;
+    }
+    .tcs-mnav-btn {
+      font-size: 0.62rem;
+    }
+  }
+
+  /* Landscape phones (e.g., rotated Android / iPhone) */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .login-left-panel {
+      min-height: 132px;
+    }
+    .tcc-header {
+      min-height: 44px;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+    .tcc-channel-card-header {
+      padding: 6px 10px !important;
+      gap: 4px;
+    }
+    .tcc-channel-card-header p {
+      display: none;
+    }
+    .tcs-mobile-bottom-nav {
+      height: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
+    .tcc-workspace {
+      padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* ---------- WORKSPACE & HEADER ---------- */
+  .tcc-workspace {
+    width: 100% !important;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--tcs-mobile-nav-h) + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+  }
+
+  .tcc-header {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px !important;
+    min-height: 52px;
+    height: auto !important;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #headerSidebarToggleBtn {
+    display: inline-flex !important;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .tcc-header-user-status {
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  #headerUserAvatar {
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tcc-user-label {
+    font-size: 0.76rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .tcc-header-online-pill {
+    display: none !important;
+  }
+
+  .tcc-header-right {
+    gap: 5px !important;
+    flex-shrink: 0;
+  }
+
+  .tcs-mobile-roster-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tcs-mobile-roster-btn .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tcc-accent);
+  }
+
+  .tcc-clock-chip {
+    font-size: 0.68rem !important;
+    padding: 4px 6px !important;
+  }
+
+  @media (max-width: 440px) {
+    .tcc-clock-chip {
+      display: none !important;
+    }
+  }
+
+  .tcc-body-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    grid-template-columns: 1fr !important;
+    overflow: hidden !important;
+  }
+
+  .tcc-center-column {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tcc-view.active {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Channel / View subheader */
+  .tcc-channel-card-header {
+    padding: 9px 12px !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .tcc-channel-card-header h1 {
+    font-size: 0.92rem !important;
+    line-height: 1.25;
+  }
+
+  .tcc-channel-card-header p {
+    font-size: 0.69rem !important;
+  }
+
+  .tcc-channel-header-tools {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tcc-channel-header-tools > * {
+    flex-shrink: 0;
+  }
+
+  .tcc-msg-search {
+    min-width: 130px;
+    font-size: 14px !important;
+  }
+
+  /* Scrollable content across ALL views */
+  .tcc-messages-scroll,
+  .tcc-subview-scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding: 10px 10px 12px !important;
+  }
+
+  .tcc-composer-box {
+    margin: 4px 8px 6px !important;
+    padding: 8px 10px !important;
+    border-radius: 15px !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-target-pill {
+    font-size: 0.62rem !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  #messageInput {
+    font-size: 16px !important;
+  }
+
+  .tcc-tool-icon {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .tcc-primary-send {
+    min-height: 36px;
+    padding: 0 14px !important;
+  }
+
+  /* Emoji/Tactical Picker mobile fit */
+  .tcc-emoji-popover {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(var(--tcs-mobile-nav-h) + 112px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 1050 !important;
+  }
+
+  /* ---------- ORDERS & OPERATIONAL BOARD (5 NATO REPORTS) ---------- */
+  .tcc-subview-form {
+    padding: 8px 10px !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-subview-form-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .tcc-sub-input,
+  .tcc-sub-select,
+  .tcc-sub-textarea {
+    width: 100% !important;
+    font-size: 15px !important;
+  }
+
+  .tcc-board-tabs {
+    padding: 6px 10px !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-board-pane.active {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .tcc-report-toolbar {
+    padding: 6px 10px !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-report-quickbar,
+  .tcc-report-filter-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tcc-report-quick-btn,
+  .tcc-report-filter-bar > * {
+    flex-shrink: 0 !important;
+    padding: 8px 11px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* ---------- ALL MODALS (SETTINGS, NATO REPORTS, CHANNEL, GROUP, PROFILE, DIALOG) ---------- */
+  .modal,
+  .exit-confirm-backdrop {
+    z-index: 2500 !important;
+    padding: 10px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .modal-box,
+  .modal-box-wide,
+  .modal-box-report,
+  .exit-confirm-card {
+    width: 100% !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 90dvh !important;
+    margin: 0 !important;
+    border-radius: 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .modal-header {
+    flex-shrink: 0 !important;
+    padding: 14px 16px !important;
+  }
+
+  .modal-body-form,
+  .settings-modern-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding: 14px 16px 18px !important;
+  }
+
+  .modal-body-form input[type="text"],
+  .modal-body-form input[type="password"],
+  .modal-body-form select,
+  .modal-body-form textarea {
+    font-size: 16px !important;
+  }
+
+  .settings-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .tcc-report-type-switcher {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tcc-report-type-tab {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .tcc-report-meta-row,
+  .tcc-report-fields-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .modal-actions-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---------- TACTICAL MAP OF CROATIA (TOUCH OPTIMIZED) ---------- */
+  .tcc-map-header p {
+    display: none;
+  }
+
+  .tcc-map-toolbar {
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-map-tool-group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 5px !important;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tcc-map-tool-group > * {
+    flex-shrink: 0;
+  }
+
+  .tcc-map-mgrs-input {
+    width: 138px !important;
+    font-size: 14px !important;
+  }
+
+  .tcc-map-symbol-palette {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+
+  .tcc-map-workspace {
+    flex-direction: column !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+
+  .tcc-map-canvas-shell {
+    flex: 1 1 auto !important;
+    min-height: 240px !important;
+    height: 100% !important;
+  }
+
+  .tcc-map-inspector {
+    display: none !important;
+  }
+
+  .tcc-map-layers-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: calc(100vw - 74px) !important;
+    font-size: 0.68rem !important;
+  }
+
+  .tcc-map-zoom-slider-wrap {
+    display: none !important;
+  }
+
+  .tcc-map-status-bar {
+    padding: 6px 8px !important;
+    font-size: 0.68rem !important;
+  }
+
+  #mapToolHint {
+    display: none;
+  }
+
+  /* ---------- MOBILE BOTTOM NAVIGATION BAR ---------- */
+  .tcs-mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--tcs-mobile-nav-h) + env(safe-area-inset-bottom, 0px));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--tcc-surface);
+    border-top: 1px solid var(--tcc-border);
+    z-index: 1000;
+    box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.14);
+    transition: transform 0.22s ease, opacity 0.2s ease;
+  }
+
+  body.tcs-login-active .tcs-mobile-bottom-nav {
+    display: none !important;
+  }
+
+  .tcs-mnav-btn {
+    border: none;
+    background: transparent;
+    color: var(--tcc-text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .tcs-mnav-btn.is-active {
+    color: var(--tcc-accent-text);
+    background: var(--tcc-accent-soft);
+  }
+
+  .tcs-mnav-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 20px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--tcc-unread);
+    color: #ffffff;
+    font-size: 0.6rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tcs-mnav-badge.is-info {
+    background: var(--tcc-info);
+  }
+
+  .tcs-mnav-badge.is-visible {
+    display: inline-flex;
+  }
+}
