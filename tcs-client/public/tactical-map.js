@@ -1085,13 +1085,82 @@
             updateCoordsReadout(lastCursorLatLng || map.getCenter());
         }
 
+        let lastFormattedMgrs = "";
+        let coordTargetMarker = null;
+        let inspectorSearchQuery = "";
+        let inspectorAffFilter = "all";
+
+        function isMapEn() {
+            return window.TCS_I18N?.getLang?.() === "en";
+        }
+
         function updateCoordsReadout(latlng) {
             const coordEl = document.getElementById("mapCoordsReadout");
             if (!coordEl || !latlng) return;
             const mgrs = MGRS.latLonToMgrs(latlng.lat, latlng.lng, 4);
+            lastFormattedMgrs = mgrs.formatted;
             const dmsLat = MGRS.formatDms(latlng.lat, "N", "S");
             const dmsLon = MGRS.formatDms(latlng.lng, "E", "W");
             coordEl.textContent = `MGRS ${mgrs.formatted}  |  ${dmsLat} ${dmsLon}  |  Z${Math.round(map.getZoom())}`;
+        }
+
+        async function copyCurrentMgrs() {
+            if (!lastFormattedMgrs) {
+                const c = map.getCenter();
+                lastFormattedMgrs = MGRS.latLonToMgrs(c.lat, c.lng, 4).formatted;
+            }
+            const coordEl = document.getElementById("mapCoordsReadout");
+            try {
+                await navigator.clipboard.writeText(lastFormattedMgrs);
+                if (coordEl) {
+                    const prev = coordEl.textContent;
+                    coordEl.classList.add("is-copied");
+                    coordEl.textContent = isMapEn()
+                        ? `✓ COPIED: ${lastFormattedMgrs}`
+                        : `✓ KOPIRANO: ${lastFormattedMgrs}`;
+                    setTimeout(() => {
+                        coordEl.classList.remove("is-copied");
+                        if (coordEl.textContent.startsWith("✓")) coordEl.textContent = prev;
+                    }, 1600);
+                }
+            } catch (_) {}
+        }
+
+        function jumpToCoordinateString(rawInput) {
+            if (!MGRS || typeof MGRS.parseCoordinateInput !== "function") return false;
+            const parsed = MGRS.parseCoordinateInput(rawInput);
+            if (!parsed) {
+                onAlert(
+                    isMapEn()
+                        ? "Invalid coordinate format. Enter NATO MGRS (e.g. 33T WL 7245 6812) or decimal Lat, Lon (e.g. 45.815, 15.981)."
+                        : "Neispravan format koordinata. Unesite NATO MGRS (npr. 33T WL 7245 6812) ili decimalno Lat, Lon (npr. 45.815, 15.981).",
+                    isMapEn() ? "Coordinate Jump" : "Skok na koordinate"
+                );
+                return false;
+            }
+            if (coordTargetMarker) {
+                try { map.removeLayer(coordTargetMarker); } catch (_) {}
+                coordTargetMarker = null;
+            }
+            map.setView([parsed.lat, parsed.lon], Math.max(map.getZoom(), 15));
+            const targetIcon = L.divIcon({
+                className: "tcs-mgrs-target-icon",
+                html: `<div class="tcs-mgrs-target-pin"><span></span></div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+            const dmsLat = MGRS.formatDms(parsed.lat, "N", "S");
+            const dmsLon = MGRS.formatDms(parsed.lon, "E", "W");
+            coordTargetMarker = L.marker([parsed.lat, parsed.lon], { icon: targetIcon, interactive: true }).addTo(map);
+            coordTargetMarker.bindPopup(
+                `<div style="font-family:Consolas,monospace;font-size:12px;line-height:1.5;">
+                    <strong style="color:#16a34a;">🎯 MGRS ${escapeHtml(parsed.mgrs)}</strong><br>
+                    ${escapeHtml(dmsLat)} ${escapeHtml(dmsLon)}<br>
+                    <small>${parsed.lat.toFixed(5)}, ${parsed.lon.toFixed(5)}</small>
+                </div>`
+            ).openPopup();
+            updateCoordsReadout({ lat: parsed.lat, lng: parsed.lon });
+            return true;
         }
 
         function setTool(nextTool) {
@@ -1137,9 +1206,19 @@
 
         function updateStatusReadout() {
             const hintEl = document.getElementById("mapToolHint");
+            const en = isMapEn();
             if (hintEl) {
-                const hints = {
-                    select: "Povuci kartu za kretanje • Kotačić za zoom do Z20 (~5 m) • Klikni ili povuci oznaku/vrh • Ctrl+Z poništi",
+                const hints = en ? {
+                    select: "Drag map to pan • Scroll to zoom to Z20 (~5 m) • Click or drag markers • Ctrl+Z undo • C copy MGRS",
+                    unit: `Click map to place: ${SYMBOL_MAP[mapState.activeSymbol]?.label || "Unit"}`,
+                    arrow: "Click direction points • Double-click, right-click or Enter to finish arrow",
+                    line: "Click front/phase line points • Double-click, right-click or Enter to finish",
+                    zone: "Click zone vertices (min 3 points) • Double-click or Enter to close polygon",
+                    circle: "Click map for range circle • Drag outer yellow handle to adjust radius",
+                    label: "Click map to place a tactical text label",
+                    measure: "Click points to measure distance (m/km) & azimuth (°) • Enter keep • Esc clear"
+                } : {
+                    select: "Povuci kartu za kretanje • Kotačić za zoom do Z20 (~5 m) • Klikni/povuci oznaku • Ctrl+Z poništi • C kopiraj MGRS",
                     unit: `Kliknite na kartu za postavljanje: ${SYMBOL_MAP[mapState.activeSymbol]?.label || "Jedinica"} (${AFFILIATIONS[mapState.activeAffiliation]?.label})`,
                     arrow: "Klikajte točke smjera kretanja • Dvoklik, desni klik ili Enter za završetak strelice",
                     line: "Klikajte točke linije bojišnice / faze • Dvoklik, desni klik ili Enter za završetak",
@@ -1152,7 +1231,7 @@
             }
 
             const countEl = document.getElementById("mapItemsCountBadge");
-            if (countEl) countEl.textContent = `${mapState.items.length} oznaka`;
+            if (countEl) countEl.textContent = en ? `${mapState.items.length} markers` : `${mapState.items.length} oznaka`;
 
             const perms = getPermissions();
             const permBtn = document.getElementById("mapTogglePermBtn");
@@ -1173,22 +1252,72 @@
             const { canEdit } = getPermissions();
 
             if (!item) {
-                const listHtml = mapState.items.length === 0
-                    ? `<div class="tcc-map-empty-hint">Karta je prazna.<br>Odaberite alat gore (Jedinica, Smjer, Zona...) i kliknite na kartu.<br><br><strong>MGRS / UTM Grid</strong> automatski prikazuje zone <b>33T / 34T</b> i metričke kvadrate (100 km → 10 km → 1 km → 100 m).</div>`
-                    : `<div class="tcc-map-items-list">${mapState.items.slice().reverse().map((it) => {
-                        const aff = AFFILIATIONS[it.affiliation] || AFFILIATIONS.friendly;
-                        const kindNames = { unit: SYMBOL_MAP[it.symbol]?.label || "Jedinica", arrow: "Smjer", line: "Linija", zone: "Zona", circle: "Krug", label: "Bilješka" };
-                        return `
-                            <button type="button" class="tcc-map-list-row" data-select-item="${it.id}">
-                                <span class="tcc-map-list-dot" style="background:${aff.stroke};"></span>
-                                <span class="tcc-map-list-text">
-                                    <strong>${escapeHtml(it.label || kindNames[it.kind] || it.kind)}</strong>
-                                    <small>${escapeHtml(kindNames[it.kind] || it.kind)} • ${escapeHtml(it.author || "")}</small>
-                                </span>
-                            </button>`;
-                    }).join("")}</div>`;
+                const en = isMapEn();
+                const q = inspectorSearchQuery.trim().toLowerCase();
+                const filteredItems = mapState.items.slice().reverse().filter((it) => {
+                    if (inspectorAffFilter !== "all" && it.affiliation !== inspectorAffFilter) return false;
+                    if (!q) return true;
+                    const hay = `${it.label || ""} ${it.notes || ""} ${it.author || ""} ${it.kind || ""} ${it.symbol || ""}`.toLowerCase();
+                    return hay.includes(q);
+                });
 
-                box.innerHTML = `<div class="tcc-map-insp-section-title">AKTIVNE OZNAKE (${mapState.items.length})</div>${listHtml}`;
+                const filterBarHtml = mapState.items.length > 0 ? `
+                    <div class="tcc-map-insp-filters">
+                        <input type="search" id="mapInspSearchInput" class="tcc-map-insp-search" value="${escapeHtml(inspectorSearchQuery)}" placeholder="${en ? "Filter markers..." : "Filtriraj oznake..."}" autocomplete="off">
+                        <div class="tcc-map-insp-aff-dots">
+                            <button type="button" class="tcc-map-aff-dot-btn ${inspectorAffFilter === "all" ? "active" : ""}" data-insp-aff="all" title="${en ? "All" : "Sve"}">${en ? "All" : "Sve"}</button>
+                            <button type="button" class="tcc-map-aff-dot-btn ${inspectorAffFilter === "friendly" ? "active" : ""}" data-insp-aff="friendly" title="${en ? "Friendly" : "Plavi"}"><i style="background:#2563eb;"></i></button>
+                            <button type="button" class="tcc-map-aff-dot-btn ${inspectorAffFilter === "hostile" ? "active" : ""}" data-insp-aff="hostile" title="${en ? "Hostile" : "Crveni"}"><i style="background:#dc2626;"></i></button>
+                            <button type="button" class="tcc-map-aff-dot-btn ${inspectorAffFilter === "neutral" ? "active" : ""}" data-insp-aff="neutral" title="${en ? "Neutral" : "Zeleni"}"><i style="background:#16a34a;"></i></button>
+                            <button type="button" class="tcc-map-aff-dot-btn ${inspectorAffFilter === "unknown" ? "active" : ""}" data-insp-aff="unknown" title="${en ? "Unknown" : "Žuti"}"><i style="background:#d97706;"></i></button>
+                        </div>
+                    </div>
+                ` : "";
+
+                const kindNames = en
+                    ? { unit: "Unit", arrow: "Direction", line: "Line", zone: "Zone", circle: "Range", label: "Label" }
+                    : { unit: "Jedinica", arrow: "Smjer", line: "Linija", zone: "Zona", circle: "Krug", label: "Bilješka" };
+
+                const listHtml = mapState.items.length === 0
+                    ? (en
+                        ? `<div class="tcc-map-empty-hint">Map is empty.<br>Select a tool above (Unit, Direction, Zone...) and click on the map.<br><br><strong>MGRS / UTM Grid</strong> automatically displays zones <b>33T / 34T</b> and metric squares (100 km → 10 km → 1 km → 100 m).</div>`
+                        : `<div class="tcc-map-empty-hint">Karta je prazna.<br>Odaberite alat gore (Jedinica, Smjer, Zona...) i kliknite na kartu.<br><br><strong>MGRS / UTM Grid</strong> automatski prikazuje zone <b>33T / 34T</b> i metričke kvadrate (100 km → 10 km → 1 km → 100 m).</div>`)
+                    : (filteredItems.length === 0
+                        ? `<div class="tcc-map-empty-hint">${en ? "No markers match the filter." : "Nema oznaka za odabrani filtar."}</div>`
+                        : `<div class="tcc-map-items-list">${filteredItems.map((it) => {
+                            const aff = AFFILIATIONS[it.affiliation] || AFFILIATIONS.friendly;
+                            const kLabel = it.kind === "unit" ? (SYMBOL_MAP[it.symbol]?.label || kindNames.unit) : (kindNames[it.kind] || it.kind);
+                            return `
+                                <button type="button" class="tcc-map-list-row" data-select-item="${it.id}">
+                                    <span class="tcc-map-list-dot" style="background:${aff.stroke};"></span>
+                                    <span class="tcc-map-list-text">
+                                        <strong>${escapeHtml(it.label || kLabel)}</strong>
+                                        <small>${escapeHtml(kLabel)} • ${escapeHtml(it.author || "")}</small>
+                                    </span>
+                                </button>`;
+                        }).join("")}</div>`);
+
+                box.innerHTML = `<div class="tcc-map-insp-section-title">${en ? "ACTIVE MARKERS" : "AKTIVNE OZNAKE"} (${mapState.items.length})</div>${filterBarHtml}${listHtml}`;
+
+                const searchInp = box.querySelector("#mapInspSearchInput");
+                if (searchInp) {
+                    searchInp.addEventListener("input", (e) => {
+                        inspectorSearchQuery = e.target.value || "";
+                        const pos = e.target.selectionStart || inspectorSearchQuery.length;
+                        syncInspectorPanel();
+                        const nextInp = document.getElementById("mapInspSearchInput");
+                        if (nextInp) {
+                            nextInp.focus();
+                            try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
+                        }
+                    });
+                }
+                box.querySelectorAll("[data-insp-aff]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        inspectorAffFilter = btn.dataset.inspAff || "all";
+                        syncInspectorPanel();
+                    });
+                });
                 box.querySelectorAll("[data-select-item]").forEach((btn) => {
                     btn.addEventListener("click", () => {
                         const target = mapState.items.find((x) => x.id === btn.dataset.selectItem);
@@ -1528,6 +1657,27 @@
                 const blob = await new Promise((resolve) => snapCanvas.toBlob(resolve, "image/png"));
                 if (blob) onSharePngToChat(blob);
             });
+
+            document.getElementById("mapCoordsReadout")?.addEventListener("click", copyCurrentMgrs);
+
+            document.getElementById("mapMgrsJumpForm")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const inp = document.getElementById("mapMgrsJumpInput");
+                if (!inp) return;
+                if (jumpToCoordinateString(inp.value)) {
+                    inp.blur();
+                }
+            });
+
+            document.addEventListener("keydown", (e) => {
+                const activeTag = (document.activeElement?.tagName || "").toUpperCase();
+                if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+                const mapViewActive = document.getElementById("viewMap")?.classList.contains("active");
+                if (!mapViewActive) return;
+                if ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    copyCurrentMgrs();
+                }
+            });
         }
 
         bindToolbarEvents();
@@ -1564,6 +1714,11 @@
         window.addEventListener("resize", scheduleMapResize);
 
         return {
+            refreshLanguage() {
+                updateStatusReadout();
+                syncInspectorPanel();
+            },
+            jumpToCoordinate: jumpToCoordinateString,
             setServerState(serverMap) {
                 if (!serverMap || typeof serverMap !== "object") return;
                 const prevSelectedId = mapState.selectedId;
