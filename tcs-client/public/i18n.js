@@ -574,6 +574,7 @@
         ["Umetni smajlić ili taktičku ikonu", "Insert emoji or tactical icon"],
         ["Skok na NATO MGRS (npr. 33T WL 7245 6812) ili Lat, Lon (45.815, 15.981)", "Jump to NATO MGRS (e.g. 33T WL 7245 6812) or Lat, Lon (45.815, 15.981)"],
         ["Skoči na koordinatu", "Jump to coordinate"],
+        ["Ukloni MGRS pin s karte (Esc)", "Remove MGRS pin from map (Esc)"],
         ["Kliknite za kopiranje MGRS koordinata (ili tipka C)", "Click to copy MGRS coordinates (or press C)"],
         ["Umetni predložak izvješća (SITREP)", "Insert SITREP report form"],
         ["Umetni taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)", "Insert tactical report (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)"],

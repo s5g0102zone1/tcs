@@ -1126,6 +1126,15 @@
             } catch (_) {}
         }
 
+        function clearCoordTargetPin() {
+            if (coordTargetMarker) {
+                try { map.removeLayer(coordTargetMarker); } catch (_) {}
+                coordTargetMarker = null;
+            }
+            const clearPinBtn = document.getElementById("mapMgrsClearPinBtn");
+            if (clearPinBtn) clearPinBtn.style.display = "none";
+        }
+
         function jumpToCoordinateString(rawInput) {
             if (!MGRS || typeof MGRS.parseCoordinateInput !== "function") return false;
             const parsed = MGRS.parseCoordinateInput(rawInput);
@@ -1138,27 +1147,45 @@
                 );
                 return false;
             }
-            if (coordTargetMarker) {
-                try { map.removeLayer(coordTargetMarker); } catch (_) {}
-                coordTargetMarker = null;
-            }
+            clearCoordTargetPin();
             map.setView([parsed.lat, parsed.lon], Math.max(map.getZoom(), 15));
             const targetIcon = L.divIcon({
                 className: "tcs-mgrs-target-icon",
-                html: `<div class="tcs-mgrs-target-pin"><span></span></div>`,
+                html: `<div class="tcs-mgrs-target-pin" title="${isMapEn() ? "Click for options / Right-click to remove pin" : "Klik za opcije / Desni klik za uklanjanje pina"}"><span></span></div>`,
                 iconSize: [34, 34],
                 iconAnchor: [17, 17]
             });
             const dmsLat = MGRS.formatDms(parsed.lat, "N", "S");
             const dmsLon = MGRS.formatDms(parsed.lon, "E", "W");
+            const en = isMapEn();
+            const popupEl = document.createElement("div");
+            popupEl.className = "tcs-mgrs-popup-card";
+            popupEl.innerHTML = `
+                <strong style="color:#16a34a;">🎯 MGRS ${escapeHtml(parsed.mgrs)}</strong>
+                <div>${escapeHtml(dmsLat)} ${escapeHtml(dmsLon)}</div>
+                <small>${parsed.lat.toFixed(5)}, ${parsed.lon.toFixed(5)}</small>
+                <div class="tcs-mgrs-popup-actions">
+                    <button type="button" class="tcs-mgrs-popup-btn copy">📋 ${en ? "Copy" : "Kopiraj"}</button>
+                    <button type="button" class="tcs-mgrs-popup-btn remove">✕ ${en ? "Remove pin" : "Ukloni pin"}</button>
+                </div>
+            `;
+            popupEl.querySelector(".copy")?.addEventListener("click", () => {
+                lastFormattedMgrs = parsed.mgrs;
+                copyCurrentMgrs();
+            });
+            popupEl.querySelector(".remove")?.addEventListener("click", () => {
+                clearCoordTargetPin();
+            });
+
             coordTargetMarker = L.marker([parsed.lat, parsed.lon], { icon: targetIcon, interactive: true }).addTo(map);
-            coordTargetMarker.bindPopup(
-                `<div style="font-family:Consolas,monospace;font-size:12px;line-height:1.5;">
-                    <strong style="color:#16a34a;">🎯 MGRS ${escapeHtml(parsed.mgrs)}</strong><br>
-                    ${escapeHtml(dmsLat)} ${escapeHtml(dmsLon)}<br>
-                    <small>${parsed.lat.toFixed(5)}, ${parsed.lon.toFixed(5)}</small>
-                </div>`
-            ).openPopup();
+            coordTargetMarker.on("contextmenu", (ev) => {
+                L.DomEvent.preventDefault(ev);
+                clearCoordTargetPin();
+            });
+            coordTargetMarker.bindPopup(popupEl).openPopup();
+
+            const clearPinBtn = document.getElementById("mapMgrsClearPinBtn");
+            if (clearPinBtn) clearPinBtn.style.display = "inline-flex";
             updateCoordsReadout({ lat: parsed.lat, lng: parsed.lon });
             return true;
         }
@@ -1669,12 +1696,20 @@
                 }
             });
 
+            document.getElementById("mapMgrsClearPinBtn")?.addEventListener("click", () => {
+                clearCoordTargetPin();
+                const inp = document.getElementById("mapMgrsJumpInput");
+                if (inp) inp.value = "";
+            });
+
             document.addEventListener("keydown", (e) => {
                 const activeTag = (document.activeElement?.tagName || "").toUpperCase();
                 if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
                 const mapViewActive = document.getElementById("viewMap")?.classList.contains("active");
                 if (!mapViewActive) return;
-                if ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (e.key === "Escape" && coordTargetMarker) {
+                    clearCoordTargetPin();
+                } else if ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey) {
                     copyCurrentMgrs();
                 }
             });

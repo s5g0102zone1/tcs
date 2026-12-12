@@ -3938,6 +3938,69 @@ body.tcc-dark .tcc-emoji-popover {
     color: #ffffff;
 }
 
+.tcc-map-mgrs-clear-btn {
+    border: none;
+    border-left: 1px solid var(--tcc-border);
+    background: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
+    height: 100%;
+    padding: 0 7px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcc-map-mgrs-clear-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.tcs-mgrs-popup-card {
+    font-family: Consolas, "Inter", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    min-width: 185px;
+}
+
+.tcs-mgrs-popup-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.tcs-mgrs-popup-btn {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tcs-mgrs-popup-btn.copy:hover {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+.tcs-mgrs-popup-btn.remove {
+    border-color: rgba(220, 38, 38, 0.45);
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+}
+
+.tcs-mgrs-popup-btn.remove:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
 .tcc-map-coords-btn {
     border: 1px solid transparent;
     background: transparent;
