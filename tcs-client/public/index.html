@@ -511,6 +511,15 @@
                                         <button type="button" id="insertSitrepBtn" class="tcc-tool-icon" title="Umetni taktičko izvješće (SITREP / MEDEVAC / UXO / SALUTE / LOGREQ)" aria-label="Taktičko izvješće">
                                             <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
                                         </button>
+                                        <div class="tcc-emoji-anchor">
+                                            <button type="button" id="emojiPickerBtn" class="tcc-tool-icon" title="Umetni smajlić ili taktičku ikonu" aria-label="Smajlići" aria-expanded="false">
+                                                <svg class="tcs-ico tcs-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                                            </button>
+                                            <div id="emojiPickerPopover" class="tcc-emoji-popover" role="dialog" aria-label="Odabir smajlića">
+                                                <div class="tcc-emoji-tabs" id="emojiCategoryTabs"></div>
+                                                <div class="tcc-emoji-grid" id="emojiPickerGrid"></div>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="tcc-composer-right-tools">
                                         <input type="file" id="hiddenFileInput" style="display:none;">
@@ -716,6 +725,10 @@
                                 </div>
 
                                 <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost i lokacija">
+                                    <form id="mapMgrsJumpForm" class="tcc-map-mgrs-form" title="Skok na NATO MGRS (npr. 33T WL 7245 6812) ili Lat, Lon (45.815, 15.981)">
+                                        <input type="text" id="mapMgrsJumpInput" class="tcc-map-mgrs-input" placeholder="MGRS / Lat,Lon..." data-i18n-placeholder="map.mgrsPh" maxlength="40" autocomplete="off">
+                                        <button type="submit" class="tcc-map-mgrs-go-btn" title="Skoči na koordinatu">🎯</button>
+                                    </form>
                                     <select id="mapJumpSelect" class="tcc-map-jump-select" title="Brzi skok i zumiranje na grad ili vojnu lokaciju"></select>
                                     <button type="button" class="tcc-map-aff-btn aff-friendly active" data-map-aff="friendly" data-i18n="map.blue" title="Prijateljske snage (Plavi / HV)">Plavi</button>
                                     <button type="button" class="tcc-map-aff-btn aff-hostile" data-map-aff="hostile" data-i18n="map.red" title="Protivničke snage (Crveni)">Crveni</button>
@@ -765,7 +778,7 @@
 
                                     <div class="tcc-map-status-bar">
                                         <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>
-                                        <strong id="mapCoordsReadout">MGRS 33T WL 7628 7396 | Z7</strong>
+                                        <button type="button" id="mapCoordsReadout" class="tcc-map-coords-btn" title="Kliknite za kopiranje MGRS koordinata (ili tipka C)">MGRS 33T WL 7628 7396 | Z7</button>
                                     </div>
                                 </div>
 
@@ -817,7 +830,7 @@
                     <aside class="tcc-inspector">
                         <div class="tcc-insp-header">
                             <span><span data-i18n="roster.title">KORISNICI U MREŽI</span> (<strong id="inspRosterCount">0</strong>)</span>
-                            <small>Čin ↓</small>
+                            <small data-i18n="roster.rankSort">Čin ↓</small>
                         </div>
                         <div class="tcc-insp-hint" data-i18n="roster.hint">Dvoklik na korisnika za privatni razgovor • Desni klik na sebe za profil</div>
                         <div id="inspRosterList" class="tcc-insp-roster"></div>

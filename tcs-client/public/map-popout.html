@@ -124,6 +124,10 @@
                 </div>
 
                 <div class="tcc-map-tool-group tcc-map-aff-group" role="group" aria-label="Pripadnost i lokacija">
+                    <form id="mapMgrsJumpForm" class="tcc-map-mgrs-form" title="Skok na NATO MGRS (npr. 33T WL 7245 6812) ili Lat, Lon (45.815, 15.981)">
+                        <input type="text" id="mapMgrsJumpInput" class="tcc-map-mgrs-input" placeholder="MGRS / Lat,Lon..." data-i18n-placeholder="map.mgrsPh" maxlength="40" autocomplete="off">
+                        <button type="submit" class="tcc-map-mgrs-go-btn" title="Skoči na koordinatu">🎯</button>
+                    </form>
                     <select id="mapJumpSelect" class="tcc-map-jump-select" title="Brzi skok i zumiranje na grad ili vojnu lokaciju"></select>
                     <button type="button" class="tcc-map-aff-btn aff-friendly active" data-map-aff="friendly" title="Prijateljske snage (Plavi / HV)">Plavi</button>
                     <button type="button" class="tcc-map-aff-btn aff-hostile" data-map-aff="hostile" title="Protivničke snage (Crveni)">Crveni</button>
@@ -164,7 +168,7 @@
 
                     <div class="tcc-map-status-bar">
                         <span id="mapToolHint">Odaberite alat za uređivanje taktičke karte</span>
-                        <strong id="mapCoordsReadout">MGRS 33T WL 7628 7396 | Z7</strong>
+                        <button type="button" id="mapCoordsReadout" class="tcc-map-coords-btn" title="Kliknite za kopiranje MGRS koordinata (ili tipka C)">MGRS 33T WL 7628 7396 | Z7</button>
                     </div>
 
                     <button type="button" id="popoutSidebarEdgeBtn" class="tcc-map-sidebar-edge-btn" title="Sakrij / prikaži bočni prozor">›</button>

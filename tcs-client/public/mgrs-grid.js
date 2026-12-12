@@ -143,6 +143,64 @@
         };
     }
 
+    function mgrsToLatLon(rawStr) {
+        const cleaned = String(rawStr || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+        const m = /^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d*)$/.exec(cleaned);
+        if (!m) return null;
+        const zone = parseInt(m[1], 10);
+        if (zone < 1 || zone > 60) return null;
+        const band = m[2];
+        const colChar = m[3];
+        const rowChar = m[4];
+        const digits = m[5] || "";
+        if (digits.length % 2 !== 0 || digits.length > 10) return null;
+
+        const colSet = COL_SETS[(zone - 1) % 3];
+        const colIdx = colSet.indexOf(colChar);
+        if (colIdx === -1) return null;
+        const rowIdx = ROW_LETTERS.indexOf(rowChar);
+        if (rowIdx === -1) return null;
+
+        const half = digits.length / 2;
+        const mult = half === 0 ? 100000 : Math.pow(10, 5 - half);
+        const eOffset = half === 0 ? 50000 : (parseInt(digits.slice(0, half), 10) * mult + mult / 2);
+        const nOffset = half === 0 ? 50000 : (parseInt(digits.slice(half), 10) * mult + mult / 2);
+
+        const easting = (colIdx + 1) * 100000 + eOffset;
+        const rowOffset = (zone % 2 === 0) ? 5 : 0;
+        const baseRow = (rowIdx - rowOffset + 20) % 20;
+
+        // Resolve 2,000 km northing cycle using the latitude band minimum latitude
+        const bandIdx = LAT_BANDS.indexOf(band);
+        const bandMinLat = -80 + bandIdx * 8;
+        const isNorthern = band >= "N";
+        const refUtm = latLonToUtm(Math.max(-79.5, Math.min(83.5, bandMinLat + 0.5)), (zone - 1) * 6 - 180 + 3, zone);
+        let northing = baseRow * 100000 + nOffset;
+        while (northing < refUtm.northing - 200000) {
+            northing += 2000000;
+        }
+
+        const [lat, lon] = utmToLatLon(zone, easting, northing, isNorthern);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85) return null;
+        return { lat, lon, mgrs: latLonToMgrs(lat, lon, 4).formatted };
+    }
+
+    function parseCoordinateInput(raw) {
+        const txt = String(raw || "").trim();
+        if (!txt) return null;
+        // 1. Decimal Lat, Lon (e.g. "45.8150, 15.9819" or "45.815 15.981")
+        const decMatch = /^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(txt);
+        if (decMatch) {
+            const lat = parseFloat(decMatch[1]);
+            const lon = parseFloat(decMatch[2]);
+            if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180) {
+                return { lat, lon, mgrs: latLonToMgrs(lat, lon, 4).formatted };
+            }
+        }
+        // 2. NATO MGRS (e.g. "33T WL 7245 6812" or "33TWL72456812")
+        return mgrsToLatLon(txt);
+    }
+
     function formatDms(val, posHem, negHem) {
         const hem = val >= 0 ? posHem : negHem;
         const abs = Math.abs(val);
@@ -423,6 +481,8 @@
         latLonToUtm,
         utmToLatLon,
         latLonToMgrs,
+        mgrsToLatLon,
+        parseCoordinateInput,
         get100kSquareId,
         formatDms,
         createLeafletMgrsGridLayer
