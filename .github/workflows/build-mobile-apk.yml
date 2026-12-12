@@ -52,7 +52,7 @@ jobs:
         working-directory: mobile/tcs-mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon || ./gradlew assembleDebug --no-daemon
 
       - name: Package versioned APK, latest APK, SHA-256 & version.json
         run: |
