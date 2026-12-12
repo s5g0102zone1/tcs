@@ -2798,7 +2798,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const body = document.createElement("div");
                 body.className = "tcc-ch-group-body";
                 if (grpChannels.length === 0) {
-                    body.innerHTML = `<div class="tcc-ch-group-empty">Nema dodijeljenih kanala</div>`;
+                    body.innerHTML = `<div class="tcc-ch-group-empty">${window.TCS_I18N?.getLang?.() === "en" ? "No assigned channels" : "Nema dodijeljenih kanala"}</div>`;
                 } else {
                     grpChannels.forEach((ch) => body.appendChild(buildChannelBlock(ch)));
                 }
@@ -2871,52 +2871,76 @@ document.addEventListener("DOMContentLoaded", () => {
             composerForm.style.display = "flex";
         }
 
+        const isEn = window.TCS_I18N?.getLang?.() === "en";
+        const mainTitleDisp = isEn ? "MAIN OPERATIONAL CHANNEL" : "GLAVNI OPERATIVNI KANAL";
+
         if (isDmMode && dmUser) {
-            document.getElementById("channelHeading").textContent = `PRIVATNO: ${dmUser.rank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
-            document.getElementById("channelSubheading").textContent = `TACTICAL CHAT SYSTEM • Izravna poruka • ${dmUser.unit} • AES-256-GCM`;
+            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(dmUser.rank) : dmUser.rank;
+            document.getElementById("channelHeading").textContent = `${isEn ? "PRIVATE" : "PRIVATNO"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+            document.getElementById("channelSubheading").textContent = isEn
+                ? `TACTICAL CHAT SYSTEM • Direct message • ${dmUser.unit} • AES-256-GCM`
+                : `TACTICAL CHAT SYSTEM • Izravna poruka • ${dmUser.unit} • AES-256-GCM`;
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill dm-target";
-                targetBadge.textContent = `TCS • PRIVATNA PORUKA: ${dmUser.rank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+                targetBadge.textContent = `${isEn ? "TCS • PRIVATE MESSAGE" : "TCS • PRIVATNA PORUKA"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
             }
             messagesSource = state.directMessages[dmUser.id] || [];
         } else if (isPeekingMain && ch) {
             const currentCh = joinedId && state.channels[joinedId] ? state.channels[joinedId] : null;
-            document.getElementById("channelHeading").textContent = ch.name.toUpperCase();
+            document.getElementById("channelHeading").textContent = ch.id === MAIN_CHANNEL_ID ? mainTitleDisp : ch.name.toUpperCase();
             document.getElementById("channelSubheading").textContent = currentCh
-                ? `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL (ostajete u kanalu "${currentCh.name}")`
-                : `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL • ${ch.description}`;
+                ? (isEn
+                    ? `TACTICAL CHAT SYSTEM • SHARED CHANNEL (staying in "${currentCh.name}")`
+                    : `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL (ostajete u kanalu "${currentCh.name}")`)
+                : (isEn
+                    ? "TACTICAL CHAT SYSTEM • SHARED CHANNEL • Open to all operators"
+                    : `TACTICAL CHAT SYSTEM • ZAJEDNIČKI KANAL • ${ch.description}`);
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill";
-                targetBadge.textContent = "TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL";
+                targetBadge.textContent = isEn
+                    ? "TCS • ACTIVE CHANNEL: MAIN OPERATIONAL CHANNEL"
+                    : "TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL";
             }
             messagesSource = ch.messages || [];
         } else if (ch) {
             const participants = getParticipantsForChannel(ch);
-            document.getElementById("channelHeading").textContent = ch.name.toUpperCase();
-            document.getElementById("channelSubheading").textContent =
-                `TACTICAL CHAT SYSTEM • ${ch.isDefault ? "ZAJEDNIČKI KANAL • " : ""}${ch.isPrivate ? "ZAKLJUČAN (PRIVATE) • " : ""}${ch.description} • ${participants.length} u kanalu`;
+            const chTitle = ch.id === MAIN_CHANNEL_ID ? mainTitleDisp : ch.name.toUpperCase();
+            const chDesc = (ch.id === MAIN_CHANNEL_ID && isEn) ? "Shared operational channel for all stations" : ch.description;
+            document.getElementById("channelHeading").textContent = chTitle;
+            document.getElementById("channelSubheading").textContent = isEn
+                ? `TACTICAL CHAT SYSTEM • ${ch.isDefault ? "SHARED CHANNEL • " : ""}${ch.isPrivate ? "LOCKED (PRIVATE) • " : ""}${chDesc} • ${participants.length} in channel`
+                : `TACTICAL CHAT SYSTEM • ${ch.isDefault ? "ZAJEDNIČKI KANAL • " : ""}${ch.isPrivate ? "ZAKLJUČAN (PRIVATE) • " : ""}${chDesc} • ${participants.length} u kanalu`;
 
             if (targetBadge) {
                 const isMainTarget = ch.id === MAIN_CHANNEL_ID;
                 targetBadge.className = `tcc-target-pill ${isMainTarget ? "" : "custom-target"}`;
                 targetBadge.textContent = isMainTarget
-                    ? "TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL"
-                    : `TCS • AKTIVNI KANAL: ${ch.name.toUpperCase()}`;
+                    ? (isEn ? "TCS • ACTIVE CHANNEL: MAIN OPERATIONAL CHANNEL" : "TCS • AKTIVNI KANAL: GLAVNI OPERATIVNI KANAL")
+                    : `${isEn ? "TCS • ACTIVE CHANNEL" : "TCS • AKTIVNI KANAL"}: ${ch.name.toUpperCase()}`;
             }
             messagesSource = ch.messages || [];
         } else {
-            document.getElementById("channelHeading").textContent = "NISTE U KANALU • TACTICAL CHAT SYSTEM";
-            document.getElementById("channelSubheading").textContent = "Dvokliknite kanal na lijevoj strani za ulazak i pregled razgovora.";
+            document.getElementById("channelHeading").textContent = isEn
+                ? "NOT IN A CHANNEL • TACTICAL CHAT SYSTEM"
+                : "NISTE U KANALU • TACTICAL CHAT SYSTEM";
+            document.getElementById("channelSubheading").textContent = isEn
+                ? "Double-click a channel on the left to join and view messages."
+                : "Dvokliknite kanal na lijevoj strani za ulazak i pregled razgovora.";
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill";
-                targetBadge.textContent = "TCS • NISTE U KANALU — DVOKLIKNITE KANAL LIJEVO";
+                targetBadge.textContent = isEn
+                    ? "TCS • NOT IN A CHANNEL — DOUBLE-CLICK A CHANNEL ON THE LEFT"
+                    : "TCS • NISTE U KANALU — DVOKLIKNITE KANAL LIJEVO";
             }
-            container.innerHTML = `
-                <div class="tcc-empty-state">
+            container.innerHTML = isEn
+                ? `<div class="tcc-empty-state">
+                    You have not joined any channel in <strong>TACTICAL CHAT SYSTEM</strong> yet.<br>
+                    <strong>Double-click a channel on the left</strong> to join and view chat (or click <strong>Main Operational Channel</strong> to view the main chat).
+                  </div>`
+                : `<div class="tcc-empty-state">
                     Trenutno niste ušli ni u jedan kanal unutar <strong>TACTICAL CHAT SYSTEMA</strong>.<br>
                     <strong>Dvokliknite željeni kanal na lijevoj strani</strong> za ulazak i prikaz razgovora (ili kliknite <strong>Glavni operativni kanal</strong> za pregled glavnog chata).
-                </div>
-            `;
+                  </div>`;
             return;
         }
 
@@ -2931,13 +2955,21 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (visibleMessages.length === 0) {
+            const dispChName = ch?.id === MAIN_CHANNEL_ID && isEn ? "Main Operational Channel" : (ch?.name || "");
+            const dmDispRank = dmUser ? (window.TCS_I18N ? window.TCS_I18N.translateRank(dmUser.rank) : dmUser.rank) : "";
             container.innerHTML = `
                 <div class="tcc-empty-state">
                     ${filterQ
-                        ? `Nema rezultata pretrage za "<strong>${escapeHtml(filterQ)}</strong>".`
+                        ? (isEn
+                            ? `No search results for "<strong>${escapeHtml(filterQ)}</strong>".`
+                            : `Nema rezultata pretrage za "<strong>${escapeHtml(filterQ)}</strong>".`)
                         : (isDmMode && dmUser
-                            ? `Započnite privatni razgovor s operaterom <strong>${escapeHtml(dmUser.rank)} ${escapeHtml(dmUser.name)}</strong>.`
-                            : `Nema poruka u kanalu <strong>${escapeHtml(ch?.name || "")}</strong>.`)
+                            ? (isEn
+                                ? `Start a private conversation with <strong>${escapeHtml(dmDispRank)} ${escapeHtml(dmUser.name)}</strong>.`
+                                : `Započnite privatni razgovor s operaterom <strong>${escapeHtml(dmUser.rank)} ${escapeHtml(dmUser.name)}</strong>.`)
+                            : (isEn
+                                ? `No messages in channel <strong>${escapeHtml(dispChName)}</strong>.`
+                                : `Nema poruka u kanalu <strong>${escapeHtml(dispChName)}</strong>.`))
                     }
                 </div>
             `;
@@ -3083,8 +3115,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderFilesView() {
         const el = document.getElementById("filesRepositoryList");
         if (!el) return;
+        const isEn = window.TCS_I18N?.getLang?.() === "en";
         if (!Array.isArray(state.files) || state.files.length === 0) {
-            el.innerHTML = `<div class="tcc-empty-state">Nema razmijenjenih datoteka u TACTICAL CHAT SYSTEM kanalima.</div>`;
+            el.innerHTML = `<div class="tcc-empty-state">${isEn ? "No shared files in TACTICAL CHAT SYSTEM channels." : "Nema razmijenjenih datoteka u TACTICAL CHAT SYSTEM kanalima."}</div>`;
             return;
         }
         el.innerHTML = state.files
@@ -3093,9 +3126,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="tcc-list-card">
                     <div>
                         <strong>${escapeHtml(f.name)}</strong>
-                        <div style="font-size:0.72rem;color:var(--tcc-text-muted);">${escapeHtml(f.sizeLabel)} • Kanal: ${escapeHtml(f.channelName || "Glavni operativni kanal")} • Poslao: ${escapeHtml(f.sender)} (${escapeHtml(f.time)})</div>
+                        <div style="font-size:0.72rem;color:var(--tcc-text-muted);">${escapeHtml(f.sizeLabel)} • ${isEn ? "Channel" : "Kanal"}: ${escapeHtml(f.channelName || (isEn ? "Main Operational Channel" : "Glavni operativni kanal"))} • ${isEn ? "Sent by" : "Poslao"}: ${escapeHtml(f.sender)} (${escapeHtml(f.time)})</div>
                     </div>
-                    ${f.url ? `<a class="tcc-att-dl" href="${escapeHtml(f.url)}" download="${escapeHtml(f.name)}">⬇ Preuzmi</a>` : `<span style="font-size:0.7rem;color:var(--tcc-text-muted);">Arhivirano</span>`}
+                    ${f.url ? `<a class="tcc-att-dl" href="${escapeHtml(f.url)}" download="${escapeHtml(f.name)}">⬇ ${isEn ? "Download" : "Preuzmi"}</a>` : `<span style="font-size:0.7rem;color:var(--tcc-text-muted);">${isEn ? "Archived" : "Arhivirano"}</span>`}
                 </div>
             `
             )
@@ -3105,8 +3138,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderLogView() {
         const el = document.getElementById("tacticalLogList");
         if (!el) return;
+        const isEn = window.TCS_I18N?.getLang?.() === "en";
         if (state.logs.length === 0) {
-            el.innerHTML = `<div class="tcc-empty-state">TCS zapisnik događaja je prazan.</div>`;
+            el.innerHTML = `<div class="tcc-empty-state">${isEn ? "TCS activity log is empty." : "TCS zapisnik događaja je prazan."}</div>`;
             return;
         }
         el.innerHTML = state.logs
@@ -3883,6 +3917,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderNetworkView() {
         const el = document.getElementById("networkStatusContainer");
         if (!el) return;
+        const isEn = window.TCS_I18N?.getLang?.() === "en";
         const h = state.serverHealth;
         const isConn = Boolean(socket && socket.connected);
         const uptimeMin = h && typeof h.uptimeSec === "number" ? `${Math.floor(h.uptimeSec / 60)} min ${h.uptimeSec % 60} s` : "—";
@@ -3890,42 +3925,42 @@ document.addEventListener("DOMContentLoaded", () => {
         el.innerHTML = `
             <div class="tcc-net-grid">
                 <div class="tcc-net-card">
-                    <span>Veza prema serveru</span>
-                    <strong style="color:${isConn ? "var(--tcc-accent)" : "#dc2626"};">${isConn ? "SPOJENO (WebSocket)" : "ODSPOJENO"}</strong>
+                    <span>${isEn ? "Server connection" : "Veza prema serveru"}</span>
+                    <strong style="color:${isConn ? "var(--tcc-accent)" : "#dc2626"};">${isConn ? (isEn ? "CONNECTED (WebSocket)" : "SPOJENO (WebSocket)") : (isEn ? "DISCONNECTED" : "ODSPOJENO")}</strong>
                     <small>${escapeHtml(SOCKET_URL)}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Odziv (Ping)</span>
+                    <span>${isEn ? "Latency (Ping)" : "Odziv (Ping)"}</span>
                     <strong>${state.lastPingMs !== null ? `${state.lastPingMs} ms` : "—"}</strong>
-                    <small>Mjerenje preko /api/health</small>
+                    <small>${isEn ? "Measured via /api/health" : "Mjerenje preko /api/health"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Online stanice</span>
+                    <span>${isEn ? "Online stations" : "Online stanice"}</span>
                     <strong>${h ? h.onlineCount : getAllNetworkUsers().length}</strong>
-                    <small>Aktivnih korisnika u LAN mreži</small>
+                    <small>${isEn ? "Active users on LAN" : "Aktivnih korisnika u LAN mreži"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Kanali i poruke</span>
+                    <span>${isEn ? "Channels & messages" : "Kanali i poruke"}</span>
                     <strong>${h ? `${h.channelsCount} / ${h.messagesCount}` : `${Object.keys(state.channels).length}`}</strong>
-                    <small>Ukupno kanala / razmijenjenih poruka</small>
+                    <small>${isEn ? "Total channels / exchanged messages" : "Ukupno kanala / razmijenjenih poruka"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Backup snapshotovi</span>
+                    <span>${isEn ? "Backup snapshots" : "Backup snapshotovi"}</span>
                     <strong>${h && h.snapshotsCount !== undefined ? h.snapshotsCount : "—"}</strong>
-                    <small>Automatski svakih 5 min + WAL oporavak</small>
+                    <small>${isEn ? "Automatic every 5 min + WAL recovery" : "Automatski svakih 5 min + WAL oporavak"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Pohranjene datoteke</span>
+                    <span>${isEn ? "Stored files" : "Pohranjene datoteke"}</span>
                     <strong>${h && h.uploadsCount !== undefined ? h.uploadsCount : state.files.length}</strong>
-                    <small>Trajna pohrana u data/uploads (do 50 MB)</small>
+                    <small>${isEn ? "Persistent storage in data/uploads (up to 50 MB)" : "Trajna pohrana u data/uploads (do 50 MB)"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Zapovijedi / Zadaće</span>
+                    <span>${isEn ? "Orders / Tasks" : "Zapovijedi / Zadaće"}</span>
                     <strong>${state.orders.length} / ${state.boardTasks.length}</strong>
-                    <small>Aktivnih ACK obavijesti i zadaća</small>
+                    <small>${isEn ? "Active ACK notices and tasks" : "Aktivnih ACK obavijesti i zadaća"}</small>
                 </div>
                 <div class="tcc-net-card">
-                    <span>Poslužitelj & Uptime</span>
+                    <span>${isEn ? "Server & Uptime" : "Poslužitelj & Uptime"}</span>
                     <strong>${h ? escapeHtml(`${h.lanIp || "LAN"}:${h.port || 3000}`) : "—"}</strong>
                     <small>Uptime: ${escapeHtml(uptimeMin)} • Auth: ${h ? escapeHtml(String(h.authMode || "local").toUpperCase()) : "—"}</small>
                 </div>
@@ -4719,10 +4754,164 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("insertFlashTagBtn")?.addEventListener("click", () => {
         if (!messageInput) return;
-        messageInput.value = `[HITNO] ${messageInput.value}`.trim();
+        const tag = window.TCS_I18N?.getLang?.() === "en" ? "[URGENT]" : "[HITNO]";
+        messageInput.value = `${tag} ${messageInput.value}`.trim();
         if (charCountLabel) charCountLabel.textContent = `${messageInput.value.length}/1000`;
         messageInput.focus();
     });
+
+    // ==================== EMOJI & TACTICAL ICON PICKER ====================
+    (function initChatEmojiPicker() {
+        const btn = document.getElementById("emojiPickerBtn");
+        const pop = document.getElementById("emojiPickerPopover");
+        const tabsEl = document.getElementById("emojiCategoryTabs");
+        const gridEl = document.getElementById("emojiPickerGrid");
+        if (!btn || !pop || !tabsEl || !gridEl) return;
+
+        const RECENT_KEY = "tcs_recent_emojis_v1";
+        const CATEGORIES = [
+            {
+                id: "recent",
+                icon: "⏱️",
+                hr: "Nedavno",
+                en: "Recent",
+                items: []
+            },
+            {
+                id: "tactical",
+                icon: "🎯",
+                hr: "Taktički",
+                en: "Tactical",
+                items: ["✅", "❌", "⚠️", "🚨", "🛑", "🟢", "🟡", "🔴", "🔵", "📍", "🗺️", "🧭", "📡", "📻", "🚁", "🚑", "💣", "🛡️", "🎖️", "⭐", "🔒", "🔓", "📋", "📦", "⏱️", "⚡", "🔥", "🚩", "🔦", "🎯"]
+            },
+            {
+                id: "smileys",
+                icon: "😀",
+                hr: "Smajlići",
+                en: "Smileys",
+                items: ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "😉", "😌", "😍", "😎", "🤓", "🧐", "🤨", "😐", "😑", "😶", "😏", "😒", "🙄", "😬", "😮", "😲", "😴", "😷", "😤", "😠", "😡", "🤯", "😱", "😥", "😢", "🤔", "🫡"]
+            },
+            {
+                id: "gestures",
+                icon: "👍",
+                hr: "Geste",
+                en: "Gestures",
+                items: ["👍", "👎", "👌", "✌️", "🤞", "🤙", "👈", "👉", "👆", "👇", "☝️", "✋", "🤚", "🖐️", "👋", "👏", "🙌", "🤝", "🙏", "💪", "✍️", "👀", "👂", "🧠"]
+            },
+            {
+                id: "ops",
+                icon: "⛅",
+                hr: "Teren",
+                en: "Field",
+                items: ["☀️", "🌤️", "⛅", "🌧️", "⛈️", "🌩️", "🌨️", "🌫️", "🌬️", "🌙", "🌡️", "⛰️", "🌲", "🌊", "🚗", "🚙", "🚐", "🚚", "🚛", "🚤", "✈️", "⛽", "🔋", "🔧", "🧰"]
+            }
+        ];
+
+        function loadRecent() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+                return Array.isArray(arr) ? arr.slice(0, 24) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveRecent(emoji) {
+            const list = [emoji, ...loadRecent().filter((e) => e !== emoji)].slice(0, 24);
+            try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+        }
+
+        let activeCat = loadRecent().length > 0 ? "recent" : "tactical";
+
+        function insertAtCursor(emoji) {
+            if (!messageInput) return;
+            const start = typeof messageInput.selectionStart === "number" ? messageInput.selectionStart : messageInput.value.length;
+            const end = typeof messageInput.selectionEnd === "number" ? messageInput.selectionEnd : messageInput.value.length;
+            const nextVal = messageInput.value.slice(0, start) + emoji + messageInput.value.slice(end);
+            if (nextVal.length <= 1000) {
+                messageInput.value = nextVal;
+                const pos = start + emoji.length;
+                try { messageInput.setSelectionRange(pos, pos); } catch (_) {}
+                if (charCountLabel) charCountLabel.textContent = `${messageInput.value.length}/1000`;
+            }
+            saveRecent(emoji);
+            messageInput.focus();
+        }
+
+        function renderEmojiPicker() {
+            const en = window.TCS_I18N?.getLang?.() === "en";
+            const recent = loadRecent();
+            tabsEl.innerHTML = "";
+            CATEGORIES.forEach((cat) => {
+                if (cat.id === "recent" && recent.length === 0) return;
+                const tBtn = document.createElement("button");
+                tBtn.type = "button";
+                tBtn.className = `tcc-emoji-tab ${activeCat === cat.id ? "active" : ""}`;
+                tBtn.title = en ? cat.en : cat.hr;
+                tBtn.innerHTML = `<span>${cat.icon}</span><small>${escapeHtml(en ? cat.en : cat.hr)}</small>`;
+                tBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    activeCat = cat.id;
+                    renderEmojiPicker();
+                });
+                tabsEl.appendChild(tBtn);
+            });
+
+            const list = activeCat === "recent"
+                ? recent
+                : (CATEGORIES.find((c) => c.id === activeCat)?.items || CATEGORIES[1].items);
+
+            gridEl.innerHTML = "";
+            list.forEach((em) => {
+                const eBtn = document.createElement("button");
+                eBtn.type = "button";
+                eBtn.className = "tcc-emoji-item";
+                eBtn.textContent = em;
+                eBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    insertAtCursor(em);
+                });
+                gridEl.appendChild(eBtn);
+            });
+        }
+
+        function closeEmojiPop() {
+            pop.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+        }
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const willOpen = !pop.classList.contains("open");
+            if (willOpen) {
+                if (activeCat === "recent" && loadRecent().length === 0) activeCat = "tactical";
+                renderEmojiPicker();
+                pop.classList.add("open");
+                btn.setAttribute("aria-expanded", "true");
+            } else {
+                closeEmojiPop();
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            if (pop.classList.contains("open") && !pop.contains(e.target) && !btn.contains(e.target)) {
+                closeEmojiPop();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && pop.classList.contains("open")) {
+                closeEmojiPop();
+                messageInput?.focus();
+            }
+        });
+
+        if (window.TCS_I18N && typeof window.TCS_I18N.onChange === "function") {
+            window.TCS_I18N.onChange(() => {
+                if (pop.classList.contains("open")) renderEmojiPicker();
+            });
+        }
+    })();
 
     const sitrepModal = document.getElementById("sitrepModal");
 
@@ -5264,6 +5453,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (state.operator) {
                 syncHeaderUserBadge();
                 renderAll();
+                if (tacticalMapCtrl && typeof tacticalMapCtrl.refreshLanguage === "function") {
+                    tacticalMapCtrl.refreshLanguage();
+                }
                 syncMapToPopout();
             }
             renderTypingIndicator();

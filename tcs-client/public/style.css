@@ -3794,6 +3794,262 @@ body.tcc-dark .tcc-report-prio-pill.is-prio-priority {
     margin-bottom: 0;
 }
 
+/* ==================== EMOJI & TACTICAL ICON PICKER ==================== */
+.tcc-emoji-anchor {
+    position: relative;
+    display: inline-flex;
+}
+
+.tcc-emoji-popover {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    width: 332px;
+    background: var(--tcc-surface);
+    border: 1px solid var(--tcc-accent-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 42px rgba(8, 16, 12, 0.28);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 120;
+    animation: tcsRankMenuIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.tcc-dark .tcc-emoji-popover {
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+}
+
+.tcc-emoji-popover.open {
+    display: flex;
+}
+
+.tcc-emoji-tabs {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 6px;
+    border-bottom: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+}
+
+.tcc-emoji-tab {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tcc-text-muted);
+    border-radius: 8px;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    line-height: 1;
+}
+
+.tcc-emoji-tab small {
+    font-size: 0.62rem;
+    font-weight: 700;
+    font-family: inherit;
+}
+
+.tcc-emoji-tab:hover {
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+}
+
+.tcc-emoji-tab.active {
+    background: var(--tcc-accent-soft);
+    border-color: var(--tcc-accent-border);
+    color: var(--tcc-accent-hover);
+}
+
+.tcc-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    padding: 8px;
+    max-height: 210px;
+    overflow-y: auto;
+}
+
+.tcc-emoji-item {
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 8px;
+    height: 34px;
+    font-size: 1.18rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, background 0.1s ease;
+}
+
+.tcc-emoji-item:hover {
+    background: var(--tcc-surface-soft);
+    border-color: var(--tcc-border);
+    transform: scale(1.16);
+}
+
+/* ==================== TACTICAL MAP: MGRS JUMP, COPY COORDS & INSPECTOR FILTER ==================== */
+.tcc-map-mgrs-form {
+    display: inline-flex;
+    align-items: center;
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    border-radius: 8px;
+    overflow: hidden;
+    height: 28px;
+}
+
+.tcc-map-mgrs-form:focus-within {
+    border-color: var(--tcc-accent);
+    box-shadow: 0 0 0 2px var(--tcc-focus-ring);
+}
+
+.tcc-map-mgrs-input {
+    width: 136px;
+    border: none;
+    background: transparent;
+    color: var(--tcc-text);
+    font-family: Consolas, monospace;
+    font-size: 0.72rem;
+    padding: 0 7px;
+    outline: none;
+}
+
+.tcc-map-mgrs-go-btn {
+    border: none;
+    border-left: 1px solid var(--tcc-border);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-text);
+    height: 100%;
+    padding: 0 7px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    line-height: 1;
+}
+
+.tcc-map-mgrs-go-btn:hover {
+    background: var(--tcc-accent);
+    color: #ffffff;
+}
+
+.tcc-map-coords-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font-family: Consolas, monospace;
+    font-size: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 1px 6px;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tcc-map-coords-btn:hover {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: rgba(74, 222, 128, 0.45);
+}
+
+.tcc-map-coords-btn.is-copied {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.tcs-mgrs-target-icon {
+    background: transparent !important;
+    border: none !important;
+}
+
+.tcs-mgrs-target-pin {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2.5px solid #22c55e;
+    background: rgba(34, 197, 94, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+    animation: tcsMgrsTargetPulse 1.6s infinite;
+}
+
+.tcs-mgrs-target-pin span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #facc15;
+    border: 1.5px solid #0f172a;
+}
+
+@keyframes tcsMgrsTargetPulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+    70% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.tcc-map-insp-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.tcc-map-insp-search {
+    width: 100%;
+    height: 29px;
+    border-radius: 8px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    padding: 0 9px;
+    font-size: 0.75rem;
+    outline: none;
+}
+
+.tcc-map-insp-search:focus {
+    border-color: var(--tcc-accent);
+}
+
+.tcc-map-insp-aff-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tcc-map-aff-dot-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text-muted);
+    border-radius: 6px;
+    height: 24px;
+    padding: 0 7px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcc-map-aff-dot-btn i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: block;
+}
+
+.tcc-map-aff-dot-btn.active {
+    border-color: var(--tcc-accent);
+    background: var(--tcc-accent-soft);
+    color: var(--tcc-accent-hover);
+}
+
 @media (max-width: 640px) {
     .tcc-report-meta-row,
     .tcc-report-fields-grid {
