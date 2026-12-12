@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tactical Chat System (TCS) v2.39 — Brand Book &amp; Product Showcase</title>
+    <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+    <style>
+        :root {
+            --bg-page: #070a08;
+            --bg-board: #0b100d;
+            --bg-card: #121915;
+            --bg-card-2: #17201b;
+            --bg-elev: #1d2822;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text: #f3f7f4;
+            --text-soft: #b6c4bc;
+            --text-muted: #7f9187;
+            --emerald: #22c55e;
+            --emerald-deep: #16a34a;
+            --emerald-soft: rgba(34, 197, 94, 0.14);
+            --gold: #d4a853;
+            --gold-soft: rgba(212, 168, 83, 0.16);
+            --red: #ef4444;
+            --orange: #f97316;
+            --violet: #a855f7;
+            --cyan: #0ea5e9;
+            --mono: Consolas, "Cascadia Code", "Courier New", monospace;
+            --display: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+            --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body.theme-light {
+            --bg-page: #eaefec;
+            --bg-board: #f5f8f6;
+            --bg-card: #ffffff;
+            --bg-card-2: #f1f5f3;
+            --bg-elev: #e6ede9;
+            --border: rgba(15, 23, 20, 0.09);
+            --border-strong: rgba(15, 23, 20, 0.16);
+            --text: #0e1612;
+            --text-soft: #3a4941;
+            --text-muted: #627269;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text);
+            font-family: var(--sans);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==================== TOP FLOATING NAV (PORTROOM / BEHANCE BAR) ==================== */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+            background: rgba(7, 10, 8, 0.78);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        body.theme-light .top-nav {
+            background: rgba(245, 248, 246, 0.84);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--display);
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+        }
+
+        .nav-brand img {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-soft);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .nav-btn.primary {
+            background: var(--emerald-deep);
+            border-color: var(--emerald-deep);
+            color: #ffffff;
+        }
+
+        /* ==================== CASE STUDY ARTBOARD SHELL ==================== */
+        .showcase-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 36px 24px 96px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        .artboard {
+            position: relative;
+            background: var(--bg-board);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 56px 56px 52px;
+            overflow: hidden;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+        }
+
+        body.theme-light .artboard {
+            box-shadow: 0 20px 55px rgba(15, 23, 20, 0.08);
+        }
+
+        .artboard-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        body.theme-light .artboard-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(15, 23, 20, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 20, 0.035) 1px, transparent 1px);
+        }
+
+        .artboard-glow {
+            position: absolute;
+            width: 560px;
+            height: 560px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(22, 163, 74, 0.18) 0%, transparent 68%);
+            pointer-events: none;
+            filter: blur(18px);
+        }
+
+        .artboard-inner {
+            position: relative;
+            z-index: 2;
+        }
+
+        .board-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .kicker-num {
+            color: var(--emerald);
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--emerald-soft);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+
+        .board-tag {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+        }
+
+        .display-h1 {
+            font-family: var(--display);
+            font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1.06;
+            letter-spacing: -0.03em;
+            max-width: 820px;
+        }
+
+        .display-h2 {
+            font-family: var(--display);
+            font-size: clamp(1.55rem, 2.7vw, 2.25rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            margin-bottom: 12px;
+        }
+
+        .lead {
+            font-size: 1rem;
+            color: var(--text-soft);
+            max-width: 720px;
+            line-height: 1.6;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            color: var(--text-soft);
+        }
+
+        .pill.green {
+            background: var(--emerald-soft);
+            border-color: rgba(34, 197, 94, 0.42);
+            color: var(--emerald);
+        }
+
+        .pill.gold {
+            background: var(--gold-soft);
+            border-color: rgba(212, 168, 83, 0.42);
+            color: var(--gold);
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 10px var(--emerald);
+        }
+
+        /* ==================== FRAMED DESKTOP APP MOCKUP (PORTROOM STYLE) ==================== */
+        .app-window {
+            background: #0d1310;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 197, 94, 0.12);
+            color: #f3f7f4;
+        }
+
+        .win-chrome {
+            height: 36px;
+            background: #131b17;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #9bb0a4;
+        }
+
+        .win-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .win-dots i {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: block;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .win-dots i:nth-child(1) { background: #ef4444; }
+        .win-dots i:nth-child(2) { background: #f59e0b; }
+        .win-dots i:nth-child(3) { background: #22c55e; }
+
+        .win-title {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #d6e2db;
+        }
+
+        /* ==================== HERO COMPOSITION ==================== */
+        .hero-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .hero-icon-card {
+            width: 112px;
+            height: 112px;
+            border-radius: 26px;
+            padding: 10px;
+            background: linear-gradient(145deg, #131f18 0%, #090e0b 100%);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 32px rgba(22, 163, 74, 0.25);
+            flex-shrink: 0;
+        }
+
+        .hero-icon-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 18px;
+            display: block;
+        }
+
+        .hero-stage {
+            margin-top: 38px;
+            display: grid;
+            grid-template-columns: 1.35fr 0.95fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* Mock Client Preview inside Hero */
+        .mock-chat-shell {
+            display: grid;
+            grid-template-columns: 165px 1fr 140px;
+            min-height: 330px;
+        }
+
+        .mock-col {
+            padding: 12px;
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .mock-col:last-child {
+            border-right: none;
+        }
+
+        .mock-sec-lbl {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #798c81;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .mock-ch-item {
+            font-size: 0.72rem;
+            padding: 6px 8px;
+            border-radius: 8px;
+            color: #cbd7d0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .mock-ch-item.active {
+            background: rgba(34, 197, 94, 0.18);
+            color: #86efac;
+            font-weight: 700;
+            border: 1px solid rgba(74, 222, 128, 0.32);
+        }
+
+        .mock-badge {
+            font-family: var(--mono);
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            color: #e5eee8;
+        }
+
+        .mock-badge.red { background: #dc2626; color: #fff; }
+        .mock-badge.amber { background: #d97706; color: #fff; }
+        .mock-badge.green { background: #16a34a; color: #fff; }
+
+        .mock-msg {
+            background: #17211c;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.72rem;
+            line-height: 1.45;
+        }
+
+        .mock-msg.own {
+            background: rgba(22, 163, 74, 0.17);
+            border-color: rgba(74, 222, 128, 0.28);
+            align-self: flex-end;
+            max-width: 90%;
+        }
+
+        .mock-msg-meta {
+            font-size: 0.62rem;
+            color: #8ca095;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mock-msg-meta strong {
+            color: #d4a853;
+        }
+
+        .mock-composer {
+            margin-top: auto;
+            background: #141c18;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #83978c;
+        }
+
+        /* Mock Server Preview inside Hero */
+        .mock-srv-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mock-cta-strip {
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(18, 25, 21, 0.9));
+            border: 1px solid rgba(74, 222, 128, 0.36);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mock-cta-btn {
+            background: #16a34a;
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .mock-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .mock-kpi {
+            background: #151e19;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 9px 10px;
+        }
+
+        .mock-kpi small {
+            display: block;
+            font-size: 0.58rem;
+            color: #7f9489;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .mock-kpi strong {
+            font-family: var(--mono);
+            font-size: 0.92rem;
+            color: #4ade80;
+        }
+
+        .mock-log-lines {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mock-log-line {
+            background: #121a16;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 3px solid #22c55e;
+            border-radius: 6px;
+            padding: 5px 8px;
+            color: #cbd7d0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mock-log-line.warn { border-left-color: #f97316; }
+        .mock-log-line.red { border-left-color: #ef4444; }
+        .mock-log-line.info { border-left-color: #38bdf8; }
+
+        /* ==================== GRIDS & BENTO CARDS ==================== */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .bento-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bento-card h3 {
+            font-family: var(--display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .bento-card p {
+            font-size: 0.84rem;
+            color: var(--text-soft);
+            line-height: 1.55;
+        }
+
+        .bento-num {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--emerald);
+            letter-spacing: 0.1em;
+        }
+
+        /* ==================== ICON ANATOMY & INSTALLER BRANDING ==================== */
+        .icon-showcase-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+            margin-top: 26px;
+        }
+
+        .icon-blueprint {
+            background: #0a0f0c;
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            position: relative;
+            background-image:
+                linear-gradient(to right, rgba(74, 222, 128, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(74, 222, 128, 0.07) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .icon-main-frame {
+            width: 176px;
+            height: 176px;
+            border-radius: 38px;
+            padding: 14px;
+            border: 1px dashed rgba(212, 168, 83, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(12, 18, 15, 0.72);
+        }
+
+        .icon-main-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 28px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+        }
+
+        .icon-sizes-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .icon-sz {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            color: #93a69b;
+        }
+
+        .icon-sz img {
+            border-radius: 22%;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .installer-preview-box {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .sidebar-pair {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .sidebar-frame {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-frame img {
+            width: 126px;
+            height: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .sidebar-frame span {
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== COLOR SWATCHES ==================== */
+        .swatch-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 26px;
+        }
+
+        .swatch {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .swatch-fill {
+            height: 86px;
+            padding: 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .swatch-body {
+            padding: 12px 14px;
+        }
+
+        .swatch-body strong {
+            display: block;
+            font-size: 0.84rem;
+            margin-bottom: 2px;
+        }
+
+        .swatch-body span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== TYPOGRAPHY SPECIMEN ==================== */
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 26px;
+        }
+
+        .type-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .type-glyph {
+            font-size: 3.1rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            color: var(--emerald);
+        }
+
+        .type-sample {
+            font-size: 0.88rem;
+            color: var(--text-soft);
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ==================== NATO 5 REPORTS BENTO ==================== */
+        .nato-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .nato-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--emerald);
+            border-radius: 16px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .nato-card.medevac { border-top-color: #dc2626; }
+        .nato-card.uxo     { border-top-color: #ea580c; }
+        .nato-card.salute  { border-top-color: #9333ea; }
+        .nato-card.logreq  { border-top-color: #0284c7; }
+        .nato-card.sitrep  { border-top-color: #16a34a; }
+
+        .nato-pill {
+            align-self: flex-start;
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            color: #fff;
+            background: #16a34a;
+        }
+
+        .medevac .nato-pill { background: #dc2626; }
+        .uxo .nato-pill     { background: #ea580c; }
+        .salute .nato-pill  { background: #9333ea; }
+        .logreq .nato-pill  { background: #0284c7; }
+
+        .nato-card h4 {
+            font-family: var(--display);
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .nato-list {
+            list-style: none;
+            font-size: 0.73rem;
+            color: var(--text-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nato-list li::before {
+            content: "▪ ";
+            color: var(--text-muted);
+        }
+
+        /* ==================== TACTICAL MAP MOCKUP ==================== */
+        .map-stage {
+            margin-top: 26px;
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 20px;
+        }
+
+        .map-visual {
+            position: relative;
+            min-height: 350px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            background:
+                radial-gradient(circle at 46% 42%, rgba(22, 163, 74, 0.22), transparent 55%),
+                linear-gradient(155deg, #0d1c15 0%, #091318 55%, #0c1711 100%);
+            color: #f3f7f4;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .map-mgrs-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(74, 222, 128, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(74, 222, 128, 0.16) 1px, transparent 1px);
+            background-size: 56px 56px;
+            pointer-events: none;
+        }
+
+        .map-zone-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 66%;
+            border-left: 2px dashed rgba(251, 191, 36, 0.72);
+            pointer-events: none;
+        }
+
+        .map-zone-lbl {
+            position: absolute;
+            top: 52px;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #fbbf24;
+            background: rgba(10, 16, 20, 0.8);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        .map-hud-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .map-hud-pill {
+            background: rgba(9, 15, 13, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #d7e5dd;
+        }
+
+        .map-pins-area {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-height: 210px;
+        }
+
+        .map-nato-pin {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--mono);
+            font-size: 0.64rem;
+            font-weight: 800;
+        }
+
+        .map-nato-box {
+            width: 38px;
+            height: 26px;
+            border-radius: 4px;
+            border: 2.5px solid #3b82f6;
+            background: rgba(37, 99, 235, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #93c5fd;
+        }
+
+        .map-nato-box.hostile {
+            width: 30px;
+            height: 30px;
+            transform: rotate(45deg);
+            border-color: #ef4444;
+            background: rgba(220, 38, 38, 0.3);
+            color: #fca5a5;
+        }
+
+        .map-nato-box.hostile span {
+            transform: rotate(-45deg);
+        }
+
+        .map-target-pin {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2.5px solid #22c55e;
+            background: rgba(34, 197, 94, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 10px rgba(34, 197, 94, 0.15);
+        }
+
+        .map-target-pin i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #facc15;
+            display: block;
+        }
+
+        .map-hud-bottom {
+            position: relative;
+            z-index: 2;
+            background: rgba(9, 15, 13, 0.88);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 10px;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 0.69rem;
+            color: #86efac;
+        }
+
+        /* ==================== BENCHMARKS & METRICS ==================== */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+        }
+
+        .metric-val {
+            font-family: var(--display);
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--emerald);
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .metric-lbl {
+            font-size: 0.72rem;
+            color: var(--text-soft);
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        /* ==================== ARCHITECTURE FLOW ==================== */
+        .arch-box {
+            margin-top: 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr auto 1.2fr auto 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .arch-node {
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .arch-node.center {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: linear-gradient(145deg, rgba(22, 163, 74, 0.12), var(--bg-card-2));
+        }
+
+        .arch-node h4 {
+            font-family: var(--display);
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .arch-node p {
+            font-size: 0.74rem;
+            color: var(--text-soft);
+            line-height: 1.48;
+        }
+
+        .arch-arrow {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--emerald);
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: var(--emerald-soft);
+            white-space: nowrap;
+        }
+
+        /* ==================== RELEASE MATRIX TABLE ==================== */
+        .release-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+            font-size: 0.82rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .release-table th {
+            text-align: left;
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 13px 16px;
+            background: var(--bg-card-2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .release-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-soft);
+        }
+
+        .release-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .release-table code {
+            font-family: var(--mono);
+            font-size: 0.76rem;
+            color: var(--text);
+            background: var(--bg-elev);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        /* ==================== RANK PICKER MINI MOCKUP ==================== */
+        .rank-mock-card {
+            background: #101713;
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 16px;
+            padding: 16px;
+            color: #f3f7f4;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rank-mock-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: #16201a;
+            font-size: 0.78rem;
+        }
+
+        .rank-mock-row.sel {
+            background: rgba(34, 197, 94, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.42);
+            font-weight: 700;
+        }
+
+        .rank-code {
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .rc-or  { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .rc-of  { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+        .rc-gen { background: rgba(212, 168, 83, 0.24); color: #f3d082; }
+
+        .emoji-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .emoji-chip {
+            background: var(--bg-card-2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 5px 9px;
+            font-size: 0.92rem;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .closing-board {
+            text-align: center;
+            padding: 64px 48px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(22, 163, 74, 0.24), transparent 60%),
+                var(--bg-board);
+        }
+
+        .closing-board img {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (max-width: 1024px) {
+            .hero-stage, .icon-showcase-grid, .map-stage, .arch-box { grid-template-columns: 1fr; }
+            .nato-grid { grid-template-columns: repeat(2, 1fr); }
+            .swatch-grid, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .metric-grid { grid-template-columns: repeat(3, 1fr); }
+            .grid-3, .type-grid { grid-template-columns: 1fr; }
+            .artboard { padding: 32px 24px; }
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            .top-nav { display: none !important; }
+            body { background: #070a08 !important; }
+            .showcase-wrap {
+                max-width: none;
+                padding: 0;
+                gap: 0;
+            }
+            .artboard {
+                break-after: page;
+                page-break-after: always;
+                border-radius: 14px;
+                padding: 28px 34px;
+                margin-bottom: 0;
+                box-shadow: none;
+            }
+            .artboard:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <img src="./assets/icon.png" alt="TCS Icon" />
+            <span>TACTICAL CHAT SYSTEM</span>
+            <span class="mock-badge green">v2.39</span>
+        </div>
+        <div class="nav-links">
+            <a href="#hero">01 Pregled</a>
+            <a href="#identity">03 Identitet</a>
+            <a href="#tokens">04 Boje i Tipografija</a>
+            <a href="#auth">06 Prijava i Činovi</a>
+            <a href="#chat">07 Chat</a>
+            <a href="#nato">08 NATO Izvješća</a>
+            <a href="#map">09 Taktička karta</a>
+            <a href="#server">10 Poslužitelj</a>
+            <a href="#security">11 Test 10 PC</a>
+            <a href="#release">12 Paketi</a>
+        </div>
+        <div class="nav-actions">
+            <button type="button" id="toggleThemeBtn" class="nav-btn">☀ Svijetli prikaz</button>
+            <button type="button" onclick="window.print()" class="nav-btn primary">⬇ Ispis / PDF</button>
+        </div>
+    </nav>
+
+    <div class="showcase-wrap">
+
+        <!-- ==================== 01. HERO ==================== -->
+        <section id="hero" class="artboard">
+            <div class="artboard-grid-bg"></div>
+            <div class="artboard-glow" style="top:-180px;right:-120px;"></div>
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">01</span> BRAND &amp; PRODUCT CASE STUDY</span>
+                    <span class="board-tag">TACTICAL CHAT SYSTEM (TCS) • v2.39.0 • WINDOWS &amp; LINUX</span>
+                </div>
+
+                <div class="hero-head">
+                    <div>
+                        <h1 class="display-h1">Zatvoreni LAN taktički C2 komunikacijski sustav.</h1>
+                        <p class="lead" style="margin-top:16px;">
+                            Potpuno autonomna desktop platforma za sigurnu razmjenu poruka, zapovijedi (ACK),
+                            NATO 9-Line taktičkih izvješća i geodetsku taktičku kartu RH (MGRS 33T/34T) —
+                            bez oblaka, bez API ključeva i bez ovisnosti o internetu.
+                        </p>
+                        <div class="pill-row">
+                            <span class="pill green"><span class="dot"></span> HTTPS / WSS (TLS) ENKRIPCIJA</span>
+                            <span class="pill gold">5 NATO OBRAZACA (MEDEVAC • UXO • SALUTE • LOGREQ • SITREP)</span>
+                            <span class="pill">WINDOWS 10/11 + LINUX (SAMBA AD / OPENLDAP)</span>
+                            <span class="pill">100% OFFLINE • HR / EN</span>
+                        </div>
+                    </div>
+                    <div class="hero-icon-card">
+                        <img src="./assets/icon.png" alt="TCS App Icon" />
+                    </div>
+                </div>
+
+                <div class="hero-stage">
+                    <!-- Framed Client Mockup -->
+                    <div class="app-window">
+                        <div class="win-chrome">
+                            <div class="win-dots"><i></i><i></i><i></i></div>
+                            <span class="win-title">TACTICAL CHAT SYSTEM — KLIJENT v2.39</span>
+                            <span class="mock-badge green">TLS • AES-256</span>
+                        </div>
+                        <div class="mock-chat-shell">
+                            <div class="mock-col" style="background:#0f1612;">
+                                <div class="mock-sec-lbl">KANALI</div>
+                                <div class="mock-ch-item active"><span># Glavni kanal</span><span class="mock-badge green">10</span></div>
+                                <div class="mock-sec-lbl">STOŽERNE OPERACIJE</div>
+                                <div class="mock-ch-item"><span>🔒 Taktički-Alfa</span><span class="mock-badge amber">PIN</span></div>
+                                <div class="mock-ch-item"><span># Sanitet / MED</span></div>
+                                <div class="mock-ch-item"><span># EOD / UXO Tim</span></div>
+                                <div class="mock-sec-lbl">MODULI</div>
+                                <div class="mock-ch-item"><span>⚡ Zapovijedi (ACK)</span><span class="mock-badge red">1</span></div>
+                                <div class="mock-ch-item"><span>📋 Ploča &amp; NATO</span><span class="mock-badge amber">5</span></div>
+                                <div class="mock-ch-item"><span>🗺️ Taktička karta</span></div>
+                            </div>
+                            <div class="mock-col" style="background:#0b110e;">
+                                <div class="mock-msg">
+                                    <div class="mock-msg-meta"><strong>SATNIK MARKO KOVAČ</strong><span>13:14</span></div>
+                                    Potvrda veze na svih 10 postaja. Kanal Taktički-Alfa zaključan PIN-om. 🟢📡
+                                </div>
+                                <div class="mock-msg own">
+                                    <div class="mock-msg-meta"><strong>BOJNIK IVAN HORVAT (ADM)</strong><span>13:15 ✓✓</span></div>
+                                    Primljeno ✅ MGRS zona <code>33T WL 7245 6812</code> označena na karti.
+                                </div>
+                                <div class="mock-msg" style="border-left:3px solid #dc2626;">
+                                    <div class="mock-msg-meta"><strong style="color:#fca5a5;">✚ MEDEVAC (9-LINE) • HITNO</strong><span>13:16</span></div>
+                                    L1: 33T WL 7245 6812 • L3: 1x A-Hitno • Upućeno: ZAP / ADM
+                                </div>
+                                <div class="mock-composer">
+                                    <span>⚡ 📋 😊 &nbsp; Upiši operativnu poruku...</span>
+                                    <span class="mock-badge green">POŠALJI ➤</span>
+                                </div>
+                            </div>
+                            <div class="mock-col" style="background:#0f1612;">
+                                <div class="mock-sec-lbl">ONLINE (10)</div>
+                                <div class="mock-ch-item"><span>🟢 Boj. Horvat</span><span class="mock-badge red">ADM</span></div>
+                                <div class="mock-ch-item"><span>🟢 Sat. Kovač</span><span class="mock-badge amber">ZAP</span></div>
+                                <div class="mock-ch-item"><span>🟢 Nar. Babić</span><span class="mock-badge">OP</span></div>
+                                <div class="mock-ch-item"><span>🟢 Des. Marić</span><span class="mock-badge">OP</span></div>
+                                <div class="mock-ch-item"><span>🟢 Sku. Jurić</span><span class="mock-badge">OP</span></div>
+                                <div class="mock-ch-item"><span>🟢 Raz. Novak</span><span class="mock-badge">OP</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Framed Server Mockup -->
+                    <div class="app-window">
+                        <div class="win-chrome">
+                            <div class="win-dots"><i></i><i></i><i></i></div>
+                            <span class="win-title">TCS POSLUŽITELJ v2.39</span>
+                            <span class="mock-badge green">OPERATIVAN</span>
+                        </div>
+                        <div class="mock-srv-body">
+                            <div class="mock-cta-strip">
+                                <div>
+                                    <div style="font-size:0.74rem;font-weight:800;">Ručno pokretanje (CTA) + Tray</div>
+                                    <div style="font-size:0.64rem;color:#93a69b;">Port 3000 • HTTPS / WSS TLS</div>
+                                </div>
+                                <span class="mock-cta-btn">▶ POKRENI</span>
+                            </div>
+                            <div class="mock-kpi-row">
+                                <div class="mock-kpi"><small>LAN IP</small><strong style="font-size:0.76rem;">192.168.100.10</strong></div>
+                                <div class="mock-kpi"><small>ONLINE</small><strong>10 / 10</strong></div>
+                                <div class="mock-kpi"><small>RAM / BAK</small><strong>73 MB</strong></div>
+                            </div>
+                            <div class="mock-log-lines">
+                                <div class="mock-log-line">[SIGURNOST] LAN TLS SHA-256 certifikat aktivan</div>
+                                <div class="mock-log-line info">[PRIJAVA] 10 radnih stanica spojeno (78 ms)</div>
+                                <div class="mock-log-line red">[MEDEVAC] Desetnik Marić → ZAP / ADM (HITNO)</div>
+                                <div class="mock-log-line warn">[UXO ID] Skupnik Jurić → ZAP / ADM (9-Line)</div>
+                                <div class="mock-log-line">[BACKUP] Snapshot #18 + WAL sigurno spremljen</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 02. PRODUCT THESIS ==================== -->
+        <section id="thesis" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">02</span> DIZAJNERSKA I OPERATIVNA TEZA</span>
+                    <span class="board-tag">ZERO CLOUD • ZERO API KEYS • AIR-GAPPED READY</span>
+                </div>
+                <h2 class="display-h2">Jedno sučelje, potpuna kontrola nad zatvorenom mrežom.</h2>
+                <p class="lead">
+                    Baš kao vrhunski alati za lokalne poslužitelje, TCS spaja disciplinu taktičkog zapovjednog sustava
+                    s čistoćom modernog desktop dizajna — bez nepotrebnog šuma, bez skrivenih ovisnosti i bez kompromisa oko privatnosti.
+                </p>
+                <div class="grid-3">
+                    <div class="bento-card">
+                        <span class="bento-num">01 / SUVERENOST</span>
+                        <h3>100% lokalni LAN rad</h3>
+                        <p>Sav promet (chat, datoteke do 50 MB, zapovijedi, NATO izvješća, taktička karta i fontovi) ostaje isključivo na lokalnom poslužitelju bez ikakvog vanjskog oblaka ili pretplate.</p>
+                    </div>
+                    <div class="bento-card">
+                        <span class="bento-num">02 / DISCIPLINA</span>
+                        <h3>Jasna hijerarhija i privatnost</h3>
+                        <p>Uloge Administrator, Zapovjednik i Operater, PIN-zaključani kanali i 1-na-1 DM poruke izolirani su na razini mrežnog paketa na samom poslužitelju — bez curenja prema drugim računalima.</p>
+                    </div>
+                    <div class="bento-card">
+                        <span class="bento-num">03 / DVIJE PLATFORME</span>
+                        <h3>Windows LAN + Linux Enterprise</h3>
+                        <p>Windows build je čist i optimiziran za lokalnu LAN mrežu (bez LDAP/Samba viška), dok Linux build donosi punu Samba AD DC, OpenLDAP i Headless systemd integraciju.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 03. BRAND MARK, ICON ANATOMY & INSTALLER ==================== -->
+        <section id="identity" class="artboard">
+            <div class="artboard-grid-bg"></div>
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">03</span> IDENTITET, IKONA I INSTALACIJSKI BRANDING</span>
+                    <span class="board-tag">HIGH-CONTRAST DARK BADGE • HR-FIRST NSIS</span>
+                </div>
+                <h2 class="display-h2">Prepoznatljiva tamna taktička značka na svakoj podlozi.</h2>
+                <p class="lead">
+                    Aplikacijska ikona (<code>icon.ico</code> / <code>icon.png</code>) dizajnirana je kao visoko-kontrastni
+                    tamni zaobljeni štit sa zlatnim obrubom i bijelim mrežnim TCS grbom — kristalno čitljiva na svijetloj
+                    Windows traci zadataka, tamnom desktopu, System Trayu i unutar NSIS instalera.
+                </p>
+
+                <div class="icon-showcase-grid">
+                    <div class="icon-blueprint">
+                        <div class="icon-main-frame">
+                            <img src="./assets/icon.png" alt="TCS Icon Blueprint" />
+                        </div>
+                        <div class="icon-sizes-row">
+                            <div class="icon-sz"><img src="./assets/icon.png" width="64" height="64" alt="64px" /><span>64 px</span></div>
+                            <div class="icon-sz"><img src="./assets/icon.png" width="48" height="48" alt="48px" /><span>48 px</span></div>
+                            <div class="icon-sz"><img src="./assets/icon.png" width="32" height="32" alt="32px" /><span>32 px</span></div>
+                            <div class="icon-sz"><img src="./assets/icon.png" width="20" height="20" alt="20px" /><span>Tray 20</span></div>
+                        </div>
+                    </div>
+
+                    <div class="installer-preview-box">
+                        <div class="sidebar-pair">
+                            <div class="sidebar-frame">
+                                <img src="./assets/installerSidebar-hr.bmp" alt="HR Installer Sidebar" />
+                                <span>NSIS Sidebar • Hrvatski (zadano)</span>
+                            </div>
+                            <div class="sidebar-frame">
+                                <img src="./assets/installerSidebar-en.bmp" alt="EN Installer Sidebar" />
+                                <span>NSIS Sidebar • English</span>
+                            </div>
+                        </div>
+                        <div class="bento-card">
+                            <span class="bento-num">AUTOMATIZIRANI INSTALER (HR / EN)</span>
+                            <h3>Prvi korak na hrvatskom, upute u mapi instalacije</h3>
+                            <p>NSIS čarobnjak zadano kreće na hrvatskom jeziku, dinamički mijenja bočnu grafiku prema odabiru (HR/EN), automatski otvara TCP 3000 u Windows Firewallu, štiti stare podatke pri nadogradnji i isporučuje <code>.txt</code> i <code>.pdf</code> upute izravno u mapu instalacije.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 04 & 05. COLOR SYSTEM & TYPOGRAPHY ==================== -->
+        <section id="tokens" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">04–05</span> SUSTAV BOJA I OFFLINE TIPOGRAFIJA</span>
+                    <span class="board-tag">LIGHT + DARK MODE • 184 KB BUNDLED WOFF2</span>
+                </div>
+                <h2 class="display-h2">Semantičke taktičke boje i lokalno ugrađeni fontovi.</h2>
+                <p class="lead">
+                    Svaka boja ima strogu operativnu funkciju — od smaragdne za status veze do crvene za MEDEVAC i
+                    narančaste za UXO opasnost. Fontovi <strong>Inter</strong> i <strong>Plus Jakarta Sans</strong>
+                    ugrađeni su lokalno (<code>latin</code> + <code>latin-ext</code>) pa rade trenutno bez interneta.
+                </p>
+
+                <div class="swatch-grid">
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#0c100e;color:#93a39a;"><span>OBSIDIAN</span><span>#0C100E</span></div>
+                        <div class="swatch-body"><strong>Tamna podloga</strong><span>Noćni rad i smanjen zamor očiju</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#16a34a;color:#ffffff;"><span>EMERALD</span><span>#16A34A</span></div>
+                        <div class="swatch-body"><strong>Operativni akcent</strong><span>Aktivna veza, CTA pokretanje, SITREP</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#c79a48;color:#0b100d;"><span>COMMAND GOLD</span><span>#C79A48</span></div>
+                        <div class="swatch-body"><strong>Zapovjedni akcent</strong><span>Oznake sustava, generali, MGRS zone</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#dc2626;color:#ffffff;"><span>MEDEVAC RED</span><span>#DC2626</span></div>
+                        <div class="swatch-body"><strong>Hitnost / Opasnost</strong><span>MEDEVAC 9-Line, HITNO, neprijatelj</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#ea580c;color:#ffffff;"><span>UXO AMBER</span><span>#EA580C</span></div>
+                        <div class="swatch-body"><strong>Upozorenje / EOD</strong><span>UXO / IED ID Report, upozorenja</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#9333ea;color:#ffffff;"><span>SALUTE VIOLET</span><span>#9333EA</span></div>
+                        <div class="swatch-body"><strong>Izvidnički kontakt</strong><span>SALUTE / INTREP izvješća</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#0284c7;color:#ffffff;"><span>LOGREQ CYAN</span><span>#0284C7</span></div>
+                        <div class="swatch-body"><strong>Logistika / Plavi</strong><span>LOGREQ opskrba, prijateljske snage</span></div>
+                    </div>
+                    <div class="swatch">
+                        <div class="swatch-fill" style="background:#f2f5f3;color:#111827;border-bottom:1px solid #dce3df;"><span>DAYLIGHT</span><span>#F2F5F3</span></div>
+                        <div class="swatch-body"><strong>Dnevni način</strong><span>Visoki kontrast za uredski i dnevni rad</span></div>
+                    </div>
+                </div>
+
+                <div class="type-grid">
+                    <div class="type-card">
+                        <span class="bento-num">DISPLAY / NASLOVI</span>
+                        <div class="type-glyph" style="font-family:var(--display);">Aa</div>
+                        <strong style="font-family:var(--display);font-size:1.05rem;">Plus Jakarta Sans (600–800)</strong>
+                        <div class="type-sample" style="font-family:var(--display);font-weight:700;">
+                            OPERATIVNA PLOČA • Č Ć Đ Š Ž • TACTICAL CHAT SYSTEM
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="bento-num">UI / KOMUNIKACIJA</span>
+                        <div class="type-glyph" style="font-family:var(--sans);color:var(--text);">Aa</div>
+                        <strong style="font-size:1.05rem;">Inter (400–800, Offline WOFF2)</strong>
+                        <div class="type-sample">
+                            Čista čitljivost poruka, zapovijedi i 9-Line obrazaca na svim rezolucijama.
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="bento-num">KOORDINATE / TELEMETRIJA</span>
+                        <div class="type-glyph" style="font-family:var(--mono);color:var(--gold);">01</div>
+                        <strong style="font-family:var(--mono);font-size:0.98rem;">Consolas Monospace</strong>
+                        <div class="type-sample" style="font-family:var(--mono);font-size:0.78rem;">
+                            33T WL 7628 7396 • 121325Z DEC 26 • SHA-256: B8:12:C7:E0
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 06. AUTHENTICATION & MODERN RANK PICKER ==================== -->
+        <section id="auth" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">06</span> PRIJAVA, TAKTIČKI IZBORNIK ČINOVA I AUTENTIKACIJA</span>
+                    <span class="board-tag">WINDOWS LOCAL • LINUX SAMBA AD DC + OPENLDAP</span>
+                </div>
+                <h2 class="display-h2">Brza prijava prilagođena vojnoj hijerarhiji i platformi.</h2>
+
+                <div class="grid-2">
+                    <div class="bento-card">
+                        <span class="bento-num">REDIZAJNIRANI IZBORNIK ČINOVA</span>
+                        <h3>Pretraga uživo, grupiranje i NATO kodovi (OR-1 – OF-9)</h3>
+                        <p>Umjesto zastarjelog sustavnog padajućeg izbornika, login ekran nudi prilagođeni taktički izbornik s tipkovničkom navigacijom (↑/↓/Enter/Esc), instant pretragom po nazivu ili NATO kodu te dvojezičnim HR/EN prijevodom.</p>
+                        <div class="rank-mock-card" style="margin-top:8px;">
+                            <div style="font-size:0.7rem;color:#8aa093;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:6px;">🔍 Pretraži čin ili NATO kod (npr. satnik, OF-2)...</div>
+                            <div style="font-size:0.62rem;font-weight:800;letter-spacing:0.08em;color:#7d9186;">DOČASNICI • OR-4 – OR-9</div>
+                            <div class="rank-mock-row"><span>Narednik</span><span class="rank-code rc-or">OR-5</span></div>
+                            <div style="font-size:0.62rem;font-weight:800;letter-spacing:0.08em;color:#7d9186;margin-top:4px;">ČASNICI • OF-1 – OF-5</div>
+                            <div class="rank-mock-row sel"><span>✓ Satnik</span><span class="rank-code rc-of">OF-2</span></div>
+                            <div class="rank-mock-row"><span>Bojnik</span><span class="rank-code rc-of">OF-3</span></div>
+                            <div style="font-size:0.62rem;font-weight:800;letter-spacing:0.08em;color:#7d9186;margin-top:4px;">GENERALI • OF-6 – OF-9</div>
+                            <div class="rank-mock-row"><span>Brigadni general</span><span class="rank-code rc-gen">OF-6</span></div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:16px;">
+                        <div class="bento-card">
+                            <span class="bento-num">WINDOWS BUILD</span>
+                            <h3>Čista lokalna autentikacija po ulogama</h3>
+                            <p>Tri razine ovlasti (<strong>ADMINISTRATOR</strong>, <strong>ZAPOVJEDNIK</strong>, <strong>OPERATER</strong>) i PIN za zaključane kanale. LDAP i Samba paketi potpuno su izuzeti iz Windows instalacije radi brzine i minimalne površine napada.</p>
+                        </div>
+                        <div class="bento-card">
+                            <span class="bento-num">LINUX BUILD (ROCKY / UBUNTU / DEBIAN)</span>
+                            <h3>Samba AD DC + Windows AD + OpenLDAP / POSIX</h3>
+                            <p>Klijent automatski prepoznaje način prijave poslužitelja i otvara domensko polje (<code>ihorvat</code>, <code>TCS\ihorvat</code>, <code>ihorvat@tcs.lan</code>). Grupe (<code>memberOf</code> / <code>memberUid</code>) automatski dodjeljuju ulogu bez restarta poslužitelja.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 07. CHAT, EMOJI / TACTICAL ICONS & PRIVACY ==================== -->
+        <section id="chat" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">07</span> REAL-TIME CHAT, KOLEKCIJA IKONA I MREŽNA IZOLACIJA</span>
+                    <span class="board-tag">SOCKET.IO WSS • 50 MB DATOTEKE • HR / EN</span>
+                </div>
+                <h2 class="display-h2">Komunikacija bez šuma — uz strogu izolaciju mrežnih paketa.</h2>
+                <div class="grid-3">
+                    <div class="bento-card">
+                        <span class="bento-num">KANALI, GRUPE I PIN</span>
+                        <h3>Strukturirani operativni kanali</h3>
+                        <p>Glavni operativni kanal, prilagođene grupe kanala (npr. Stožer, Bojne, Logistika) i PIN-zaključani privatni kanali. Poslužitelj usmjerava pakete isključivo članovima zaključanog kanala i 1-na-1 DM primatelju.</p>
+                    </div>
+                    <div class="bento-card">
+                        <span class="bento-num">SMAJLIĆI I TAKTIČKE IKONE</span>
+                        <h3>5 kategorija + Nedavno korišteni</h3>
+                        <p>Ugrađeni izbornik (😊) umeće statusne i taktičke ikone točno na poziciju kursora, uz pamćenje zadnjih 24 u lokalnoj memoriji:</p>
+                        <div class="emoji-strip">
+                            <span class="emoji-chip">✅</span><span class="emoji-chip">⚠️</span><span class="emoji-chip">🚨</span>
+                            <span class="emoji-chip">🟢</span><span class="emoji-chip">📍</span><span class="emoji-chip">📡</span>
+                            <span class="emoji-chip">🚁</span><span class="emoji-chip">🚑</span><span class="emoji-chip">💣</span>
+                            <span class="emoji-chip">🎯</span><span class="emoji-chip">🫡</span><span class="emoji-chip">👍</span>
+                        </div>
+                    </div>
+                    <div class="bento-card">
+                        <span class="bento-num">DATOTEKE, ACK I POTPUNI PRIJEVOD</span>
+                        <h3>50 MB upload + Zapovijedi (ACK)</h3>
+                        <p>Trajna pohrana dokumenata i slika do 50 MB s repozitorijem datoteka, hitne zapovijedi s vremenskom evidencijom potvrde primitka (ACK) te 100% dvojezični HR / EN prikaz svih obavijesti i statusa.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 08. OPERATIONAL BOARD & 5 NATO REPORTS ==================== -->
+        <section id="nato" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">08</span> OPERATIVNA PLOČA I 5 NATO TAKTIČKIH IZVJEŠĆA</span>
+                    <span class="board-tag">STANAG 2087 • 9-LINE UXO • SALUTE • LOGREQ • SITREP</span>
+                </div>
+                <h2 class="display-h2">Standardizirana vojna izvješća jednim klikom.</h2>
+                <p class="lead">
+                    Svih 5 taktičkih obrazaca dijeli istu strogu privatnost (slanje pojedincu, kanalu ili isključivo ZAP/ADM),
+                    brzu traku za unos, filtre s brojačima, automatski NATO DTG, 1-klik kopiranje formatiranog teksta i opcionalni sažetak u chatu.
+                </p>
+
+                <div class="nato-grid">
+                    <div class="nato-card medevac">
+                        <span class="nato-pill">✚ MEDEVAC 9-LINE</span>
+                        <h4>STANAG 2087</h4>
+                        <ul class="nato-list">
+                            <li>L1: MGRS zona preuzimanja</li>
+                            <li>L2: Frekvencija i pozivni znak</li>
+                            <li>L3–L5: Hitnost (A–D), oprema, L/A</li>
+                            <li>L6–L9: Sigurnost, dim/paneli, NBK</li>
+                            <li>Zadani prioritet: <strong>⚡ HITNO</strong></li>
+                        </ul>
+                    </div>
+                    <div class="nato-card uxo">
+                        <span class="nato-pill">⚠ UXO / EOD ID</span>
+                        <h4>9-Line NUS / IED</h4>
+                        <ul class="nato-list">
+                            <li>L1: Automatski NATO DTG</li>
+                            <li>L2–L3: MGRS lokacija i kontakt</li>
+                            <li>L4–L5: Vrsta sredstva i NBK</li>
+                            <li>L6–L9: Resursi, mjere, EOD prioritet</li>
+                            <li>Zadani prioritet: <strong>⚡ HITNO</strong></li>
+                        </ul>
+                    </div>
+                    <div class="nato-card salute">
+                        <span class="nato-pill">◎ SALUTE</span>
+                        <h4>Kontakt / Izvidnica</h4>
+                        <ul class="nato-list">
+                            <li>S – Veličina (Size)</li>
+                            <li>A – Aktivnost (Activity)</li>
+                            <li>L – Lokacija (MGRS)</li>
+                            <li>U/T/E – Postrojba, DTG, oprema</li>
+                            <li>Prioritet: <strong>▲ PRIORITETNO</strong></li>
+                        </ul>
+                    </div>
+                    <div class="nato-card logreq">
+                        <span class="nato-pill">▣ LOGREQ</span>
+                        <h4>Logistika / Opskrba</h4>
+                        <ul class="nato-list">
+                            <li>Klasa opskrbe (I, III, V, VIII...)</li>
+                            <li>Količina i specifikacija</li>
+                            <li>Lokacija isporuke / LRP (MGRS)</li>
+                            <li>Rok isporuke (DTG) i kontakt</li>
+                            <li>Prioritet: <strong>● REDOVNO</strong></li>
+                        </ul>
+                    </div>
+                    <div class="nato-card sitrep">
+                        <span class="nato-pill">📋 SITREP</span>
+                        <h4>Izvješće o stanju</h4>
+                        <ul class="nato-list">
+                            <li>Stanje radio / LAN veze</li>
+                            <li>Ljudstvo i pozicija</li>
+                            <li>Tehnika i ispravnost opreme</li>
+                            <li>Izvanredni događaji / napomena</li>
+                            <li>+ Operativne zadaće na ploči</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 09. TACTICAL MAP OF CROATIA ==================== -->
+        <section id="map" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">09</span> TAKTIČKA KARTA REPUBLIKE HRVATSKE</span>
+                    <span class="board-tag">LEAFLET • WGS84 NATO MGRS (33T/34T) • Z20 (~5 M) • OFFLINE CACHE</span>
+                </div>
+                <h2 class="display-h2">Geodetski točna NATO MGRS karta s brzim skokom i Pop-out prozorom.</h2>
+
+                <div class="map-stage">
+                    <div class="map-visual">
+                        <div class="map-mgrs-overlay"></div>
+                        <div class="map-zone-divider"></div>
+                        <div class="map-zone-lbl" style="left:calc(66% - 48px);">33T ◄</div>
+                        <div class="map-zone-lbl" style="left:calc(66% + 8px);">► 34T</div>
+
+                        <div class="map-hud-top">
+                            <span class="map-hud-pill">Hibrid | Satelit | Karta | Teren</span>
+                            <span class="map-hud-pill" style="border-color:rgba(74,222,128,0.45);color:#86efac;">🎯 33T WL 7245 6812 &nbsp; ✕</span>
+                        </div>
+
+                        <div class="map-pins-area">
+                            <div class="map-nato-pin" style="left:22%;top:32%;">
+                                <div class="map-nato-box">ZM</div>
+                                <span style="background:rgba(10,16,14,0.85);padding:1px 6px;border-radius:4px;border:1px solid #3b82f6;">1. BOJNA</span>
+                            </div>
+                            <div class="map-nato-pin" style="left:46%;top:42%;">
+                                <div class="map-target-pin"><i></i></div>
+                                <span style="background:rgba(10,16,14,0.9);padding:2px 7px;border-radius:5px;border:1px solid #22c55e;color:#86efac;">MGRS TARGET PIN • ✕ Ukloni</span>
+                            </div>
+                            <div class="map-nato-pin" style="left:75%;top:30%;">
+                                <div class="map-nato-box hostile"><span>!</span></div>
+                                <span style="background:rgba(10,16,14,0.85);padding:1px 6px;border-radius:4px;border:1px solid #ef4444;color:#fca5a5;">UXO ZONA</span>
+                            </div>
+                        </div>
+
+                        <div class="map-hud-bottom">
+                            <span>MGRS / UTM GRID: 1 km • C kopiraj MGRS</span>
+                            <span>MGRS 33T WL 7245 6812 | 45°48'54"N 15°58'54"E | Z15</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="bento-card" style="padding:18px;">
+                            <span class="bento-num">MGRS PRETRAGA I CILJNI PIN</span>
+                            <h3>Skok na MGRS ili Lat,Lon + 4 načina uklanjanja</h3>
+                            <p>Zalijepite koordinate iz MEDEVAC/UXO/SALUTE izvješća (npr. <code>33T WL 7245 6812</code>) za trenutni zoom s ciljnim pinom. Uklanjanje: gumb <code>✕ Ukloni pin</code> u popupu, crveni <code>✕</code>, desni klik ili <code>Esc</code>.</p>
+                        </div>
+                        <div class="bento-card" style="padding:18px;">
+                            <span class="bento-num">12 NATO SIMBOLA + INSPEKTOR FILTER</span>
+                            <h3>Crtanje uživo i filtriranje oznaka</h3>
+                            <p>Pješaštvo, oklop, vozila, helikopter, topništvo, PZO, ZM, izvidnica, logistika, sanitet, KT, mine + ešaloni (•• do XX), strelice, zone (km²), krugovi dometa, ravnalo azimuta, Undo i pretraga/filtriranje oznaka.</p>
+                        </div>
+                        <div class="bento-card" style="padding:18px;">
+                            <span class="bento-num">OFFLINE CACHE I POP-OUT (F11)</span>
+                            <h3>Cache regiju + drugi monitor</h3>
+                            <p>Diskovni cache pločica na poslužitelju (<code>data/map-tiles</code>), izvoz PNG, dijeljenje u chat jednim klikom te izdvojeni Pop-out prozor sa sinkronizacijom uživo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 10. TCS SERVER CONTROL PANEL ==================== -->
+        <section id="server" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">10</span> NADZORNA PLOČA TCS POSLUŽITELJA</span>
+                    <span class="board-tag">STANDBY CTA • SYSTEM TRAY • LIVE AUDIT • WAL BACKUP</span>
+                </div>
+                <h2 class="display-h2">Svjesno pokretanje, nula slučajnih prekida i puni nadzor.</h2>
+                <div class="grid-4">
+                    <div class="bento-card" style="padding:18px;">
+                        <span class="bento-num">CTA POKRETANJE</span>
+                        <h3>Standby → Operativan</h3>
+                        <p>Poslužitelj se otvara u stanju pripravnosti s odabirom porta i istaknutim <code>▶ POKRENI POSLUŽITELJ</code> gumbom — port je zatvoren dok ga administrator svjesno ne aktivira.</p>
+                    </div>
+                    <div class="bento-card" style="padding:18px;">
+                        <span class="bento-num">SYSTEM TRAY</span>
+                        <h3>Zaštita pri zatvaranju</h3>
+                        <p>Klik na <code>X</code> dok je servis aktivan nudi <strong>Sakrij u sistemsku traku</strong> (svih 10 računala ostaje spojeno bez prekida) ili sigurno gašenje sa završnim backupom.</p>
+                    </div>
+                    <div class="bento-card" style="padding:18px;">
+                        <span class="bento-num">ZAPISNIK I OPERATERI</span>
+                        <h3>6 filtara, izvoz i Kick</h3>
+                        <p>Tražilica zapisnika, filtri (Sve / Prijave / Kanali / Poruke / Izvješća / Sigurnost), <code>⬇ Izvezi (.txt)</code>, brzi pristup mapi <code>Podaci</code> i <code>Odspoji (Kick)</code> po operateru.</p>
+                    </div>
+                    <div class="bento-card" style="padding:18px;">
+                        <span class="bento-num">POUZDANOST</span>
+                        <h3>TLS + 200 Snapshota</h3>
+                        <p>Automatski 10-godišnji X.509v3 TLS certifikat (SHA-256 otisak jednim klikom), 5-minutni backupi, WAL oporavak i Friški start (radi i u standby načinu).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 11. SECURITY, ARCHITECTURE & 10-PC BENCHMARKS ==================== -->
+        <section id="security" class="artboard">
+            <div class="artboard-grid-bg"></div>
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">11</span> ARHITEKTURA, SIGURNOST I VERIFICIRANI TEST 10 RAČUNALA</span>
+                    <span class="board-tag">E2E 6/6 • 10-PC WINDOWS LAN 12/12 • ELECTRON 39 TLS VERIFIED</span>
+                </div>
+                <h2 class="display-h2">Dokazano pod opterećenjem 10 istovremenih Windows postaja.</h2>
+
+                <div class="arch-box">
+                    <div class="arch-node">
+                        <h4>10 × Radne stanice (Klijenti)</h4>
+                        <p>Windows 10/11 ili Linux Desktop • Electron 39 (<code>contextIsolation</code>, <code>sandbox</code>, <code>setCertificateVerifyProc</code> za LAN TLS).</p>
+                    </div>
+                    <div class="arch-arrow">HTTPS / WSS<br>TCP 3000</div>
+                    <div class="arch-node center">
+                        <h4>TCS Poslužitelj (Računalo 1)</h4>
+                        <p>Express + Socket.IO + X.509v3 TLS • Wire-level izolacija DM/PIN • WAL + 200 backupa • Offline cache karte • <strong>73 MB RAM</strong>.</p>
+                    </div>
+                    <div class="arch-arrow">LDAPS 636<br>(samo Linux)</div>
+                    <div class="arch-node">
+                        <h4>Samba AD / OpenLDAP</h4>
+                        <p>Opcionalno isključivo na Linux izdanju: live spajanje na DC/LDAP bez restarta + automatsko mapiranje grupa.</p>
+                    </div>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-card"><div class="metric-val">12/12</div><div class="metric-lbl">Scenarija za 10 Windows računala</div></div>
+                    <div class="metric-card"><div class="metric-val">78 ms</div><div class="metric-lbl">Istovremena prijava 10 postaja</div></div>
+                    <div class="metric-card"><div class="metric-val">165 ms</div><div class="metric-lbl">50 poruka na svih 10 računala (100%)</div></div>
+                    <div class="metric-card"><div class="metric-val">73 MB</div><div class="metric-lbl">Potrošnja RAM-a poslužitelja</div></div>
+                    <div class="metric-card"><div class="metric-val">0</div><div class="metric-lbl">SSL / -202 grešaka u Chromiumu</div></div>
+                    <div class="metric-card"><div class="metric-val">0</div><div class="metric-lbl">Izgubljenih podataka nakon restarta</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 12. RELEASE MATRIX & SIGN-OFF ==================== -->
+        <section id="release" class="artboard">
+            <div class="artboard-inner">
+                <div class="board-meta">
+                    <span class="kicker"><span class="kicker-num">12</span> DISTRIBUCIJSKI PAKETI I DOKUMENTACIJA (v2.39)</span>
+                    <span class="board-tag">SHA-256 AUTHENTICODE + DIGICERT TIMESTAMP • GITHUB LFS</span>
+                </div>
+                <h2 class="display-h2">Spremno za trenutnu isporuku na Windows i Linux.</h2>
+
+                <table class="release-table">
+                    <thead>
+                        <tr>
+                            <th>Komponenta</th>
+                            <th>Paket / Artefakt</th>
+                            <th>Autentikacija i sigurnost</th>
+                            <th>Ugrađene upute</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Windows Poslužitelj</strong></td>
+                            <td><code>TCS-Server-Setup-2.39.0.exe</code></td>
+                            <td>Lokalno • HTTPS/WSS TLS • Auto Firewall TCP 3000 • SHA-256 potpis</td>
+                            <td><code>Windows-v2.39.{txt,pdf}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Windows Klijent</strong></td>
+                            <td><code>TCS-Klijent-Setup-2.39.0.exe</code></td>
+                            <td>Electron sandbox • LAN TLS verify • HR-first NSIS • SHA-256 potpis</td>
+                            <td><code>Windows-v2.39.{txt,pdf}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Linux Poslužitelj</strong></td>
+                            <td><code>TCS-Server-Linux-2.39.0-x64.tar.gz</code></td>
+                            <td>Lokalno + Samba AD DC + OpenLDAP • Desktop GUI &amp; Headless systemd</td>
+                            <td><code>Linux-v2.39.{txt,pdf}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Linux Klijent</strong></td>
+                            <td><code>TCS-Klijent-Linux-2.39.0-x64.tar.gz</code></td>
+                            <td>Auto-detekcija AD/LDAP • Rocky / Ubuntu / Debian / Fedora (.rpm/.deb)</td>
+                            <td><code>Linux-v2.39.{txt,pdf}</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="artboard closing-board">
+            <div class="artboard-inner">
+                <img src="./assets/icon.png" alt="TCS Emblem" />
+                <h2 class="display-h2" style="margin-bottom:8px;">Tactical Chat System (TCS) v2.39</h2>
+                <p class="lead" style="margin:0 auto 18px;text-align:center;">
+                    Kompletan zatvoreni LAN sustav za taktičku komunikaciju, zapovijedanje, NATO izvješćivanje i kartu.
+                </p>
+                <div class="pill-row" style="justify-content:center;">
+                    <span class="pill green">HTTPS / WSS TLS</span>
+                    <span class="pill gold">SHA-256 SIGNED</span>
+                    <span class="pill">HR / EN BILINGUAL</span>
+                    <span class="pill">GITHUB: s5g0102zone1/tcs</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            const btn = document.getElementById("toggleThemeBtn");
+            btn?.addEventListener("click", () => {
+                const isLight = document.body.classList.toggle("theme-light");
+                btn.textContent = isLight ? "🌙 Tamni prikaz" : "☀ Svijetli prikaz";
+            });
+        })();
+    </script>
+</body>
+</html>
