@@ -99,7 +99,7 @@ body {
     overflow: hidden;
   }
 
-  /* ---------- LOGIN SCREEN (FULL-SOLDIER BACKGROUND + COMPACT GLASS CARD) ---------- */
+  /* ---------- LOGIN SCREEN (SEAMLESS FULL-SOLDIER DARK GLASS + CLEAN BUTTON ALIGNMENT) ---------- */
   #loginScreen.active {
     display: flex;
     flex-direction: column;
@@ -107,10 +107,10 @@ body {
     -webkit-overflow-scrolling: touch;
     background-color: #070a08;
     background-image:
-      linear-gradient(180deg, rgba(6, 10, 8, 0.52) 0%, rgba(6, 10, 8, 0.12) 34%, rgba(6, 10, 8, 0.72) 72%, rgba(6, 10, 8, 0.94) 100%),
+      linear-gradient(180deg, rgba(6, 10, 8, 0.58) 0%, rgba(6, 10, 8, 0.14) 32%, rgba(6, 10, 8, 0.62) 66%, rgba(6, 10, 8, 0.92) 100%),
       url('./assets/soldier-bg.jpg');
     background-size: cover;
-    background-position: center 10%;
+    background-position: center 12%;
     background-repeat: no-repeat;
   }
 
@@ -138,28 +138,66 @@ body {
   }
 
   .login-left-content {
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 10px !important;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 8px !important;
+    gap: 10px;
+  }
+
+  .tcs-mobile-login-toprow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    width: 100%;
   }
 
   .tcs-brand-header {
-    padding-right: 92px;
+    padding-right: 0 !important;
+    gap: 10px !important;
+    flex: 1;
+    min-width: 0;
   }
 
   .tcs-logo-box {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 11px;
   }
 
   .tcs-title {
-    font-size: 0.84rem !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    font-size: 0.8rem !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tcs-kicker {
-    font-size: 0.56rem !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    font-size: 0.54rem !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+  }
+
+  .card-window-toolbar {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-window-toolbar .theme-icon-btn,
+  .card-window-toolbar .tcs-lang-toggle-btn {
+    height: 32px;
+    background: rgba(12, 18, 15, 0.72) !important;
+    border: 1px solid rgba(134, 239, 172, 0.24) !important;
+    color: #f3f6f4 !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .card-window-toolbar .tcs-lang-toggle-btn .is-active {
+    color: #4ade80 !important;
   }
 
   #loginScreen.active .login-popup-card,
@@ -180,69 +218,55 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .lan-security-pill {
     padding: 4px 10px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.6rem !important;
   }
 
   .login-contact-meta {
-    font-size: 0.68rem !important;
-    color: rgba(229, 236, 232, 0.85) !important;
+    font-size: 0.66rem !important;
+    color: rgba(209, 224, 215, 0.82) !important;
+    white-space: nowrap;
   }
 
+  /* Seamless dark translucent glass card blended with soldier background */
   .login-right-panel {
-    margin: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: auto 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 14px 14px 14px !important;
     border-radius: 22px !important;
-    background: rgba(255, 255, 255, 0.90) !important;
+    background: linear-gradient(180deg, rgba(13, 19, 16, 0.74) 0%, rgba(9, 14, 11, 0.88) 100%) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+    border: 1px solid rgba(134, 239, 172, 0.20) !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #f3f6f4 !important;
     justify-content: flex-start !important;
     flex: 0 0 auto !important;
   }
 
-  body.tcc-dark .login-right-panel {
-    background: rgba(14, 20, 17, 0.86) !important;
-    border-color: rgba(104, 184, 132, 0.24);
-  }
-
-  .card-window-toolbar {
-    position: fixed;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    right: 12px;
-    z-index: 40;
-  }
-
-  .card-window-toolbar .theme-icon-btn,
-  .card-window-toolbar .tcs-lang-toggle-btn {
-    background: rgba(12, 18, 15, 0.84);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #f3f6f4;
-    backdrop-filter: blur(8px);
-  }
-
-  .card-window-toolbar .tcs-lang-toggle-btn .is-active {
-    color: #4ade80 !important;
-  }
-
   .login-form-header {
-    margin-bottom: 9px !important;
+    margin-bottom: 10px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .login-step-badge {
-    margin-bottom: 4px !important;
-    font-size: 0.6rem !important;
-    padding: 3px 8px !important;
+    margin-bottom: 5px !important;
+    font-size: 0.58rem !important;
+    padding: 3px 9px !important;
+    background: rgba(34, 197, 94, 0.16) !important;
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    color: #86efac !important;
   }
 
   .login-form-header h2 {
-    font-size: 1.08rem !important;
+    font-size: 1.05rem !important;
     line-height: 1.2;
+    color: #f3f6f4 !important;
   }
 
   .login-form-header p {
@@ -256,21 +280,80 @@ body {
   }
 
   .pill-field-group {
-    min-height: 40px !important;
-    height: 40px !important;
+    min-height: 41px !important;
+    height: 41px !important;
     padding: 2px 13px !important;
+    border-radius: 13px !important;
+    background: rgba(18, 26, 21, 0.78) !important;
+    border: 1px solid rgba(134, 239, 172, 0.18) !important;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pill-field-group:focus-within {
+    background: rgba(20, 31, 25, 0.92) !important;
+    border-color: rgba(74, 222, 128, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18) !important;
+  }
+
+  .pill-field-group .pill-icon,
+  .pill-field-group .select-chevron,
+  .pill-field-group .pill-eye-btn {
+    color: #93a99c !important;
   }
 
   .pill-field-group input,
   .tcs-rank-trigger {
-    font-size: 15px !important;
+    font-size: 14.5px !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
+    color: #f3f6f4 !important;
+  }
+
+  .pill-field-group input::placeholder,
+  .tcs-rank-trigger-label.is-placeholder {
+    color: rgba(169, 187, 177, 0.68) !important;
+  }
+
+  .login-right-panel .tcs-mobile-lan-probe {
+    padding: 6px 10px !important;
+    border-radius: 11px !important;
+    background: rgba(18, 27, 22, 0.78) !important;
+    border: 1px solid rgba(134, 239, 172, 0.22) !important;
+    color: #a7f3d0 !important;
+    font-size: 0.72rem !important;
+  }
+
+  .login-right-panel .tcs-mobile-lan-probe.is-online {
+    background: rgba(22, 163, 74, 0.16) !important;
+    border-color: rgba(74, 222, 128, 0.36) !important;
+    color: #86efac !important;
+  }
+
+  .login-right-panel .tcs-mobile-lan-probe.is-offline {
+    background: rgba(217, 119, 6, 0.16) !important;
+    border-color: rgba(251, 191, 36, 0.34) !important;
+    color: #fcd34d !important;
+  }
+
+  .login-right-panel #tcsMobileLanProbeText {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .login-right-panel .tcs-mobile-lan-probe-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #f3f6f4 !important;
+    padding: 4px 10px !important;
+    border-radius: 8px !important;
   }
 
   .login-error-msg {
     min-height: 0 !important;
     font-size: 0.74rem !important;
+    color: #fca5a5 !important;
   }
 
   .login-error-msg:empty {
@@ -287,7 +370,23 @@ body {
     max-height: 68dvh !important;
     border-radius: 20px !important;
     z-index: 9999 !important;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65) !important;
+    background: #121915 !important;
+    border: 1px solid rgba(134, 239, 172, 0.25) !important;
+    color: #f3f6f4 !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .tcs-rank-menu .tcs-rank-search-wrap {
+    background: #17201b !important;
+    border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+  }
+
+  .tcs-rank-menu .tcs-rank-search-input {
+    color: #f3f6f4 !important;
+  }
+
+  .tcs-rank-menu .tcs-rank-option {
+    color: #f3f6f4 !important;
   }
 
   .tcs-rank-list {
@@ -301,15 +400,28 @@ body {
   }
 
   .login-actions-row {
-    margin-top: 3px !important;
-    gap: 8px;
+    margin-top: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .login-right-panel .remember-check {
+    color: #cbd5cf !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
   }
 
   .modern-login-submit {
-    min-height: 40px !important;
-    height: 40px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    min-width: 146px !important;
     padding: 0 22px !important;
-    font-size: 0.8rem !important;
+    border-radius: 13px !important;
+    font-size: 0.82rem !important;
+    justify-content: center !important;
+    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.34) !important;
   }
 
   /* ---------- MAIN WORKSPACE SHELL ---------- */

@@ -77,6 +77,35 @@
     document.addEventListener("focusout", () => setTimeout(updateKb, 120));
   }
 
+  function initLoginTopbarPlacement() {
+    const leftContent = document.querySelector(".login-left-content");
+    const brandHeader = leftContent?.querySelector(".tcs-brand-header");
+    const toolbar = document.querySelector(".login-right-panel .card-window-toolbar");
+    if (!leftContent || !brandHeader || !toolbar) return;
+
+    const placeToolbar = () => {
+      if (isMobileViewport()) {
+        let topRow = leftContent.querySelector(".tcs-mobile-login-toprow");
+        if (!topRow) {
+          topRow = document.createElement("div");
+          topRow.className = "tcs-mobile-login-toprow";
+          leftContent.insertBefore(topRow, brandHeader);
+          topRow.appendChild(brandHeader);
+        }
+        if (toolbar.parentNode !== topRow) {
+          topRow.appendChild(toolbar);
+        }
+      } else {
+        const rightPanel = document.querySelector(".login-right-panel");
+        if (rightPanel && toolbar.parentNode !== rightPanel) {
+          rightPanel.insertBefore(toolbar, rightPanel.firstChild);
+        }
+      }
+    };
+    placeToolbar();
+    window.addEventListener("resize", placeToolbar);
+  }
+
   function initLanProbeWidget() {
     const serverInput = document.getElementById("serverUrlInput");
     const loginErr = document.getElementById("loginErrorMsg");
@@ -123,7 +152,7 @@
         const ms = Math.max(1, Math.round(performance.now() - t0));
         const onlineCnt = typeof data?.onlineCount === "number" ? ` • ${data.onlineCount} online` : "";
         bar.className = "tcs-mobile-lan-probe is-online";
-        if (txt) txt.textContent = `● Poslužitelj dostupan (${data?.tls ? "TLS" : "LAN"} • ${ms} ms${onlineCnt})`;
+        if (txt) txt.textContent = `● ${data?.tls ? "LAN TLS" : "LAN"} • ${ms} ms${onlineCnt}`;
       } catch (_) {
         clearTimeout(tid);
         bar.className = "tcs-mobile-lan-probe is-offline";
@@ -665,6 +694,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initServiceWorker();
     initKeyboardViewportFix();
+    initLoginTopbarPlacement();
     initLanProbeWidget();
     initWakeAndHaptics();
     initDrawersAndGestures();
