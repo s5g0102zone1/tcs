@@ -5,6 +5,9 @@
   "use strict";
 
   const MOBILE_BP = 920;
+  const TCS_MOBILE_VERSION = "1.1";
+  const TCS_MOBILE_VERSION_CODE = 2;
+  const GITHUB_VERSION_JSON_URL = "https://raw.githubusercontent.com/s5g0102zone1/tcs/main/mobile/builds/android/version.json";
   const isMobileViewport = () => window.innerWidth <= MOBILE_BP;
 
   function showToast(msg) {
@@ -480,6 +483,185 @@
     zoomControls.appendChild(btn);
   }
 
+  function initCollapsibleMapTools() {
+    const viewMap = document.getElementById("viewMap");
+    const mapHeader = viewMap?.querySelector(".tcc-map-header");
+    if (!viewMap || !mapHeader || document.getElementById("tcsMobileMapToolsBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "tcsMobileMapToolsBtn";
+    btn.className = "tcs-mobile-map-tools-btn";
+    btn.innerHTML = "🛠 Alati";
+
+    const setOpen = (open) => {
+      viewMap.classList.toggle("tcs-map-tools-open", Boolean(open));
+      btn.innerHTML = open ? "✕ Zatvori" : "🛠 Alati";
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 80);
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+    };
+
+    btn.addEventListener("click", () => {
+      setOpen(!viewMap.classList.contains("tcs-map-tools-open"));
+    });
+
+    // Place toggle button right next to the map title in the single compact top bar
+    const toolsRow = mapHeader.querySelector(".tcc-channel-header-tools");
+    if (toolsRow) {
+      mapHeader.insertBefore(btn, toolsRow);
+    } else {
+      mapHeader.appendChild(btn);
+    }
+
+    // Auto-collapse tools drawer when user picks a base map style or submits MGRS jump so map opens full-screen
+    mapHeader.querySelectorAll(".tcc-map-style-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (isMobileViewport()) setTimeout(() => setOpen(false), 180);
+      });
+    });
+    const mgrsForm = document.getElementById("mapMgrsJumpForm");
+    if (mgrsForm) {
+      mgrsForm.addEventListener("submit", () => {
+        if (isMobileViewport()) setTimeout(() => setOpen(false), 160);
+      });
+    }
+    const jumpSel = document.getElementById("mapJumpSelect");
+    if (jumpSel) {
+      jumpSel.addEventListener("change", () => {
+        if (isMobileViewport()) setTimeout(() => setOpen(false), 160);
+      });
+    }
+  }
+
+  function getInstalledVersionInfo() {
+    let ver = TCS_MOBILE_VERSION;
+    let code = TCS_MOBILE_VERSION_CODE;
+    try {
+      if (window.TcsUpdater) {
+        if (typeof window.TcsUpdater.getVersionName === "function") {
+          ver = String(window.TcsUpdater.getVersionName() || ver);
+        }
+        if (typeof window.TcsUpdater.getVersionCode === "function") {
+          const n = Number(window.TcsUpdater.getVersionCode());
+          if (Number.isFinite(n) && n > 0) code = n;
+        }
+      }
+    } catch (_) {}
+    return { version: ver, versionCode: code };
+  }
+
+  async function fetchRemoteVersionInfo() {
+    const candidates = [];
+    // 1) Local LAN update endpoint (when connected via Pokreni-TCS-Mobile.bat on closed Wi-Fi)
+    if (!window.__TCS_IS_NATIVE_MOBILE && /^https?:$/i.test(location.protocol)) {
+      candidates.push(`${location.origin}/mobile-update/version.json?t=${Date.now()}`);
+    }
+    // 2) Official GitHub repository version manifest (works anywhere with internet)
+    candidates.push(`${GITHUB_VERSION_JSON_URL}?t=${Date.now()}`);
+
+    for (const url of candidates) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tid = setTimeout(() => { try { ctrl?.abort(); } catch (_) {} }, 4500);
+      try {
+        const resp = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        clearTimeout(tid);
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        if (data && data.version && data.apkUrl) {
+          return { ...data, sourceUrl: url };
+        }
+      } catch (_) {
+        clearTimeout(tid);
+      }
+    }
+    return null;
+  }
+
+  function initInAppUpdater() {
+    const settingsBody = document.querySelector("#settingsModal .settings-modern-body");
+    if (!settingsBody || document.getElementById("tcsMobileUpdateCard")) return;
+
+    const current = getInstalledVersionInfo();
+    const card = document.createElement("div");
+    card.id = "tcsMobileUpdateCard";
+    card.className = "tcs-update-card";
+    card.innerHTML = `
+      <div class="tcs-update-row">
+        <div class="tcs-update-meta">
+          <strong>TCS Mobile Ažuriranje (v${current.version})</strong>
+          <span id="tcsUpdateStatusText">Provjeri postoji li novija verzija Android aplikacije.</span>
+        </div>
+        <button type="button" id="tcsCheckUpdateBtn" class="tcs-update-btn secondary">↻ Provjeri</button>
+      </div>
+      <div id="tcsUpdateActionRow" class="tcs-update-row" style="display:none;">
+        <div class="tcs-update-meta">
+          <strong id="tcsUpdateNewTitle">Dostupna nova verzija</strong>
+          <span id="tcsUpdateNewNotes"></span>
+        </div>
+        <button type="button" id="tcsInstallUpdateBtn" class="tcs-update-btn">⬇ Ažuriraj</button>
+      </div>
+    `;
+
+    const actionsRow = settingsBody.querySelector(".modal-actions-row");
+    if (actionsRow) settingsBody.insertBefore(card, actionsRow);
+    else settingsBody.appendChild(card);
+
+    const statusEl = document.getElementById("tcsUpdateStatusText");
+    const checkBtn = document.getElementById("tcsCheckUpdateBtn");
+    const actionRow = document.getElementById("tcsUpdateActionRow");
+    const newTitle = document.getElementById("tcsUpdateNewTitle");
+    const newNotes = document.getElementById("tcsUpdateNewNotes");
+    const installBtn = document.getElementById("tcsInstallUpdateBtn");
+
+    let latestRemote = null;
+
+    async function checkNow(silent) {
+      if (!silent && statusEl) statusEl.textContent = "Provjeravam dostupnost ažuriranja...";
+      const remote = await fetchRemoteVersionInfo();
+      if (!remote) {
+        if (!silent && statusEl) statusEl.textContent = "Nema veze za provjeru ažuriranja (zatvoreni LAN bez interneta).";
+        return;
+      }
+      latestRemote = remote;
+      const remoteCode = Number(remote.versionCode || 0);
+      const hasNewer = remoteCode > current.versionCode || (remote.version && remote.version !== current.version && remoteCode >= current.versionCode);
+
+      if (hasNewer) {
+        if (statusEl) statusEl.textContent = `Trenutno: v${current.version} → Novo: v${remote.version}`;
+        if (newTitle) newTitle.textContent = `Nova verzija v${remote.version} spremna`;
+        if (newNotes) newNotes.textContent = remote.notes || "Poboljšanja i ispravke za TCS Mobile.";
+        if (actionRow) actionRow.style.display = "flex";
+        showToast(`Dostupno ažuriranje TCS Mobile v${remote.version} (Postavke)`);
+      } else {
+        if (actionRow) actionRow.style.display = "none";
+        if (!silent && statusEl) statusEl.textContent = `✓ Imate najnoviju verziju (v${current.version}).`;
+      }
+    }
+
+    checkBtn?.addEventListener("click", () => checkNow(false));
+
+    installBtn?.addEventListener("click", () => {
+      if (!latestRemote) return;
+      const apkUrl = latestRemote.apkUrl || latestRemote.rawApkUrl;
+      if (!apkUrl) return;
+      if (window.TcsUpdater && typeof window.TcsUpdater.downloadAndInstall === "function") {
+        showToast(`Preuzimam TCS Mobile v${latestRemote.version}...`);
+        if (statusEl) statusEl.textContent = "Preuzimanje APK-a u tijeku (provjeri traku obavijesti)...";
+        try {
+          window.TcsUpdater.downloadAndInstall(apkUrl, String(latestRemote.version || "latest"));
+        } catch (e) {
+          window.open(apkUrl, "_blank");
+        }
+      } else {
+        showToast("Otvaram preuzimanje novog APK-a...");
+        window.open(apkUrl, "_blank");
+      }
+    });
+
+    // Silent background check 4 seconds after launch
+    setTimeout(() => checkNow(true), 4000);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initServiceWorker();
     initKeyboardViewportFix();
@@ -488,6 +670,8 @@
     initDrawersAndGestures();
     initBottomNav();
     initGpsMgrsLocator();
+    initCollapsibleMapTools();
+    initInAppUpdater();
     syncLoginBodyClass();
 
     const loginScreen = document.getElementById("loginScreen");

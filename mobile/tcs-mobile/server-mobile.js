@@ -224,8 +224,50 @@ function serveStatic(req, res) {
   if (reqPath === "/mobile-status") {
     probeTargetProtocol().then((st) => {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ mobile: "ok", version: "1.0.0", target: `${TARGET_HOST}:${TARGET_PORT}`, ...st }));
+      res.end(JSON.stringify({ mobile: "ok", version: "1.1.0", target: `${TARGET_HOST}:${TARGET_PORT}`, ...st }));
     });
+    return;
+  }
+
+  // Offline LAN In-App Update endpoint (serves F:\tcs-mobile\builds\version.json & APK)
+  if (reqPath === "/mobile-update/version.json") {
+    const buildsDir = path.join(__dirname, "builds");
+    const verFile = path.join(buildsDir, "version.json");
+    if (fs.existsSync(verFile)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(verFile, "utf8"));
+        const hostHdr = req.headers.host || `127.0.0.1:${HTTP_PORT}`;
+        const proto = req.socket && req.socket.encrypted ? "https" : "http";
+        parsed.apkUrl = `${proto}://${hostHdr}/mobile-update/TCS-Mobile-latest.apk`;
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify(parsed));
+        return;
+      } catch (_) {}
+    }
+    res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: "No local update manifest found" }));
+    return;
+  }
+
+  if (reqPath === "/mobile-update/TCS-Mobile-latest.apk") {
+    const buildsDir = path.join(__dirname, "builds");
+    let apkPath = path.join(buildsDir, "TCS-Mobile-latest.apk");
+    if (!fs.existsSync(apkPath) && fs.existsSync(buildsDir)) {
+      const found = fs.readdirSync(buildsDir).filter((f) => /\.apk$/i.test(f)).sort().pop();
+      if (found) apkPath = path.join(buildsDir, found);
+    }
+    if (fs.existsSync(apkPath)) {
+      const st = fs.statSync(apkPath);
+      res.writeHead(200, {
+        "Content-Type": "application/vnd.android.package-archive",
+        "Content-Disposition": 'attachment; filename="TCS-Mobile-latest.apk"',
+        "Content-Length": st.size
+      });
+      fs.createReadStream(apkPath).pipe(res);
+      return;
+    }
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("APK not found");
     return;
   }
 

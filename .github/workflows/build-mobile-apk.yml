@@ -31,6 +31,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Extract mobile version from build.gradle
+        id: ver
+        run: |
+          VER_NAME=$(grep -oP 'versionName\s+"\K[^"]+' mobile/tcs-mobile/android/app/build.gradle | head -n1)
+          VER_CODE=$(grep -oP 'versionCode\s+\K[0-9]+' mobile/tcs-mobile/android/app/build.gradle | head -n1)
+          VER_NAME="${VER_NAME:-1.1}"
+          VER_CODE="${VER_CODE:-2}"
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+          echo "Detected TCS Mobile v${VER_NAME} (versionCode ${VER_CODE})"
+
       - name: Install Capacitor dependencies & sync Android assets
         working-directory: mobile/tcs-mobile
         run: |
@@ -43,46 +54,74 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Package TCS-Mobile-v1.0.apk & SHA-256
+      - name: Package versioned APK, latest APK, SHA-256 & version.json
         run: |
+          VER="${{ steps.ver.outputs.version_name }}"
+          CODE="${{ steps.ver.outputs.version_code }}"
           mkdir -p mobile/builds/android
-          cp mobile/tcs-mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/builds/android/TCS-Mobile-v1.0.apk
+          rm -f mobile/builds/android/TCS-Mobile-*.apk
+          cp mobile/tcs-mobile/android/app/build/outputs/apk/debug/app-debug.apk "mobile/builds/android/TCS-Mobile-v${VER}.apk"
+          cp mobile/tcs-mobile/android/app/build/outputs/apk/debug/app-debug.apk "mobile/builds/android/TCS-Mobile-latest.apk"
           cd mobile/builds/android
-          sha256sum TCS-Mobile-v1.0.apk > SHA256SUMS.txt
-          ls -lh TCS-Mobile-v1.0.apk
+          sha256sum "TCS-Mobile-v${VER}.apk" "TCS-Mobile-latest.apk" > SHA256SUMS.txt
+          NOW_ISO=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          cat <<EOF > version.json
+          {
+            "version": "${VER}",
+            "versionCode": ${CODE},
+            "apkFile": "TCS-Mobile-v${VER}.apk",
+            "apkUrl": "https://github.com/s5g0102zone1/tcs/releases/download/mobile-latest/TCS-Mobile-latest.apk",
+            "rawApkUrl": "https://raw.githubusercontent.com/s5g0102zone1/tcs/main/mobile/builds/android/TCS-Mobile-latest.apk",
+            "notes": "TCS Mobile v${VER}: sklopiva traka Taktičke karte, full-soldier kompaktni login i 1-tap In-App ažuriranje.",
+            "updatedAt": "${NOW_ISO}"
+          }
+          EOF
+          ls -lh
+          cat version.json
           cat SHA256SUMS.txt
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TCS-Mobile-Android-APK
+          name: TCS-Mobile-Android-APK-v${{ steps.ver.outputs.version_name }}
           path: |
-            mobile/builds/android/TCS-Mobile-v1.0.apk
+            mobile/builds/android/TCS-Mobile-v${{ steps.ver.outputs.version_name }}.apk
+            mobile/builds/android/version.json
             mobile/builds/android/SHA256SUMS.txt
 
-      - name: Publish GitHub Release (mobile-v1.0)
+      - name: Publish rolling GitHub Release (mobile-latest) for In-App Updater
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view mobile-v1.0 >/dev/null 2>&1; then
-            gh release upload mobile-v1.0 mobile/builds/android/TCS-Mobile-v1.0.apk mobile/builds/android/SHA256SUMS.txt --clobber
+          VER="${{ steps.ver.outputs.version_name }}"
+          NOTES="TCS Mobile v${VER} — Android APK (Wi-Fi LAN + TLS + GPS->MGRS + In-App Updater). Instaliraj jednom, a buduća ažuriranja pokreći izravno iz Postavke -> Provjeri ažuriranje."
+          if gh release view mobile-latest >/dev/null 2>&1; then
+            gh release edit mobile-latest --title "TCS Mobile v${VER} (Najnoviji Android APK)" --notes "${NOTES}"
+            gh release upload mobile-latest \
+              "mobile/builds/android/TCS-Mobile-v${VER}.apk" \
+              "mobile/builds/android/TCS-Mobile-latest.apk" \
+              "mobile/builds/android/version.json" \
+              "mobile/builds/android/SHA256SUMS.txt" --clobber
           else
-            gh release create mobile-v1.0 \
-              mobile/builds/android/TCS-Mobile-v1.0.apk \
-              mobile/builds/android/SHA256SUMS.txt \
-              --title "TCS Mobile v1.0 (Android APK)" \
-              --notes "Samostalna Android aplikacija za Tactical Chat System (TCS) — spaja se preko lokalnog Wi-Fi-ja izravno na desktop TCS Poslužitelj (port 3000, TLS/WSS). Uključuje chat, privatne DM poruke, PIN kanale, ACK zapovijedi, 5 NATO izvješća (SITREP, MEDEVAC 9-Line, UXO ID, SALUTE, LOGREQ) i Taktičku kartu RH s GPS -> MGRS."
+            gh release create mobile-latest \
+              "mobile/builds/android/TCS-Mobile-v${VER}.apk" \
+              "mobile/builds/android/TCS-Mobile-latest.apk" \
+              "mobile/builds/android/version.json" \
+              "mobile/builds/android/SHA256SUMS.txt" \
+              --title "TCS Mobile v${VER} (Najnoviji Android APK)" \
+              --notes "${NOTES}"
           fi
 
-      - name: Commit built APK into mobile/builds/android/
+      - name: Commit built APK & version.json into mobile/builds/android/
         run: |
+          VER="${{ steps.ver.outputs.version_name }}"
           git checkout -- mobile/tcs-mobile || true
           git clean -fd mobile/tcs-mobile || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f mobile/builds/android/TCS-Mobile-v1.0.apk mobile/builds/android/SHA256SUMS.txt
+          git add -A mobile/builds/android/
           if ! git diff --cached --quiet; then
-            git commit -m "mobile: Update built TCS-Mobile-v1.0.apk [skip ci]"
+            git commit -m "mobile: Publish TCS-Mobile-v${VER}.apk and version.json [skip ci]"
             git pull --rebase --autostash origin main
             git push origin main
           fi

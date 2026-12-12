@@ -1,24 +1,39 @@
 package hr.tcs.mobile;
 
 import android.Manifest;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.view.Window;
+import android.webkit.JavascriptInterface;
 import android.webkit.SslErrorHandler;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import java.io.File;
 
 public class MainActivity extends BridgeActivity {
 
     private static final int REQ_LOCATION_PERM = 1042;
+    private long activeDownloadId = -1L;
+    private File pendingApkFile = null;
+    private BroadcastReceiver downloadReceiver = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +54,9 @@ public class MainActivity extends BridgeActivity {
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+
+            // Expose native 1-tap In-App Updater to mobile.js as window.TcsUpdater
+            webView.addJavascriptInterface(new TcsUpdaterBridge(), "TcsUpdater");
 
             webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
                 @Override
@@ -73,6 +91,120 @@ public class MainActivity extends BridgeActivity {
                     },
                     REQ_LOCATION_PERM
             );
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (downloadReceiver != null) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception ignored) {}
+            downloadReceiver = null;
+        }
+    }
+
+    private class TcsUpdaterBridge {
+        @JavascriptInterface
+        public String getVersionName() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "1.1";
+            } catch (Exception e) {
+                return "1.1";
+            }
+        }
+
+        @JavascriptInterface
+        public int getVersionCode() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return (int) info.getLongVersionCode();
+                }
+                return info.versionCode;
+            } catch (Exception e) {
+                return 2;
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstall(final String apkUrl, final String versionLabel) {
+            runOnUiThread(() -> startApkDownload(apkUrl, versionLabel));
+        }
+    }
+
+    private void startApkDownload(String apkUrl, String versionLabel) {
+        if (apkUrl == null || apkUrl.trim().isEmpty()) return;
+
+        // Ensure Android 8+ allows this app to launch the system package installer
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "Dopusti instalaciju ažuriranja za TCS Mobile, pa pokušaj ponovno.", Toast.LENGTH_LONG).show();
+            try {
+                Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                startActivity(permIntent);
+            } catch (Exception ignored) {}
+            return;
+        }
+
+        try {
+            File dlDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dlDir != null && !dlDir.exists()) dlDir.mkdirs();
+            String fileName = "TCS-Mobile-v" + (versionLabel != null ? versionLabel.replaceAll("[^0-9A-Za-z._-]", "") : "latest") + ".apk";
+            File targetFile = new File(dlDir, fileName);
+            if (targetFile.exists()) targetFile.delete();
+            pendingApkFile = targetFile;
+
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+                return;
+            }
+
+            if (downloadReceiver == null) {
+                downloadReceiver = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        long doneId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                        if (doneId != -1L && doneId == activeDownloadId && pendingApkFile != null && pendingApkFile.exists()) {
+                            launchApkInstaller(pendingApkFile);
+                        }
+                    }
+                };
+                IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
+                } else {
+                    registerReceiver(downloadReceiver, filter);
+                }
+            }
+
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(apkUrl));
+            req.setTitle("TCS Mobile v" + versionLabel);
+            req.setDescription("Preuzimanje ažuriranja...");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setDestinationUri(Uri.fromFile(targetFile));
+
+            activeDownloadId = dm.enqueue(req);
+            Toast.makeText(this, "Preuzimanje TCS Mobile v" + versionLabel + " pokrenuto...", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void launchApkInstaller(File apkFile) {
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(installIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Nije moguće pokrenuti instalaciju: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

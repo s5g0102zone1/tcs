@@ -35,7 +35,8 @@ body {
 .tcs-mobile-bottom-nav,
 .tcs-mobile-drawer-backdrop,
 .tcs-mobile-roster-btn,
-.tcs-mobile-roster-close {
+.tcs-mobile-roster-close,
+.tcs-mobile-map-tools-btn {
   display: none;
 }
 
@@ -98,32 +99,47 @@ body {
     overflow: hidden;
   }
 
-  /* ---------- LOGIN SCREEN (AUTHENTIC STACKED HERO + PILL CARD) ---------- */
+  /* ---------- LOGIN SCREEN (FULL-SOLDIER BACKGROUND + COMPACT GLASS CARD) ---------- */
   #loginScreen.active {
-    display: block;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    background: var(--tcc-surface);
+    background-color: #070a08;
+    background-image:
+      linear-gradient(180deg, rgba(6, 10, 8, 0.52) 0%, rgba(6, 10, 8, 0.12) 34%, rgba(6, 10, 8, 0.72) 72%, rgba(6, 10, 8, 0.94) 100%),
+      url('./assets/soldier-bg.jpg');
+    background-size: cover;
+    background-position: center 10%;
+    background-repeat: no-repeat;
   }
 
   .login-popup-card {
     flex-direction: column;
+    justify-content: space-between;
     border-radius: 0 !important;
     min-height: 100dvh;
     height: auto;
+    background: transparent !important;
     overflow: visible;
   }
 
   .login-left-panel {
     width: 100% !important;
-    min-height: 205px;
+    min-height: 0 !important;
     flex-shrink: 0;
-    background-position: center 18%;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .login-left-overlay,
+  .login-hud-scanline {
+    display: none !important;
   }
 
   .login-left-content {
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 16px !important;
-    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 10px !important;
+    gap: 8px;
   }
 
   .tcs-brand-header {
@@ -131,17 +147,19 @@ body {
   }
 
   .tcs-logo-box {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
   }
 
   .tcs-title {
     font-size: 0.84rem !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
   }
 
   .tcs-kicker {
-    font-size: 0.58rem !important;
+    font-size: 0.56rem !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   }
 
   #loginScreen.active .login-popup-card,
@@ -158,52 +176,105 @@ body {
   }
 
   .login-left-footer {
-    gap: 6px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .lan-security-pill {
+    padding: 4px 10px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .login-contact-meta {
+    font-size: 0.68rem !important;
+    color: rgba(229, 236, 232, 0.85) !important;
   }
 
   .login-right-panel {
-    padding: 20px 18px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 14px 14px 14px !important;
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
     justify-content: flex-start !important;
-    flex: 1;
+    flex: 0 0 auto !important;
+  }
+
+  body.tcc-dark .login-right-panel {
+    background: rgba(14, 20, 17, 0.86) !important;
+    border-color: rgba(104, 184, 132, 0.24);
   }
 
   .card-window-toolbar {
     position: fixed;
-    top: calc(14px + env(safe-area-inset-top, 0px));
-    right: 14px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
     z-index: 40;
   }
 
   .card-window-toolbar .theme-icon-btn,
   .card-window-toolbar .tcs-lang-toggle-btn {
-    background: rgba(12, 18, 15, 0.72);
+    background: rgba(12, 18, 15, 0.84);
     border-color: rgba(255, 255, 255, 0.22);
     color: #f3f6f4;
     backdrop-filter: blur(8px);
   }
 
+  .card-window-toolbar .tcs-lang-toggle-btn .is-active {
+    color: #4ade80 !important;
+  }
+
   .login-form-header {
-    margin-bottom: 14px;
+    margin-bottom: 9px !important;
+  }
+
+  .login-step-badge {
+    margin-bottom: 4px !important;
+    font-size: 0.6rem !important;
+    padding: 3px 8px !important;
   }
 
   .login-form-header h2 {
-    font-size: 1.25rem;
+    font-size: 1.08rem !important;
+    line-height: 1.2;
+  }
+
+  .login-form-header p {
+    display: none !important;
   }
 
   .modern-login-form {
     max-width: none;
     width: 100%;
-    gap: 11px;
+    gap: 7px !important;
   }
 
   .pill-field-group {
-    min-height: 46px;
-    padding: 3px 14px;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 2px 13px !important;
   }
 
   .pill-field-group input,
   .tcs-rank-trigger {
-    font-size: 16px !important;
+    font-size: 15px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .login-error-msg {
+    min-height: 0 !important;
+    font-size: 0.74rem !important;
+  }
+
+  .login-error-msg:empty {
+    display: none;
   }
 
   .tcs-rank-menu {
@@ -230,13 +301,15 @@ body {
   }
 
   .login-actions-row {
-    margin-top: 6px;
-    gap: 10px;
+    margin-top: 3px !important;
+    gap: 8px;
   }
 
   .modern-login-submit {
-    min-height: 46px;
-    padding: 0 24px;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 22px !important;
+    font-size: 0.8rem !important;
   }
 
   /* ---------- MAIN WORKSPACE SHELL ---------- */
@@ -849,9 +922,88 @@ body {
     gap: 8px;
   }
 
-  /* ---------- TACTICAL MAP OF CROATIA (TOUCH OPTIMIZED) ---------- */
+  /* ---------- TACTICAL MAP OF CROATIA (CLEAN FULLSCREEN + COLLAPSIBLE TOOLS TRAY) ---------- */
+  .tcc-map-header {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 7px 10px !important;
+    gap: 6px !important;
+  }
+
+  .tcc-map-header > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tcc-map-header h1 {
+    font-size: 0.86rem !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
   .tcc-map-header p {
+    display: none !important;
+  }
+
+  .tcs-mobile-map-tools-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface-soft);
+    color: var(--tcc-text);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #viewMap.tcs-map-tools-open .tcs-mobile-map-tools-btn {
+    background: var(--tcc-accent);
+    border-color: var(--tcc-accent);
+    color: #ffffff;
+  }
+
+  /* Collapsed by default so the live map occupies ~85% of the screen! */
+  #viewMap:not(.tcs-map-tools-open) .tcc-map-header .tcc-channel-header-tools,
+  #viewMap:not(.tcs-map-tools-open) .tcc-map-toolbar,
+  #viewMap:not(.tcs-map-tools-open) .tcc-map-symbol-palette,
+  #viewMap:not(.tcs-map-tools-open) .tcc-map-top-overlays {
+    display: none !important;
+  }
+
+  /* Expanded tray: crisp horizontal rows with smooth touch scroll, zero wrapping chaos */
+  #viewMap.tcs-map-tools-open .tcc-map-header .tcc-channel-header-tools {
+    width: 100%;
+    flex-basis: 100%;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding: 4px 0 2px !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+
+  #viewMap.tcs-map-tools-open .tcc-map-header .tcc-channel-header-tools::-webkit-scrollbar,
+  .tcc-map-tool-group::-webkit-scrollbar,
+  .tcc-map-layers-bar::-webkit-scrollbar {
     display: none;
+  }
+
+  .tcc-map-style-switch {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .tcc-map-toolbar {
@@ -860,6 +1012,8 @@ body {
     flex-direction: column !important;
     align-items: stretch !important;
     flex-shrink: 0;
+    background: var(--tcc-surface);
+    border-bottom: 1px solid var(--tcc-border);
   }
 
   .tcc-map-tool-group {
@@ -869,14 +1023,16 @@ body {
     gap: 5px !important;
     padding-bottom: 2px;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
   }
 
   .tcc-map-tool-group > * {
-    flex-shrink: 0;
+    flex-shrink: 0 !important;
   }
 
   .tcc-map-mgrs-input {
-    width: 138px !important;
+    width: 132px !important;
     font-size: 14px !important;
   }
 
@@ -885,6 +1041,7 @@ body {
     flex-wrap: nowrap !important;
     -webkit-overflow-scrolling: touch;
     flex-shrink: 0;
+    padding: 6px 8px !important;
   }
 
   .tcc-map-workspace {
@@ -904,11 +1061,29 @@ body {
     display: none !important;
   }
 
+  /* When open, place layer checkboxes cleanly across the top WITHOUT colliding with the + zoom button */
+  #viewMap.tcs-map-tools-open .tcc-map-top-overlays {
+    top: 8px !important;
+    left: 52px !important;
+    right: 8px !important;
+    pointer-events: auto;
+  }
+
   .tcc-map-layers-bar {
+    display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
-    max-width: calc(100vw - 74px) !important;
-    font-size: 0.68rem !important;
+    gap: 10px !important;
+    padding: 6px 10px !important;
+    max-width: 100% !important;
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+    scrollbar-width: none;
+  }
+
+  .tcc-map-layers-bar label {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
 
   .tcc-map-zoom-slider-wrap {
@@ -916,12 +1091,62 @@ body {
   }
 
   .tcc-map-status-bar {
-    padding: 6px 8px !important;
+    padding: 5px 8px !important;
     font-size: 0.68rem !important;
   }
 
   #mapToolHint {
     display: none;
+  }
+
+  /* In-App Update Card inside Settings Modal */
+  .tcs-update-card {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--tcc-surface-soft);
+    border: 1px solid var(--tcc-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tcs-update-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tcs-update-meta strong {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--tcc-text);
+  }
+
+  .tcs-update-meta span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--tcc-text-muted);
+    margin-top: 2px;
+  }
+
+  .tcs-update-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 13px;
+    background: var(--tcc-accent);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tcs-update-btn.secondary {
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+    border: 1px solid var(--tcc-border);
   }
 
   /* ---------- MOBILE BOTTOM NAVIGATION BAR ---------- */
