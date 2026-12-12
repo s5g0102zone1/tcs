@@ -224,7 +224,7 @@ function serveStatic(req, res) {
   if (reqPath === "/mobile-status") {
     probeTargetProtocol().then((st) => {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ mobile: "ok", version: "1.1.0", target: `${TARGET_HOST}:${TARGET_PORT}`, ...st }));
+      res.end(JSON.stringify({ mobile: "ok", version: "2.39.0", target: `${TARGET_HOST}:${TARGET_PORT}`, ...st }));
     });
     return;
   }
@@ -334,7 +334,7 @@ async function main() {
 
   console.log("");
   console.log("====================================================================");
-  console.log("  TCS MOBILE v1.0 — SAMOSTALNI LAN MOBILNI POKRETAC (ODVOJENI BUILD)");
+  console.log("  TCS MOBILE v2.39 — SAMOSTALNI LAN MOBILNI POKRETAC (ODVOJENI BUILD)");
   console.log("====================================================================");
   console.log(`  Status TCS Posluzitelja (${TARGET_HOST}:${TARGET_PORT}): ${
     probe.online

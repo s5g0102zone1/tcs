@@ -4,7 +4,7 @@ Potpuno odvojeni mobilni projekt za **Tactical Chat System (TCS)** — bez mije�
 
 ## Struktura mape `mobile/`
 - `mobile/tcs-mobile/` — izvorni kod mobilne aplikacije (`www/`, nativni Capacitor `android/` projekt, samostalni LAN pokretač `server-mobile.js` i `Pokreni-TCS-Mobile.bat`).
-- `mobile/builds/android/` — gotovi instalacijski paket **`TCS-Mobile-v1.0.apk`** + `SHA256SUMS.txt` (automatski kompajliran putem GitHub Actions workflowa).
+- `mobile/builds/android/` — gotovi instalacijski paket **`TCS-Mobile-v2.39.apk`** + `TCS-Mobile-latest.apk` + `version.json` + `SHA256SUMS.txt` (usklađeno s verzijom desktop builda, automatski kompajlirano putem GitHub Actions workflowa).
 - `mobile/builds/ios/` — upute za iPhone / iPad (Safari PWA na početni zaslon ili Xcode Capacitor build).
 
 ---
@@ -13,7 +13,7 @@ Potpuno odvojeni mobilni projekt za **Tactical Chat System (TCS)** — bez mije�
 
 ### 1. Android (preporučeno — instalacijski `.apk`)
 1. Na računalu pokreni postojeći **TCS Poslužitelj** (`tcs-server`, standardno port `3000`, HTTPS/TLS).
-2. Preuzmi **`TCS-Mobile-v1.0.apk`** iz `mobile/builds/android/` (ili iz **Releases → `mobile-v1.0`**) na jedan ili više Android telefona i instaliraj ga *(dopusti instalaciju iz nepoznatih izvora ako Android pita)*.
+2. Preuzmi **`TCS-Mobile-v2.39.apk`** iz `mobile/builds/android/` (ili iz **Releases → `mobile-latest`**) na jedan ili više Android telefona i instaliraj ga *(dopusti instalaciju iz nepoznatih izvora ako Android pita)*. Buduća ažuriranja pokreći jednim klikom iz **Postavke → Provjeri ažuriranje**.
 3. Spoji Android telefone na **isti Wi-Fi** na kojem je računalo s TCS Poslužiteljem.
 4. Otvori **TCS Mobile**, u polje **Poslužitelj** upiši IP adresu računala (npr. `192.168.100.24:3000` — pamti se automatski nakon prve prijave), provjeri zeleni status `● Poslužitelj dostupan`, upiši svoje podatke i klikni **PRIJAVA**.
 5. Svi Android uređaji, iPhone uređaji i Windows/Linux desktop računala rade zajedno u **istoj mreži, istim kanalima, na istoj Taktičkoj karti RH i s istim NATO izvješćima**.
