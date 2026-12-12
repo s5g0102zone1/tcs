@@ -1225,23 +1225,36 @@
 
         @media print {
             @page {
-                size: A4 landscape;
-                margin: 8mm;
+                size: 380mm 250mm;
+                margin: 0;
+            }
+            html, body {
+                background: #070a08 !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             .top-nav { display: none !important; }
-            body { background: #070a08 !important; }
             .showcase-wrap {
                 max-width: none;
+                width: 100%;
                 padding: 0;
                 gap: 0;
             }
             .artboard {
+                width: 380mm;
+                min-height: 250mm;
+                break-inside: avoid;
+                page-break-inside: avoid;
                 break-after: page;
                 page-break-after: always;
-                border-radius: 14px;
-                padding: 28px 34px;
-                margin-bottom: 0;
+                border: none;
+                border-radius: 0;
+                padding: 34px 48px;
+                margin: 0;
                 box-shadow: none;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
             }
             .artboard:last-child {
                 break-after: auto;
