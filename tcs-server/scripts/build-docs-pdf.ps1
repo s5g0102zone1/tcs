@@ -104,18 +104,30 @@ function Convert-TxtToPdf {
 "@
 
     $tmpHtml = Join-Path $env:TEMP ("tcs-doc-" + [System.Guid]::NewGuid().ToString("N") + ".html")
+    $tmpProf = Join-Path $env:TEMP ("tcs-pdf-prof-" + [System.Guid]::NewGuid().ToString("N"))
     try {
         [System.IO.File]::WriteAllText($tmpHtml, $html, [System.Text.UTF8Encoding]::new($false))
         $uri = ([System.Uri]::new($tmpHtml)).AbsoluteUri
         if (Test-Path $PdfPath) { Remove-Item $PdfPath -Force }
-        & $browser --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer "--print-to-pdf=$PdfPath" $uri 2>$null
-        Start-Sleep -Milliseconds 300
+        $args = @(
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--user-data-dir=`"$tmpProf`"",
+            "--no-pdf-header-footer",
+            "--print-to-pdf=`"$PdfPath`"",
+            "`"$uri`""
+        )
+        Start-Process -FilePath $browser -ArgumentList ($args -join " ") -WindowStyle Hidden -Wait | Out-Null
         if (-not (Test-Path $PdfPath) -or (Get-Item $PdfPath).Length -lt 1000) {
             throw "Failed to generate PDF: $PdfPath"
         }
         Write-Output ("Generated PDF: {0} ({1:N1} KB)" -f $PdfPath, ((Get-Item $PdfPath).Length / 1KB))
     } finally {
         if (Test-Path $tmpHtml) { Remove-Item $tmpHtml -Force -ErrorAction SilentlyContinue }
+        if (Test-Path $tmpProf) { Remove-Item $tmpProf -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
 
