@@ -109,6 +109,19 @@ if (-not $SkipBuild) {
             Pop-Location
         }
     }
+
+    # Copy user manuals (.txt and .pdf) directly alongside installers in dist/
+    $docsSrc = Join-Path $ServerDir "docs"
+    if (Test-Path $docsSrc) {
+        foreach ($dOut in @((Join-Path $ClientDir "dist"), (Join-Path $ServerDir "dist"))) {
+            if (Test-Path $dOut) {
+                Get-ChildItem $dOut -Filter "TCS-Korisnicke-Upute-*" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+                Get-ChildItem $docsSrc -Filter "TCS-Korisnicke-Upute-*" -File -ErrorAction SilentlyContinue | ForEach-Object {
+                    Copy-Item $_.FullName -Destination (Join-Path $dOut $_.Name) -Force
+                }
+            }
+        }
+    }
 }
 
 if (-not $SkipPush) {

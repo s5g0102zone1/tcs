@@ -57,6 +57,16 @@
         "build/icon.ico",
         "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
         "!dist/**/*"
+      ],
+      "extraFiles": [
+        {
+          "from": "docs",
+          "to": ".",
+          "filter": [
+            "TCS-Korisnicke-Upute-Windows-*.txt",
+            "TCS-Korisnicke-Upute-Windows-*.pdf"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -93,6 +103,16 @@
         {
           "from": "build/icon.png",
           "to": "icon.png"
+        }
+      ],
+      "extraFiles": [
+        {
+          "from": "docs",
+          "to": ".",
+          "filter": [
+            "TCS-Korisnicke-Upute-Linux-*.txt",
+            "TCS-Korisnicke-Upute-Linux-*.pdf"
+          ]
         }
       ],
       "category": "Network",

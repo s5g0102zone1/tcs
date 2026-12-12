@@ -69,6 +69,16 @@
         "!node_modules/asn1/**/*",
         "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,changelog.md,*.d.ts,*.map}",
         "!dist/**/*"
+      ],
+      "extraFiles": [
+        {
+          "from": "docs",
+          "to": ".",
+          "filter": [
+            "TCS-Korisnicke-Upute-Windows-*.txt",
+            "TCS-Korisnicke-Upute-Windows-*.pdf"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -117,6 +127,16 @@
         {
           "from": "README-LINUX.md",
           "to": "README-LINUX.md"
+        }
+      ],
+      "extraFiles": [
+        {
+          "from": "docs",
+          "to": ".",
+          "filter": [
+            "TCS-Korisnicke-Upute-Linux-*.txt",
+            "TCS-Korisnicke-Upute-Linux-*.pdf"
+          ]
         }
       ],
       "category": "Network",
