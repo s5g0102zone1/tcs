@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Version = "2.39"
 )
 
