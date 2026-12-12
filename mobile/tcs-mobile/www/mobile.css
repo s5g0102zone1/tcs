@@ -1,6 +1,8 @@
 /* ==========================================================================
-   TCS MOBILE v1.1 — Authentic TCS v2.39 Responsive Layer (Android / PWA)
-   Preserves 100% of desktop TCS colors, typography, logo, and assets.
+   TCS MOBILE v2.39 — Authentic TCS Responsive Layer (Android APK & iOS PWA)
+   - Cohesive Full-Soldier Hero Login (both Light Frost & Dark Obsidian Glass)
+   - Smooth full-view touch scrolling on every screen & drawer
+   - Consistent touch-sized buttons, collapsible Map tools & In-App Updater
    ========================================================================== */
 
 :root {
@@ -99,19 +101,26 @@ body {
     overflow: hidden;
   }
 
-  /* ---------- LOGIN SCREEN (SEAMLESS FULL-SOLDIER DARK GLASS + CLEAN BUTTON ALIGNMENT) ---------- */
+  /* ---------- LOGIN SCREEN: FULL-SOLDIER HERO + LIGHT & DARK GLASS MODES ---------- */
   #loginScreen.active {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     background-color: #070a08;
     background-image:
-      linear-gradient(180deg, rgba(6, 10, 8, 0.58) 0%, rgba(6, 10, 8, 0.14) 32%, rgba(6, 10, 8, 0.62) 66%, rgba(6, 10, 8, 0.92) 100%),
+      linear-gradient(180deg, rgba(6, 10, 8, 0.48) 0%, rgba(6, 10, 8, 0.16) 36%, rgba(6, 10, 8, 0.52) 66%, rgba(6, 10, 8, 0.88) 100%),
       url('./assets/soldier-bg.jpg');
     background-size: cover;
-    background-position: center 12%;
+    background-position: center 14%;
     background-repeat: no-repeat;
+  }
+
+  body.tcc-dark #loginScreen.active {
+    background-image:
+      linear-gradient(180deg, rgba(5, 8, 6, 0.62) 0%, rgba(5, 8, 6, 0.24) 36%, rgba(5, 8, 6, 0.70) 66%, rgba(5, 8, 6, 0.96) 100%),
+      url('./assets/soldier-bg.jpg');
   }
 
   .login-popup-card {
@@ -127,7 +136,9 @@ body {
   .login-left-panel {
     width: 100% !important;
     min-height: 0 !important;
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
     background: transparent !important;
     background-image: none !important;
   }
@@ -138,11 +149,16 @@ body {
   }
 
   .login-left-content {
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 8px !important;
+    flex: 1 1 auto;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 10px;
   }
 
-  .tcs-mobile-login-toprow {
+  /* Top Utility Bar: LAN security pill on left, Theme + HR/EN on right */
+  .tcs-mobile-login-utilbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -150,30 +166,14 @@ body {
     width: 100%;
   }
 
-  .tcs-brand-header {
-    padding-right: 0 !important;
-    gap: 10px !important;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .tcs-logo-box {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-  }
-
-  .tcs-title {
-    font-size: 0.8rem !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  .lan-security-pill {
+    padding: 5px 10px !important;
+    font-size: 0.58rem !important;
+    background: rgba(10, 18, 13, 0.68) !important;
+    border: 1px solid rgba(104, 184, 132, 0.42) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tcs-kicker {
-    font-size: 0.54rem !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
   }
 
   .card-window-toolbar {
@@ -189,15 +189,79 @@ body {
   .card-window-toolbar .theme-icon-btn,
   .card-window-toolbar .tcs-lang-toggle-btn {
     height: 32px;
-    background: rgba(12, 18, 15, 0.72) !important;
-    border: 1px solid rgba(134, 239, 172, 0.24) !important;
+    background: rgba(10, 18, 13, 0.72) !important;
+    border: 1px solid rgba(134, 239, 172, 0.30) !important;
     color: #f3f6f4 !important;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
 
+  .card-window-toolbar .theme-icon-btn {
+    width: 32px;
+  }
+
   .card-window-toolbar .tcs-lang-toggle-btn .is-active {
     color: #4ade80 !important;
+  }
+
+  /* Centered Hero Brand Lockup using the open space cleanly over the soldier */
+  .tcs-brand-header {
+    padding: 0 !important;
+    margin: auto 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+  }
+
+  .tcs-logo-box {
+    width: 70px !important;
+    height: 70px !important;
+    padding: 8px !important;
+    border-radius: 18px !important;
+    background: rgba(9, 15, 11, 0.72) !important;
+    border: 1px solid rgba(104, 184, 132, 0.50) !important;
+    box-shadow: 0 0 28px rgba(34, 197, 94, 0.30), 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .tcs-brand-text {
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .tcs-kicker {
+    font-size: 0.62rem !important;
+    letter-spacing: 1.8px !important;
+    color: #e4be70 !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  }
+
+  .tcs-title {
+    font-size: 1.38rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.1 !important;
+    color: #ffffff !important;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.92);
+  }
+
+  .login-hero-copy {
+    display: none !important;
+  }
+
+  .login-left-footer {
+    align-items: center !important;
+    gap: 4px;
+  }
+
+  .login-contact-meta {
+    font-size: 0.68rem !important;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(215, 232, 222, 0.86) !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
   }
 
   #loginScreen.active .login-popup-card,
@@ -209,66 +273,45 @@ body {
     transform: none !important;
   }
 
-  .login-hero-copy {
-    display: none;
-  }
-
-  .login-left-footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: nowrap;
-  }
-
-  .lan-security-pill {
-    padding: 4px 10px !important;
-    font-size: 0.6rem !important;
-  }
-
-  .login-contact-meta {
-    font-size: 0.66rem !important;
-    color: rgba(209, 224, 215, 0.82) !important;
-    white-space: nowrap;
-  }
-
-  /* Seamless dark translucent glass card blended with soldier background */
+  /* ----- LOGIN GLASS CARD: LIGHT MODE (Tactical Frosted Mist) ----- */
   .login-right-panel {
-    margin: auto 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    padding: 14px 14px 14px !important;
+    margin: 4px 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 13px 14px 14px !important;
     border-radius: 22px !important;
-    background: linear-gradient(180deg, rgba(13, 19, 16, 0.74) 0%, rgba(9, 14, 11, 0.88) 100%) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(134, 239, 172, 0.20) !important;
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    color: #f3f6f4 !important;
+    background: linear-gradient(180deg, rgba(240, 246, 242, 0.88) 0%, rgba(229, 238, 233, 0.94) 100%) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.62) !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    color: #0f1713 !important;
     justify-content: flex-start !important;
     flex: 0 0 auto !important;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* ----- LOGIN GLASS CARD: DARK MODE (Obsidian Smoked Glass) ----- */
+  body.tcc-dark .login-right-panel {
+    background: linear-gradient(180deg, rgba(12, 18, 15, 0.78) 0%, rgba(8, 13, 10, 0.90) 100%) !important;
+    border: 1px solid rgba(134, 239, 172, 0.22) !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #f3f6f4 !important;
   }
 
   .login-form-header {
-    margin-bottom: 10px !important;
+    margin-bottom: 8px !important;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .login-step-badge {
-    margin-bottom: 5px !important;
+    margin-bottom: 0 !important;
     font-size: 0.58rem !important;
     padding: 3px 9px !important;
-    background: rgba(34, 197, 94, 0.16) !important;
-    border: 1px solid rgba(74, 222, 128, 0.28);
-    color: #86efac !important;
   }
 
-  .login-form-header h2 {
-    font-size: 1.05rem !important;
-    line-height: 1.2;
-    color: #f3f6f4 !important;
-  }
-
+  .login-form-header h2,
   .login-form-header p {
     display: none !important;
   }
@@ -279,26 +322,21 @@ body {
     gap: 7px !important;
   }
 
+  /* Inputs adapt smoothly between Light Frost and Dark Glass */
   .pill-field-group {
     min-height: 41px !important;
     height: 41px !important;
     padding: 2px 13px !important;
     border-radius: 13px !important;
-    background: rgba(18, 26, 21, 0.78) !important;
-    border: 1px solid rgba(134, 239, 172, 0.18) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(22, 163, 74, 0.22) !important;
     transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
   }
 
   .pill-field-group:focus-within {
-    background: rgba(20, 31, 25, 0.92) !important;
-    border-color: rgba(74, 222, 128, 0.65) !important;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18) !important;
-  }
-
-  .pill-field-group .pill-icon,
-  .pill-field-group .select-chevron,
-  .pill-field-group .pill-eye-btn {
-    color: #93a99c !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: #16a34a !important;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18) !important;
   }
 
   .pill-field-group input,
@@ -306,60 +344,121 @@ body {
     font-size: 14.5px !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
-    color: #f3f6f4 !important;
+    color: #111827 !important;
   }
 
   .pill-field-group input::placeholder,
   .tcs-rank-trigger-label.is-placeholder {
-    color: rgba(169, 187, 177, 0.68) !important;
+    color: #607067 !important;
   }
 
-  .login-right-panel .tcs-mobile-lan-probe {
-    padding: 6px 10px !important;
-    border-radius: 11px !important;
-    background: rgba(18, 27, 22, 0.78) !important;
-    border: 1px solid rgba(134, 239, 172, 0.22) !important;
-    color: #a7f3d0 !important;
-    font-size: 0.72rem !important;
+  .pill-field-group .pill-icon,
+  .pill-field-group .select-chevron,
+  .pill-field-group .pill-eye-btn {
+    color: #4f6157 !important;
   }
 
-  .login-right-panel .tcs-mobile-lan-probe.is-online {
-    background: rgba(22, 163, 74, 0.16) !important;
-    border-color: rgba(74, 222, 128, 0.36) !important;
-    color: #86efac !important;
+  body.tcc-dark .pill-field-group {
+    background: rgba(18, 27, 22, 0.80) !important;
+    border: 1px solid rgba(134, 239, 172, 0.20) !important;
   }
 
-  .login-right-panel .tcs-mobile-lan-probe.is-offline {
-    background: rgba(217, 119, 6, 0.16) !important;
-    border-color: rgba(251, 191, 36, 0.34) !important;
-    color: #fcd34d !important;
+  body.tcc-dark .pill-field-group:focus-within {
+    background: rgba(22, 34, 27, 0.95) !important;
+    border-color: rgba(74, 222, 128, 0.68) !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.20) !important;
   }
 
-  .login-right-panel #tcsMobileLanProbeText {
+  body.tcc-dark .pill-field-group input,
+  body.tcc-dark .tcs-rank-trigger {
+    color: #f3f6f4 !important;
+  }
+
+  body.tcc-dark .pill-field-group input::placeholder,
+  body.tcc-dark .tcs-rank-trigger-label.is-placeholder {
+    color: rgba(173, 191, 181, 0.70) !important;
+  }
+
+  body.tcc-dark .pill-field-group .pill-icon,
+  body.tcc-dark .pill-field-group .select-chevron,
+  body.tcc-dark .pill-field-group .pill-eye-btn {
+    color: #93a99c !important;
+  }
+
+  /* Live LAN Server probe pill (1 clean line, Light & Dark aware) */
+  .tcs-mobile-lan-probe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--tcc-border);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--tcc-text-muted);
+  }
+
+  .tcs-mobile-lan-probe.is-online {
+    background: rgba(22, 163, 74, 0.14);
+    border-color: rgba(22, 163, 74, 0.38);
+    color: #15803d;
+  }
+
+  .tcs-mobile-lan-probe.is-offline {
+    background: rgba(217, 119, 6, 0.14);
+    border-color: rgba(217, 119, 6, 0.36);
+    color: #b45309;
+  }
+
+  body.tcc-dark .tcs-mobile-lan-probe {
+    background: rgba(18, 27, 22, 0.78);
+    border-color: rgba(134, 239, 172, 0.20);
+    color: #a7f3d0;
+  }
+
+  body.tcc-dark .tcs-mobile-lan-probe.is-online {
+    background: rgba(22, 163, 74, 0.18);
+    border-color: rgba(74, 222, 128, 0.38);
+    color: #86efac;
+  }
+
+  body.tcc-dark .tcs-mobile-lan-probe.is-offline {
+    background: rgba(217, 119, 6, 0.18);
+    border-color: rgba(251, 191, 36, 0.36);
+    color: #fcd34d;
+  }
+
+  #tcsMobileLanProbeText {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
   }
 
-  .login-right-panel .tcs-mobile-lan-probe-btn {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.16) !important;
-    color: #f3f6f4 !important;
-    padding: 4px 10px !important;
-    border-radius: 8px !important;
+  .tcs-mobile-lan-probe-btn {
+    border: 1px solid var(--tcc-border);
+    background: var(--tcc-surface);
+    color: var(--tcc-text);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   .login-error-msg {
     min-height: 0 !important;
     font-size: 0.74rem !important;
-    color: #fca5a5 !important;
   }
 
   .login-error-msg:empty {
     display: none;
   }
 
+  /* Tactical Rank Picker bottom sheet (Light & Dark aware) */
   .tcs-rank-menu {
     position: fixed !important;
     left: 12px !important;
@@ -370,28 +469,17 @@ body {
     max-height: 68dvh !important;
     border-radius: 20px !important;
     z-index: 9999 !important;
-    background: #121915 !important;
-    border: 1px solid rgba(134, 239, 172, 0.25) !important;
-    color: #f3f6f4 !important;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72) !important;
-  }
-
-  .tcs-rank-menu .tcs-rank-search-wrap {
-    background: #17201b !important;
-    border-bottom-color: rgba(255, 255, 255, 0.09) !important;
-  }
-
-  .tcs-rank-menu .tcs-rank-search-input {
-    color: #f3f6f4 !important;
-  }
-
-  .tcs-rank-menu .tcs-rank-option {
-    color: #f3f6f4 !important;
+    background: var(--tcc-surface) !important;
+    border: 1px solid var(--tcc-border) !important;
+    color: var(--tcc-text) !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65) !important;
   }
 
   .tcs-rank-list {
     max-height: 52dvh !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   .tcs-rank-option {
@@ -407,9 +495,10 @@ body {
     gap: 10px !important;
   }
 
-  .login-right-panel .remember-check {
-    color: #cbd5cf !important;
+  .remember-check {
+    color: var(--tcc-text-secondary) !important;
     font-size: 0.78rem !important;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -439,7 +528,6 @@ body {
     overflow: hidden;
   }
 
-  /* Never let desktop sidebar-hidden or sidebar-compact break mobile drawer */
   .tcc-shell.sidebar-hidden .tcc-sidebar,
   .tcc-shell.sidebar-compact .tcc-sidebar {
     width: min(86vw, 336px) !important;
@@ -450,7 +538,7 @@ body {
     overflow: hidden !important;
   }
 
-  /* Slide-over LEFT Sidebar Drawer (full 100dvh height + smooth scrolling on rail & channels) */
+  /* Slide-over LEFT Sidebar Drawer */
   .tcc-sidebar {
     position: fixed !important;
     top: 0;
@@ -483,8 +571,8 @@ body {
   }
 
   .tcc-sidebar-top {
-    height: 62px !important;
-    min-height: 62px !important;
+    height: 60px !important;
+    min-height: 60px !important;
     flex-shrink: 0 !important;
   }
 
@@ -505,7 +593,7 @@ body {
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
     padding: 8px 0 calc(22px + env(safe-area-inset-bottom, 0px)) !important;
-    gap: 5px !important;
+    gap: 6px !important;
   }
 
   .tcc-rail-item {
@@ -529,6 +617,12 @@ body {
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
     padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .tcc-mini-action-btn {
+    min-height: 28px;
+    padding: 4px 9px !important;
+    border-radius: 8px !important;
   }
 
   .tcc-channel-item,
@@ -575,9 +669,9 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
     border: 1px solid var(--tcc-border);
     background: var(--tcc-surface-soft);
     color: var(--tcc-text);
@@ -595,7 +689,7 @@ body {
     padding-bottom: 24px !important;
   }
 
-  /* Shared Backdrop for Left Drawer & Right Roster */
+  /* Shared Backdrop */
   .tcs-mobile-drawer-backdrop {
     display: block;
     position: fixed;
@@ -614,7 +708,7 @@ body {
     pointer-events: auto;
   }
 
-  /* Hide bottom nav cleanly whenever either drawer is open OR virtual keyboard is active */
+  /* Hide bottom nav when drawer or keyboard is open */
   body.tcs-mobile-drawer-open .tcs-mobile-bottom-nav,
   body.tcs-mobile-roster-open .tcs-mobile-bottom-nav,
   body.tcs-keyboard-open .tcs-mobile-bottom-nav {
@@ -627,87 +721,7 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
 
-  /* Live LAN Server probe pill on mobile login */
-  .tcs-mobile-lan-probe {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 12px;
-    border-radius: 12px;
-    background: var(--tcc-surface-soft);
-    border: 1px solid var(--tcc-border);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--tcc-text-muted);
-  }
-
-  .tcs-mobile-lan-probe.is-online {
-    background: var(--tcc-accent-soft);
-    border-color: var(--tcc-accent-border);
-    color: var(--tcc-accent-text);
-  }
-
-  .tcs-mobile-lan-probe.is-offline {
-    background: var(--tcc-warn-soft);
-    border-color: rgba(217, 119, 6, 0.35);
-    color: var(--tcc-warn-text);
-  }
-
-  .tcs-mobile-lan-probe-btn {
-    border: 1px solid var(--tcc-border);
-    background: var(--tcc-surface);
-    color: var(--tcc-text);
-    border-radius: 8px;
-    padding: 4px 9px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  /* Compact phones (320px - 375px width) */
-  @media (max-width: 375px) {
-    .login-left-panel {
-      min-height: 175px;
-    }
-    .login-form-header h2 {
-      font-size: 1.12rem;
-    }
-    .tcc-user-label {
-      max-width: 112px;
-    }
-    .tcs-mnav-btn {
-      font-size: 0.62rem;
-    }
-  }
-
-  /* Landscape phones (e.g., rotated Android / iPhone) */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .login-left-panel {
-      min-height: 132px;
-    }
-    .tcc-header {
-      min-height: 44px;
-      padding-top: 4px !important;
-      padding-bottom: 4px !important;
-    }
-    .tcc-channel-card-header {
-      padding: 6px 10px !important;
-      gap: 4px;
-    }
-    .tcc-channel-card-header p {
-      display: none;
-    }
-    .tcs-mobile-bottom-nav {
-      height: calc(50px + env(safe-area-inset-bottom, 0px));
-    }
-    .tcc-workspace {
-      padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
-    }
-  }
-
-  /* ---------- WORKSPACE & HEADER ---------- */
+  /* ---------- WORKSPACE & CLEAN BALANCED TOP HEADER ---------- */
   .tcc-workspace {
     width: 100% !important;
     height: 100dvh;
@@ -721,7 +735,7 @@ body {
     padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px !important;
     min-height: 52px;
     height: auto !important;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
@@ -729,6 +743,7 @@ body {
     display: inline-flex !important;
     width: 34px;
     height: 34px;
+    border-radius: 10px;
     flex-shrink: 0;
   }
 
@@ -741,10 +756,13 @@ body {
   #headerUserAvatar {
     cursor: pointer;
     flex-shrink: 0;
+    width: 30px;
+    height: 30px;
   }
 
   .tcc-user-label {
-    font-size: 0.76rem !important;
+    font-size: 0.78rem !important;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -756,21 +774,27 @@ body {
   }
 
   .tcc-header-right {
-    gap: 5px !important;
+    gap: 6px !important;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tcs-mobile-roster-btn,
+  #chatLangToggleBtn {
+    height: 34px !important;
+    border-radius: 10px !important;
   }
 
   .tcs-mobile-roster-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 32px;
-    padding: 0 9px;
-    border-radius: 999px;
+    gap: 5px;
+    padding: 0 10px;
     border: 1px solid var(--tcc-border);
     background: var(--tcc-surface-soft);
     color: var(--tcc-text);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 800;
     cursor: pointer;
   }
@@ -784,10 +808,10 @@ body {
 
   .tcc-clock-chip {
     font-size: 0.68rem !important;
-    padding: 4px 6px !important;
+    padding: 4px 7px !important;
   }
 
-  @media (max-width: 440px) {
+  @media (max-width: 480px) {
     .tcc-clock-chip {
       display: none !important;
     }
@@ -810,10 +834,31 @@ body {
     overflow: hidden;
   }
 
+  /* CRITICAL: Disable transform animation on mobile views so position:fixed popovers (Emoji Picker) NEVER clip! */
   .tcc-view.active {
     height: 100% !important;
     min-height: 0 !important;
-    overflow: hidden;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  /* ---------- UNIFIED TOUCH BUTTON POLISH ---------- */
+  .tcc-subtle-btn,
+  .tcc-sub-primary-btn,
+  .tcc-map-style-btn,
+  .tcc-map-tool-btn,
+  .tcc-map-aff-btn,
+  .tcc-leave-ch-header-btn {
+    min-height: 34px !important;
+    padding: 5px 11px !important;
+    border-radius: 10px !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
   }
 
   /* Channel / View subheader */
@@ -842,6 +887,12 @@ body {
     gap: 6px;
     padding-bottom: 2px;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+
+  .tcc-channel-header-tools::-webkit-scrollbar {
+    display: none;
   }
 
   .tcc-channel-header-tools > * {
@@ -849,16 +900,22 @@ body {
   }
 
   .tcc-msg-search {
-    min-width: 130px;
+    min-width: 140px;
+    height: 34px !important;
+    border-radius: 10px !important;
     font-size: 14px !important;
   }
 
-  /* Scrollable content across ALL views */
-  .tcc-messages-scroll,
-  .tcc-subview-scroll {
+  /* ---------- VIEW 1: CHANNELS / CHAT (STICKY HEADER + FULL SCROLL MESSAGES + STICKY COMPOSER) ---------- */
+  #viewChannels.active {
+    overflow: hidden !important;
+  }
+
+  .tcc-messages-scroll {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
     padding: 10px 10px 12px !important;
@@ -867,7 +924,7 @@ body {
   .tcc-composer-box {
     margin: 4px 8px 6px !important;
     padding: 8px 10px !important;
-    border-radius: 15px !important;
+    border-radius: 16px !important;
     flex-shrink: 0;
   }
 
@@ -884,30 +941,113 @@ body {
     font-size: 16px !important;
   }
 
+  .tcc-composer-bottom {
+    gap: 6px;
+    padding-top: 6px;
+  }
+
   .tcc-tool-icon {
     width: 36px !important;
     height: 36px !important;
+    border-radius: 10px !important;
   }
 
   .tcc-primary-send {
-    min-height: 36px;
-    padding: 0 14px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 15px !important;
+    border-radius: 10px !important;
+    font-size: 0.78rem !important;
   }
 
-  /* Emoji/Tactical Picker mobile fit */
+  /* Emoji / Tactical Picker floating cleanly above composer (never clipped!) */
   .tcc-emoji-popover {
     position: fixed !important;
     left: 8px !important;
     right: 8px !important;
-    bottom: calc(var(--tcs-mobile-nav-h) + 112px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(var(--tcs-mobile-nav-h) + 118px + env(safe-area-inset-bottom, 0px)) !important;
     width: auto !important;
     max-width: none !important;
-    z-index: 1050 !important;
+    max-height: 44dvh !important;
+    z-index: 1500 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.35) !important;
   }
 
-  /* ---------- ORDERS & OPERATIONAL BOARD (5 NATO REPORTS) ---------- */
-  .tcc-subview-form {
+  body.tcs-keyboard-open .tcc-emoji-popover {
+    bottom: 118px !important;
+  }
+
+  .tcc-emoji-grid {
+    max-height: 210px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  /* ---------- VIEWS 2, 3, 5, 6, 7: UNIFIED FULL-VIEW SMOOTH VERTICAL SCROLL ---------- */
+  #viewOrders.active,
+  #viewFiles.active,
+  #viewLog.active,
+  #viewNetwork.active {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding-bottom: 18px !important;
+  }
+
+  #viewOrders .tcc-subview-scroll,
+  #viewFiles .tcc-subview-scroll,
+  #viewLog .tcc-subview-scroll,
+  #viewNetwork .tcc-subview-scroll {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    padding: 10px 10px 20px !important;
+  }
+
+  /* Operational Board (#viewBoard): sticky header & tabs, unified smooth scroll inside active tab pane */
+  #viewBoard.active {
+    overflow: hidden !important;
+  }
+
+  .tcc-board-tabs {
     padding: 8px 10px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    flex-shrink: 0;
+  }
+
+  .tcc-board-tab-btn {
+    min-height: 38px !important;
+    justify-content: center !important;
+    border-radius: 11px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .tcc-board-pane.active {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding-bottom: 20px !important;
+  }
+
+  .tcc-board-pane .tcc-subview-scroll {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    padding: 8px 10px 20px !important;
+  }
+
+  .tcc-subview-form {
+    padding: 10px !important;
     flex-shrink: 0;
   }
 
@@ -921,24 +1061,19 @@ body {
   .tcc-sub-select,
   .tcc-sub-textarea {
     width: 100% !important;
+    min-height: 40px;
+    border-radius: 10px !important;
     font-size: 15px !important;
   }
 
-  .tcc-board-tabs {
-    padding: 6px 10px !important;
-    flex-shrink: 0;
-  }
-
-  .tcc-board-pane.active {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
+  .tcc-sitrep-privacy-banner {
+    padding: 8px 12px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.4;
   }
 
   .tcc-report-toolbar {
-    padding: 6px 10px !important;
+    padding: 8px 10px !important;
     flex-shrink: 0;
   }
 
@@ -950,19 +1085,28 @@ body {
     gap: 6px !important;
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+
+  .tcc-report-quickbar::-webkit-scrollbar,
+  .tcc-report-filter-bar::-webkit-scrollbar {
+    display: none;
   }
 
   .tcc-report-quick-btn,
   .tcc-report-filter-bar > * {
     flex-shrink: 0 !important;
-    padding: 8px 11px !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    border-radius: 10px !important;
     font-size: 0.74rem !important;
   }
 
   /* ---------- ALL MODALS (SETTINGS, NATO REPORTS, CHANNEL, GROUP, PROFILE, DIALOG) ---------- */
   .modal,
   .exit-confirm-backdrop {
-    z-index: 2500 !important;
+    z-index: 2600 !important;
     padding: 10px !important;
     align-items: center !important;
     justify-content: center !important;
@@ -974,7 +1118,7 @@ body {
   .exit-confirm-card {
     width: 100% !important;
     max-width: calc(100vw - 20px) !important;
-    max-height: 90dvh !important;
+    max-height: 88dvh !important;
     margin: 0 !important;
     border-radius: 18px !important;
     display: flex !important;
@@ -985,6 +1129,12 @@ body {
   .modal-header {
     flex-shrink: 0 !important;
     padding: 14px 16px !important;
+  }
+
+  .modal-close {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
   }
 
   .modal-body-form,
@@ -1002,6 +1152,7 @@ body {
   .modal-body-form select,
   .modal-body-form textarea {
     font-size: 16px !important;
+    border-radius: 10px !important;
   }
 
   .settings-cards-grid {
@@ -1016,11 +1167,15 @@ body {
     gap: 6px !important;
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
   }
 
   .tcc-report-type-tab {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
+    min-height: 34px !important;
+    border-radius: 10px !important;
   }
 
   .tcc-report-meta-row,
@@ -1030,11 +1185,23 @@ body {
   }
 
   .modal-actions-row {
-    flex-wrap: wrap;
-    gap: 8px;
+    display: flex !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
   }
 
-  /* ---------- TACTICAL MAP OF CROATIA (CLEAN FULLSCREEN + COLLAPSIBLE TOOLS TRAY) ---------- */
+  .modal-actions-row button {
+    flex: 1 1 0;
+    min-height: 42px !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+  }
+
+  /* ---------- VIEW 4: TACTICAL MAP OF CROATIA (CLEAN FULLSCREEN + COLLAPSIBLE TOOLS TRAY) ---------- */
+  #viewMap.active {
+    overflow: hidden !important;
+  }
+
   .tcc-map-header {
     flex-direction: row !important;
     flex-wrap: wrap !important;
@@ -1066,13 +1233,13 @@ body {
     display: inline-flex !important;
     align-items: center;
     gap: 5px;
-    height: 32px;
-    padding: 0 11px;
-    border-radius: 999px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
     border: 1px solid var(--tcc-border);
     background: var(--tcc-surface-soft);
     color: var(--tcc-text);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
@@ -1084,7 +1251,6 @@ body {
     color: #ffffff;
   }
 
-  /* Collapsed by default so the live map occupies ~85% of the screen! */
   #viewMap:not(.tcs-map-tools-open) .tcc-map-header .tcc-channel-header-tools,
   #viewMap:not(.tcs-map-tools-open) .tcc-map-toolbar,
   #viewMap:not(.tcs-map-tools-open) .tcc-map-symbol-palette,
@@ -1092,7 +1258,6 @@ body {
     display: none !important;
   }
 
-  /* Expanded tray: crisp horizontal rows with smooth touch scroll, zero wrapping chaos */
   #viewMap.tcs-map-tools-open .tcc-map-header .tcc-channel-header-tools {
     width: 100%;
     flex-basis: 100%;
@@ -1104,12 +1269,6 @@ body {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x;
     scrollbar-width: none;
-  }
-
-  #viewMap.tcs-map-tools-open .tcc-map-header .tcc-channel-header-tools::-webkit-scrollbar,
-  .tcc-map-tool-group::-webkit-scrollbar,
-  .tcc-map-layers-bar::-webkit-scrollbar {
-    display: none;
   }
 
   .tcc-map-style-switch {
@@ -1139,12 +1298,18 @@ body {
     scrollbar-width: none;
   }
 
+  .tcc-map-tool-group::-webkit-scrollbar,
+  .tcc-map-layers-bar::-webkit-scrollbar {
+    display: none;
+  }
+
   .tcc-map-tool-group > * {
     flex-shrink: 0 !important;
   }
 
   .tcc-map-mgrs-input {
     width: 132px !important;
+    height: 34px !important;
     font-size: 14px !important;
   }
 
@@ -1152,6 +1317,7 @@ body {
     overflow-x: auto !important;
     flex-wrap: nowrap !important;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
     flex-shrink: 0;
     padding: 6px 8px !important;
   }
@@ -1173,7 +1339,6 @@ body {
     display: none !important;
   }
 
-  /* When open, place layer checkboxes cleanly across the top WITHOUT colliding with the + zoom button */
   #viewMap.tcs-map-tools-open .tcc-map-top-overlays {
     top: 8px !important;
     left: 52px !important;
@@ -1246,7 +1411,8 @@ body {
   .tcs-update-btn {
     border: none;
     border-radius: 10px;
-    padding: 8px 13px;
+    min-height: 36px;
+    padding: 7px 14px;
     background: var(--tcc-accent);
     color: #ffffff;
     font-size: 0.76rem;
@@ -1327,5 +1493,51 @@ body {
 
   .tcs-mnav-badge.is-visible {
     display: inline-flex;
+  }
+
+  /* Compact phones (320px - 375px width) */
+  @media (max-width: 375px) {
+    .tcs-logo-box {
+      width: 56px !important;
+      height: 56px !important;
+    }
+    .tcs-title {
+      font-size: 1.15rem !important;
+    }
+    .tcc-user-label {
+      max-width: 112px;
+    }
+    .tcs-mnav-btn {
+      font-size: 0.62rem;
+    }
+  }
+
+  /* Landscape phones */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .tcs-logo-box {
+      width: 44px !important;
+      height: 44px !important;
+    }
+    .tcs-title {
+      font-size: 1rem !important;
+    }
+    .tcc-header {
+      min-height: 44px;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+    .tcc-channel-card-header {
+      padding: 6px 10px !important;
+      gap: 4px;
+    }
+    .tcc-channel-card-header p {
+      display: none;
+    }
+    .tcs-mobile-bottom-nav {
+      height: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
+    .tcc-workspace {
+      padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
   }
 }

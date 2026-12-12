@@ -79,26 +79,32 @@
 
   function initLoginTopbarPlacement() {
     const leftContent = document.querySelector(".login-left-content");
-    const brandHeader = leftContent?.querySelector(".tcs-brand-header");
+    const leftFooter = leftContent?.querySelector(".login-left-footer");
+    const lanPill = leftFooter?.querySelector(".lan-security-pill");
     const toolbar = document.querySelector(".login-right-panel .card-window-toolbar");
-    if (!leftContent || !brandHeader || !toolbar) return;
+    if (!leftContent || !toolbar) return;
 
     const placeToolbar = () => {
       if (isMobileViewport()) {
-        let topRow = leftContent.querySelector(".tcs-mobile-login-toprow");
-        if (!topRow) {
-          topRow = document.createElement("div");
-          topRow.className = "tcs-mobile-login-toprow";
-          leftContent.insertBefore(topRow, brandHeader);
-          topRow.appendChild(brandHeader);
+        let utilBar = leftContent.querySelector(".tcs-mobile-login-utilbar");
+        if (!utilBar) {
+          utilBar = document.createElement("div");
+          utilBar.className = "tcs-mobile-login-utilbar";
+          leftContent.insertBefore(utilBar, leftContent.firstChild);
         }
-        if (toolbar.parentNode !== topRow) {
-          topRow.appendChild(toolbar);
+        if (lanPill && lanPill.parentNode !== utilBar) {
+          utilBar.appendChild(lanPill);
+        }
+        if (toolbar.parentNode !== utilBar) {
+          utilBar.appendChild(toolbar);
         }
       } else {
         const rightPanel = document.querySelector(".login-right-panel");
         if (rightPanel && toolbar.parentNode !== rightPanel) {
           rightPanel.insertBefore(toolbar, rightPanel.firstChild);
+        }
+        if (leftFooter && lanPill && lanPill.parentNode !== leftFooter) {
+          leftFooter.insertBefore(lanPill, leftFooter.firstChild);
         }
       }
     };

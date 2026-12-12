@@ -1,4 +1,4 @@
-const CACHE_NAME = "tcs-mobile-v2.39b";
+const CACHE_NAME = "tcs-mobile-v2.39c";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
