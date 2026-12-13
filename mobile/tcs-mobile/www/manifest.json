@@ -1,6 +1,6 @@
 {
-  "name": "Tactical Chat System (TCS Mobile)",
-  "short_name": "TCS Mobile",
+  "name": "Tactical Chat System (TCS)",
+  "short_name": "TCS",
   "description": "Zatvoreni LAN taktički komunikacijski sustav, NATO 9-Line izvješća i taktička karta RH (MGRS).",
   "start_url": "/",
   "scope": "/",

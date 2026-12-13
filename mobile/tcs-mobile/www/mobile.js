@@ -121,7 +121,11 @@
     bar.id = "tcsMobileLanProbe";
     bar.className = "tcs-mobile-lan-probe";
     bar.innerHTML =
-      '<span id="tcsMobileLanProbeText">Provjeravam vezu s TCS poslužiteljem...</span><button type="button" id="tcsMobileLanProbeBtn" class="tcs-mobile-lan-probe-btn">↻ Provjeri</button>';
+      '<span id="tcsMobileLanProbeText">Tražim TCS poslužitelj na Wi-Fi mreži...</span>' +
+      '<div class="tcs-mobile-lan-probe-actions">' +
+      '<button type="button" id="tcsMobileScanWifiBtn" class="tcs-mobile-lan-probe-btn is-scan" title="Automatski pronađi TCS poslužitelj na Wi-Fi mreži">🔍 Traži</button>' +
+      '<button type="button" id="tcsMobileLanProbeBtn" class="tcs-mobile-lan-probe-btn" title="Provjeri vezu">↻</button>' +
+      "</div>";
 
     const anchor = serverInput.closest(".pill-field-group");
     if (anchor && anchor.parentNode) {
@@ -130,6 +134,7 @@
 
     const txt = document.getElementById("tcsMobileLanProbeText");
     const btn = document.getElementById("tcsMobileLanProbeBtn");
+    const scanBtn = document.getElementById("tcsMobileScanWifiBtn");
 
     function buildTarget(raw) {
       const cleaned = String(raw || "").trim().replace(/\/+$/, "");
@@ -139,40 +144,94 @@
       return /:\d+$/.test(cleaned) ? `${proto}//${cleaned}` : `${proto}//${cleaned}:3000`;
     }
 
-    async function runProbe() {
+    function applyDiscoveredServer(info) {
+      if (!info || !info.found || !info.ip) {
+        bar.className = "tcs-mobile-lan-probe is-offline";
+        const subHint = info && info.subnet ? ` (${info.subnet})` : "";
+        if (txt) txt.textContent = `○ Poslužitelj nije pronađen na Wi-Fi${subHint}`;
+        return;
+      }
+      const hostPort = `${info.ip}:${info.port || 3000}`;
+      const fullUrl = `${info.protocol || "https"}://${hostPort}`;
+      serverInput.value = hostPort;
+      try {
+        localStorage.setItem("tcsMobileLastServerUrl", fullUrl);
+      } catch (_) {}
+      bar.className = "tcs-mobile-lan-probe is-online";
+      const hName = info.hostname ? `${info.hostname} • ` : "";
+      const onlineStr = typeof info.onlineCount === "number" ? ` • ${info.onlineCount} online` : "";
+      if (txt) txt.textContent = `● ${hName}${hostPort}${onlineStr}`;
+      showToast(`Pronađen TCS poslužitelj: ${hostPort}`);
+    }
+
+    window.__tcsOnServerDiscovered = applyDiscoveredServer;
+
+    function triggerWifiDiscovery() {
+      if (window.TcsNetwork && typeof window.TcsNetwork.discoverServer === "function") {
+        bar.className = "tcs-mobile-lan-probe";
+        if (txt) txt.textContent = "🔍 Skeniram Wi-Fi mrežu za TCS poslužitelj...";
+        const curVal = (serverInput.value || "").trim();
+        try {
+          window.TcsNetwork.discoverServer(curVal, 3000);
+        } catch (_) {
+          runProbe(false);
+        }
+        return;
+      }
+      // Web/PWA fallback: fetch server LAN IP from /mobile-status or probe current origin
+      runProbe(false);
+    }
+
+    async function runProbe(autoDiscoverOnFail) {
       const url = buildTarget(serverInput.value);
       if (!url) {
+        if (autoDiscoverOnFail && window.TcsNetwork && typeof window.TcsNetwork.discoverServer === "function") {
+          triggerWifiDiscovery();
+          return;
+        }
         bar.className = "tcs-mobile-lan-probe is-offline";
-        if (txt) txt.textContent = "○ Unesite IP adresu TCS poslužitelja (npr. 192.168.x.x:3000)";
+        if (txt) txt.textContent = "○ Spoji se na Wi-Fi i klikni 🔍 Traži";
         return;
       }
       if (txt) txt.textContent = "Provjeravam vezu...";
       const t0 = performance.now();
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const tid = setTimeout(() => { try { ctrl?.abort(); } catch (_) {} }, 2500);
+      const tid = setTimeout(() => { try { ctrl?.abort(); } catch (_) {} }, 2200);
       try {
         const r = await fetch(`${url}/api/health`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
         clearTimeout(tid);
         if (!r.ok) throw new Error("HTTP " + r.status);
         const data = await r.json();
         const ms = Math.max(1, Math.round(performance.now() - t0));
+        // If native APK connected to a LAN server that reports its own lanIp/port, remember it
+        if (window.__TCS_IS_NATIVE_MOBILE) {
+          try { localStorage.setItem("tcsMobileLastServerUrl", url); } catch (_) {}
+        }
         const onlineCnt = typeof data?.onlineCount === "number" ? ` • ${data.onlineCount} online` : "";
+        const hostLbl = data?.hostname ? `${data.hostname} • ` : "";
         bar.className = "tcs-mobile-lan-probe is-online";
-        if (txt) txt.textContent = `● ${data?.tls ? "LAN TLS" : "LAN"} • ${ms} ms${onlineCnt}`;
+        if (txt) txt.textContent = `● ${hostLbl}${data?.tls ? "TLS" : "LAN"} • ${ms} ms${onlineCnt}`;
       } catch (_) {
         clearTimeout(tid);
+        if (autoDiscoverOnFail && window.TcsNetwork && typeof window.TcsNetwork.discoverServer === "function") {
+          triggerWifiDiscovery();
+          return;
+        }
         bar.className = "tcs-mobile-lan-probe is-offline";
-        if (txt) txt.textContent = "○ Poslužitelj nedostupan — provjeri Wi-Fi i IP";
+        if (txt) txt.textContent = "○ Poslužitelj nedostupan — klikni 🔍 Traži";
       }
     }
 
-    btn?.addEventListener("click", runProbe);
+    btn?.addEventListener("click", () => runProbe(false));
+    scanBtn?.addEventListener("click", triggerWifiDiscovery);
+    window.__tcsRescanWifiServer = () => runProbe(true);
+
     let deb = null;
     serverInput.addEventListener("input", () => {
       clearTimeout(deb);
-      deb = setTimeout(runProbe, 450);
+      deb = setTimeout(() => runProbe(false), 450);
     });
-    setTimeout(runProbe, 350);
+    setTimeout(() => runProbe(true), 300);
   }
 
   function initWakeAndHaptics() {
@@ -182,7 +241,10 @@
       }
     });
     window.addEventListener("online", () => {
-      showToast("Wi-Fi veza obnovljena");
+      showToast("Wi-Fi veza obnovljena — provjeravam poslužitelj...");
+      if (document.body.classList.contains("tcs-login-active") && typeof window.__tcsRescanWifiServer === "function") {
+        setTimeout(() => window.__tcsRescanWifiServer(), 500);
+      }
     });
     window.addEventListener("offline", () => {
       showToast("Wi-Fi veza prekinuta — čekam ponovno spajanje...");
@@ -329,13 +391,24 @@
       });
     }
 
-    // Edge swipe gestures: left-edge swipe right -> sidebar; right-edge swipe left -> roster
+    // Edge swipe gestures: ignore horizontal scrolls inside map, toolbars, and quickbars
     let sx = 0;
     let sy = 0;
+    let swipeIgnored = false;
     document.addEventListener(
       "touchstart",
       (e) => {
+        swipeIgnored = false;
         if (!isMobileViewport() || document.body.classList.contains("tcs-login-active")) return;
+        if (
+          e.target &&
+          e.target.closest(
+            "#tacticalMapContainer, .tcc-map-toolbar, .tcc-map-header, .tcc-map-symbol-palette, .tcc-map-layers-bar, .tcc-channel-header-tools, .tcc-report-quickbar, .tcc-report-filter-bar, .tcc-report-type-switcher"
+          )
+        ) {
+          swipeIgnored = true;
+          return;
+        }
         const t = e.touches[0];
         if (!t) return;
         sx = t.clientX;
@@ -346,7 +419,7 @@
     document.addEventListener(
       "touchend",
       (e) => {
-        if (!isMobileViewport() || document.body.classList.contains("tcs-login-active")) return;
+        if (swipeIgnored || !isMobileViewport() || document.body.classList.contains("tcs-login-active")) return;
         const t = e.changedTouches[0];
         if (!t) return;
         const dx = t.clientX - sx;

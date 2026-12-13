@@ -9,8 +9,10 @@ import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.DhcpInfo;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -26,7 +28,35 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.Socket;
+import java.net.URL;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
@@ -34,6 +64,7 @@ public class MainActivity extends BridgeActivity {
     private long activeDownloadId = -1L;
     private File pendingApkFile = null;
     private BroadcastReceiver downloadReceiver = null;
+    private final AtomicBoolean discoveryRunning = new AtomicBoolean(false);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,8 +86,9 @@ public class MainActivity extends BridgeActivity {
             settings.setDatabaseEnabled(true);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
-            // Expose native 1-tap In-App Updater to mobile.js as window.TcsUpdater
+            // Expose native 1-tap In-App Updater and Wi-Fi LAN Auto-Discovery bridges
             webView.addJavascriptInterface(new TcsUpdaterBridge(), "TcsUpdater");
+            webView.addJavascriptInterface(new TcsNetworkBridge(), "TcsNetwork");
 
             webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
                 @Override
@@ -105,6 +137,253 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // ==================== NATIVE WI-FI LAN SERVER AUTO-DISCOVERY ====================
+
+    private class TcsNetworkBridge {
+        @JavascriptInterface
+        public String getDeviceLanIp() {
+            String ip = detectLocalWifiIpv4();
+            return ip != null ? ip : "";
+        }
+
+        @JavascriptInterface
+        public void discoverServer(final String preferredHost, final int port) {
+            final int scanPort = (port > 0 && port < 65536) ? port : 3000;
+            if (!discoveryRunning.compareAndSet(false, true)) {
+                return;
+            }
+            new Thread(() -> {
+                try {
+                    JSONObject result = runLanDiscovery(preferredHost, scanPort);
+                    dispatchDiscoveryResult(result);
+                } catch (Exception e) {
+                    try {
+                        JSONObject err = new JSONObject();
+                        err.put("found", false);
+                        err.put("error", e.getMessage());
+                        dispatchDiscoveryResult(err);
+                    } catch (Exception ignored) {}
+                } finally {
+                    discoveryRunning.set(false);
+                }
+            }, "tcs-lan-discovery").start();
+        }
+    }
+
+    private void dispatchDiscoveryResult(final JSONObject payload) {
+        if (this.bridge == null || this.bridge.getWebView() == null) return;
+        final String jsArg = JSONObject.quote(payload != null ? payload.toString() : "{\"found\":false}");
+        runOnUiThread(() -> {
+            try {
+                if (this.bridge != null && this.bridge.getWebView() != null) {
+                    this.bridge.getWebView().evaluateJavascript(
+                            "window.__tcsOnServerDiscovered && window.__tcsOnServerDiscovered(JSON.parse(" + jsArg + "));",
+                            null
+                    );
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private JSONObject runLanDiscovery(String preferredHost, int port) throws Exception {
+        String localIp = detectLocalWifiIpv4();
+        String gatewayIp = detectWifiGatewayIpv4();
+
+        Set<String> candidates = new LinkedHashSet<>();
+
+        // 1) Preferred / last saved host first
+        if (preferredHost != null && !preferredHost.trim().isEmpty()) {
+            String clean = preferredHost.trim()
+                    .replaceFirst("^https?://", "")
+                    .replaceAll("/.*$", "")
+                    .replaceAll(":\\d+$", "")
+                    .trim();
+            if (isPrivateLanHost(clean)) {
+                candidates.add(clean);
+            }
+        }
+
+        // 2) Active Wi-Fi gateway (instant match for Windows Mobile Hotspot 192.168.137.1 or router)
+        if (gatewayIp != null && isPrivateLanHost(gatewayIp)) {
+            candidates.add(gatewayIp);
+        }
+
+        // 3) Current active Wi-Fi /24 subnet sweep (e.g. 192.168.100.1..254)
+        String subnetPrefix = extractSubnetPrefix(localIp);
+        if (subnetPrefix == null) {
+            subnetPrefix = extractSubnetPrefix(gatewayIp);
+        }
+        if (subnetPrefix != null) {
+            for (int i = 1; i <= 254; i++) {
+                String ip = subnetPrefix + i;
+                if (!ip.equals(localIp)) {
+                    candidates.add(ip);
+                }
+            }
+        }
+
+        // Fallback common hotspot IP if subnet wasn't detected
+        candidates.add("192.168.137.1");
+
+        final AtomicReference<JSONObject> foundRef = new AtomicReference<>(null);
+        ExecutorService pool = Executors.newFixedThreadPool(28);
+        List<Future<?>> futures = new ArrayList<>();
+
+        for (final String ip : candidates) {
+            futures.add(pool.submit(() -> {
+                if (foundRef.get() != null) return;
+                if (!isTcpPortOpen(ip, port, 240)) return;
+                if (foundRef.get() != null) return;
+                JSONObject health = probeTcsHealth(ip, port);
+                if (health != null) {
+                    foundRef.compareAndSet(null, health);
+                }
+            }));
+        }
+
+        pool.shutdown();
+        try {
+            pool.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        } finally {
+            pool.shutdownNow();
+        }
+
+        JSONObject found = foundRef.get();
+        if (found != null) {
+            found.put("found", true);
+            found.put("deviceIp", localIp != null ? localIp : "");
+            return found;
+        }
+
+        JSONObject notFound = new JSONObject();
+        notFound.put("found", false);
+        notFound.put("deviceIp", localIp != null ? localIp : "");
+        notFound.put("subnet", subnetPrefix != null ? (subnetPrefix + "0/24") : "");
+        return notFound;
+    }
+
+    private boolean isTcpPortOpen(String ip, int port, int timeoutMs) {
+        try (Socket sock = new Socket()) {
+            sock.connect(new InetSocketAddress(ip, port), timeoutMs);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private JSONObject probeTcsHealth(String ip, int port) {
+        if (!isPrivateLanHost(ip)) return null;
+        String[] schemes = new String[]{"https", "http"};
+        for (String scheme : schemes) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(scheme + "://" + ip + ":" + port + "/api/health");
+                conn = (HttpURLConnection) url.openConnection();
+                if (conn instanceof HttpsURLConnection) {
+                    HttpsURLConnection httpsConn = (HttpsURLConnection) conn;
+                    SSLContext sc = SSLContext.getInstance("TLS");
+                    sc.init(null, new TrustManager[]{new X509TrustManager() {
+                        @Override public void checkClientTrusted(X509Certificate[] c, String a) {}
+                        @Override public void checkServerTrusted(X509Certificate[] c, String a) {}
+                        @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                    }}, new SecureRandom());
+                    httpsConn.setSSLSocketFactory(sc.getSocketFactory());
+                    httpsConn.setHostnameVerifier((hostname, session) -> isPrivateLanHost(hostname));
+                }
+                conn.setConnectTimeout(700);
+                conn.setReadTimeout(900);
+                conn.setRequestMethod("GET");
+                if (conn.getResponseCode() != 200) continue;
+
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                }
+                JSONObject data = new JSONObject(sb.toString());
+                if (data.optBoolean("ok", false)) {
+                    JSONObject out = new JSONObject();
+                    // Use the actual reachable IP that answered on the current Wi-Fi network
+                    out.put("ip", ip);
+                    out.put("reportedLanIp", data.optString("lanIp", ip));
+                    out.put("port", data.optInt("port", port));
+                    out.put("protocol", data.optBoolean("tls", "https".equals(scheme)) ? "https" : "http");
+                    out.put("tls", data.optBoolean("tls", "https".equals(scheme)));
+                    out.put("hostname", data.optString("hostname", "TCS Server"));
+                    out.put("onlineCount", data.optInt("onlineCount", 0));
+                    out.put("url", out.getString("protocol") + "://" + ip + ":" + out.getInt("port"));
+                    return out;
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        return null;
+    }
+
+    private String detectLocalWifiIpv4() {
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm != null) {
+                DhcpInfo dhcp = wm.getDhcpInfo();
+                if (dhcp != null && dhcp.ipAddress != 0) {
+                    String ip = intToIpv4(dhcp.ipAddress);
+                    if (isPrivateLanHost(ip)) return ip;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        try {
+            Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
+            if (ifaces != null) {
+                for (NetworkInterface nif : Collections.list(ifaces)) {
+                    if (!nif.isUp() || nif.isLoopback()) continue;
+                    String n = nif.getName() != null ? nif.getName().toLowerCase() : "";
+                    if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("tun")) continue;
+                    for (InetAddress addr : Collections.list(nif.getInetAddresses())) {
+                        if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                            String ip = addr.getHostAddress();
+                            if (isPrivateLanHost(ip)) return ip;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private String detectWifiGatewayIpv4() {
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm != null) {
+                DhcpInfo dhcp = wm.getDhcpInfo();
+                if (dhcp != null && dhcp.gateway != 0) {
+                    String gw = intToIpv4(dhcp.gateway);
+                    if (isPrivateLanHost(gw)) return gw;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static String intToIpv4(int ipInt) {
+        return (ipInt & 0xFF) + "."
+                + ((ipInt >> 8) & 0xFF) + "."
+                + ((ipInt >> 16) & 0xFF) + "."
+                + ((ipInt >> 24) & 0xFF);
+    }
+
+    private static String extractSubnetPrefix(String ip) {
+        if (ip == null) return null;
+        int lastDot = ip.lastIndexOf('.');
+        return lastDot > 0 ? ip.substring(0, lastDot + 1) : null;
+    }
+
+    // ==================== NATIVE 1-TAP IN-APP UPDATER ====================
+
     private class TcsUpdaterBridge {
         @JavascriptInterface
         public String getVersionName() {
@@ -138,9 +417,8 @@ public class MainActivity extends BridgeActivity {
     private void startApkDownload(String apkUrl, String versionLabel) {
         if (apkUrl == null || apkUrl.trim().isEmpty()) return;
 
-        // Ensure Android 8+ allows this app to launch the system package installer
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(this, "Dopusti instalaciju ažuriranja za TCS Mobile, pa pokušaj ponovno.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Dopusti instalaciju ažuriranja za Tactical Chat System, pa pokušaj ponovno.", Toast.LENGTH_LONG).show();
             try {
                 Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
                 startActivity(permIntent);
@@ -181,14 +459,14 @@ public class MainActivity extends BridgeActivity {
             }
 
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(apkUrl));
-            req.setTitle("TCS Mobile v" + versionLabel);
+            req.setTitle("Tactical Chat System v" + versionLabel);
             req.setDescription("Preuzimanje ažuriranja...");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             req.setMimeType("application/vnd.android.package-archive");
             req.setDestinationUri(Uri.fromFile(targetFile));
 
             activeDownloadId = dm.enqueue(req);
-            Toast.makeText(this, "Preuzimanje TCS Mobile v" + versionLabel + " pokrenuto...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Preuzimanje TCS v" + versionLabel + " pokrenuto...", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));

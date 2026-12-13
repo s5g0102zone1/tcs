@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const MOBILE_SERVER_KEY = "tcsMobileLastServerUrl";
     const DEFAULT_WEB_ORIGIN = (!IS_NATIVE_MOBILE && typeof window !== "undefined" && /^https?:$/i.test(window.location.protocol))
         ? window.location.origin
-        : "https://192.168.100.24:3000";
+        : "";
 
     function normalizeServerUrl(raw) {
         const cleaned = String(raw || "").trim().replace(/\/+$/, "");

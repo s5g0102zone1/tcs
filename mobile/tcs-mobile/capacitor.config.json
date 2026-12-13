@@ -1,6 +1,6 @@
 {
   "appId": "hr.tcs.mobile",
-  "appName": "TCS Mobile",
+  "appName": "Tactical Chat System (TCS)",
   "webDir": "www",
   "server": {
     "androidScheme": "https",

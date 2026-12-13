@@ -437,16 +437,29 @@ body {
     min-width: 0;
   }
 
+  .tcs-mobile-lan-probe-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
   .tcs-mobile-lan-probe-btn {
     border: 1px solid var(--tcc-border);
     background: var(--tcc-surface);
     color: var(--tcc-text);
     border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 0.7rem;
+    padding: 4px 9px;
+    font-size: 0.69rem;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
+  }
+
+  .tcs-mobile-lan-probe-btn.is-scan {
+    background: var(--tcc-accent-soft);
+    border-color: var(--tcc-accent-border);
+    color: var(--tcc-accent-text);
   }
 
   .login-error-msg {
@@ -1258,17 +1271,27 @@ body {
     display: none !important;
   }
 
+  #viewMap.tcs-map-tools-open .tcc-map-header {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
   #viewMap.tcs-map-tools-open .tcc-map-header .tcc-channel-header-tools {
-    width: 100%;
-    flex-basis: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 0 100% !important;
     display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     gap: 6px !important;
-    padding: 4px 0 2px !important;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x;
-    scrollbar-width: none;
+    padding: 4px 2px 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x !important;
+    scrollbar-width: thin;
   }
 
   .tcc-map-style-switch {
@@ -1278,32 +1301,66 @@ body {
   }
 
   .tcc-map-toolbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    max-height: 44dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
     padding: 6px 8px !important;
     gap: 6px !important;
+    display: flex !important;
     flex-direction: column !important;
+    flex-wrap: nowrap !important;
     align-items: stretch !important;
-    flex-shrink: 0;
+    flex-shrink: 0 !important;
     background: var(--tcc-surface);
     border-bottom: 1px solid var(--tcc-border);
+    box-sizing: border-box !important;
   }
 
   .tcc-map-tool-group {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
-    gap: 5px !important;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x;
-    scrollbar-width: none;
+    overflow-y: hidden !important;
+    gap: 6px !important;
+    padding: 2px 2px 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x !important;
+    flex-shrink: 0 !important;
+    scrollbar-width: thin;
   }
 
+  .tcc-map-header .tcc-channel-header-tools::-webkit-scrollbar,
   .tcc-map-tool-group::-webkit-scrollbar,
+  .tcc-map-symbol-palette::-webkit-scrollbar,
   .tcc-map-layers-bar::-webkit-scrollbar {
-    display: none;
+    height: 4px;
   }
 
-  .tcc-map-tool-group > * {
+  .tcc-map-header .tcc-channel-header-tools::-webkit-scrollbar-thumb,
+  .tcc-map-tool-group::-webkit-scrollbar-thumb,
+  .tcc-map-symbol-palette::-webkit-scrollbar-thumb,
+  .tcc-map-layers-bar::-webkit-scrollbar-thumb {
+    background: rgba(34, 197, 94, 0.35);
+    border-radius: 999px;
+  }
+
+  .tcc-map-tool-group > *,
+  .tcc-map-symbol-palette > *,
+  .tcc-map-sym-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .tcc-map-mgrs-form {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
     flex-shrink: 0 !important;
   }
 
@@ -1314,12 +1371,19 @@ body {
   }
 
   .tcc-map-symbol-palette {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     flex-wrap: nowrap !important;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x;
-    flex-shrink: 0;
-    padding: 6px 8px !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x !important;
+    flex-shrink: 0 !important;
+    padding: 6px 8px 8px !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin;
   }
 
   .tcc-map-workspace {

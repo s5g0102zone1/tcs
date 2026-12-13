@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">TCS Mobile</string>
-    <string name="title_activity_main">TCS Mobile</string>
+    <string name="app_name">Tactical Chat System (TCS)</string>
+    <string name="title_activity_main">Tactical Chat System (TCS)</string>
     <string name="package_name">hr.tcs.mobile</string>
     <string name="custom_url_scheme">hr.tcs.mobile</string>
 </resources>
