@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.39.0",
+  "version": "2.40.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "author": "Tactical Chat System",
   "main": "main.js",
@@ -11,8 +11,10 @@
     "test:e2e": "node scripts/test-fresh-install-e2e.js",
     "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
     "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode server",
-    "build": "electron-builder --win nsis --x64",
-    "build:all": "npm run prepare:sidebar && electron-builder --win nsis --x64 --ia32",
+    "build": "npm run build:x64 && npm run build:x32",
+    "build:x64": "electron-builder --win nsis --x64 -c.win.artifactName=TCS-Server-Setup-${version}-x64.${ext}",
+    "build:x32": "electron-builder --win nsis --ia32 -c.win.artifactName=TCS-Server-Setup-${version}-x32.${ext}",
+    "build:all": "npm run prepare:sidebar && npm run build:x64 && npm run build:x32",
     "build:linux": "electron-builder --linux tar.gz --x64",
     "build:linux:all": "electron-builder --linux AppImage deb rpm tar.gz --x64",
     "build:rpm": "electron-builder --linux rpm"
@@ -57,7 +59,7 @@
       ],
       "icon": "build/icon.ico",
       "requestedExecutionLevel": "requireAdministrator",
-      "artifactName": "TCS-Server-Setup-${version}.${ext}",
+      "artifactName": "TCS-Server-Setup-${version}-${arch}.${ext}",
       "files": [
         "main.js",
         "preload.js",

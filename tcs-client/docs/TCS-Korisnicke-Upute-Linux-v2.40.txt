@@ -1,13 +1,13 @@
 ================================================================================
-TACTICAL CHAT SYSTEM (TCS) v2.39 — KORISNIČKE UPUTE ZA LINUX BUILD
+TACTICAL CHAT SYSTEM (TCS) v2.40 — KORISNIČKE UPUTE ZA LINUX BUILD
 (Desktop GUI + Headless systemd + Samba AD DC + OpenLDAP)
 ================================================================================
-Verzija dokumenta: 2.39.0
+Verzija dokumenta: 2.40.0
 Platforma:         Linux 64-bit (x64, glibc >= 2.28)
 Distribucije:      Rocky Linux 8/9, RHEL, AlmaLinux, Fedora, Ubuntu, Debian, Mint
 Autentikacija:     Lokalna prijava | Samba AD DC / Windows AD | OpenLDAP / POSIX
-Paketi:            TCS-Server-Linux-2.39.0-x64.tar.gz (.rpm / .deb / .AppImage)
-                   TCS-Klijent-Linux-2.39.0-x64.tar.gz (.rpm / .deb / .AppImage)
+Paketi:            TCS-Server-Linux-2.40.0-x64.tar.gz (.rpm / .deb / .AppImage)
+                   TCS-Klijent-Linux-2.40.0-x64.tar.gz (.rpm / .deb / .AppImage)
 ================================================================================
 
 SADRŽAJ
@@ -25,7 +25,7 @@ SADRŽAJ
 1. PREGLED SUSTAVA, LINUX PAKETI I SISTEMSKI ZAHTJEVI
 ================================================================================
 
-Linux izdanje TCS v2.39 donosi kompletnu grafičku (Desktop) i poslužiteljsku
+Linux izdanje TCS v2.40 donosi kompletnu grafičku (Desktop) i poslužiteljsku
 (Headless systemd) podršku za zatvorene LAN mreže sa 100% lokalno ugrađenim
 fontovima (Inter i Plus Jakarta Sans — nula vanjskih internet zahtjeva),
 automatskom HTTPS / WSS (TLS) enkripcijom i nativnom podrškom za:
@@ -35,8 +35,8 @@ automatskom HTTPS / WSS (TLS) enkripcijom i nativnom podrškom za:
 
 Dostupni Linux formati:
   1) Prijenosni .tar.gz (radi na SVIM distribucijama — Rocky, Ubuntu, Debian, Fedora):
-       - TCS-Server-Linux-2.39.0-x64.tar.gz
-       - TCS-Klijent-Linux-2.39.0-x64.tar.gz
+       - TCS-Server-Linux-2.40.0-x64.tar.gz
+       - TCS-Klijent-Linux-2.40.0-x64.tar.gz
   2) Nativni paketi (.rpm za Rocky/RHEL/Fedora, .deb za Ubuntu/Debian, .AppImage):
        - Automatski putem GitHub Actions (.github/workflows/build-linux.yml) ili
          lokalno naredbom npm run build:linux:all.
@@ -64,9 +64,9 @@ Sistemski zahtjevi:
 ================================================================================
 
 Opcija A — Instalacija iz .tar.gz (preporučeno za Rocky, Ubuntu, Debian, Fedora):
-  1. Prebacite TCS-Server-Linux-2.39.0-x64.tar.gz i scripts/linux/install-tcs-server.sh.
+  1. Prebacite TCS-Server-Linux-2.40.0-x64.tar.gz i scripts/linux/install-tcs-server.sh.
   2. Pokrenite instalaciju s root ovlastima:
-       sudo bash install-tcs-server.sh TCS-Server-Linux-2.39.0-x64.tar.gz
+       sudo bash install-tcs-server.sh TCS-Server-Linux-2.40.0-x64.tar.gz
   3. Skripta automatski:
        - raspakirava aplikaciju i ove upute (.txt / .pdf) u /opt/tcs-server,
        - kreira /etc/tcs-server/login.env (chmod 600) i /var/lib/tcs-server,
@@ -83,9 +83,9 @@ Opcija A — Instalacija iz .tar.gz (preporučeno za Rocky, Ubuntu, Debian, Fedo
          TLS SHA-256 otisak, brojač backupova te gumb Odspoji (Kick) po operateru.
 
 Opcija B — Instalacija nativnog .rpm / .deb / .AppImage paketa:
-  - Rocky / RHEL / AlmaLinux / Fedora: sudo dnf install -y ./TCS-Server-Linux-2.39.0-x64.rpm
-  - Ubuntu / Debian / Mint:            sudo apt install -y ./TCS-Server-Linux-2.39.0-x64.deb
-  - AppImage:                          chmod +x TCS-Server-Linux-2.39.0-x64.AppImage && ./TCS-Server-Linux-2.39.0-x64.AppImage --no-sandbox
+  - Rocky / RHEL / AlmaLinux / Fedora: sudo dnf install -y ./TCS-Server-Linux-2.40.0-x64.rpm
+  - Ubuntu / Debian / Mint:            sudo apt install -y ./TCS-Server-Linux-2.40.0-x64.deb
+  - AppImage:                          chmod +x TCS-Server-Linux-2.40.0-x64.AppImage && ./TCS-Server-Linux-2.40.0-x64.AppImage --no-sandbox
 
 Lokacije podataka (Desktop Linux poslužitelj):
   - Podaci, baza, backupi, TLS certifikati, logovi i karte:
@@ -167,10 +167,10 @@ Za Linux servere bez monitora/GUI-a (npr. Rocky Linux Minimal Server preko SSH-a
 ================================================================================
 
   Opcija A (.tar.gz — sve distribucije):
-    sudo bash install-tcs-client.sh TCS-Klijent-Linux-2.39.0-x64.tar.gz
+    sudo bash install-tcs-client.sh TCS-Klijent-Linux-2.40.0-x64.tar.gz
   Opcija B (.rpm / .deb):
-    sudo dnf install -y ./TCS-Klijent-Linux-2.39.0-x64.rpm
-    sudo apt install -y ./TCS-Klijent-Linux-2.39.0-x64.deb
+    sudo dnf install -y ./TCS-Klijent-Linux-2.40.0-x64.rpm
+    sudo apt install -y ./TCS-Klijent-Linux-2.40.0-x64.deb
 
 Prijava:
   1. Pokrenite tcs-client (ili iz izbornika aplikacija).
