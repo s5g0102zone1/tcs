@@ -1,0 +1,222 @@
+================================================================================
+TACTICAL CHAT SYSTEM (TCS) v2.39 — KORISNIČKE UPUTE ZA MOBILNE UREĐAJE
+Android APK (Tactical Chat System (TCS)) & iOS (iPhone / iPad PWA)
+================================================================================
+
+SADRŽAJ:
+  1. Pregled i namjena mobilne verzije (v2.39)
+  2. Mrežna topologija: Kako spojiti mobitele s računalima u zatvorenom LAN-u
+  3. Instalacija na Android uređaje (TCS-Mobile-v2.39.apk)
+  4. Korištenje na iPhone / iPad (iOS) uređajima (Safari Standalone PWA)
+  5. Prijava, automatsko Wi-Fi pronalaženje poslužitelja i izbor čina
+  6. Navigacija, kanali, privatni razgovori (DM) i korisnici u mreži
+  7. Chat, zapovijedi (ACK), smajlići / taktički picker i privici (do 50 MB)
+  8. Operativna ploča i 5 NATO taktičkih izvješća
+  9. Taktička karta RH, sklopivi alati (🛠 Alati) i GPS -> MGRS lokator
+ 10. Ažuriranje iz same aplikacije (1-Tap In-App Update)
+ 11. Sigurnost i zaštita u mobilnoj verziji
+ 12. Rješavanje najčešćih problema (Troubleshooting)
+
+--------------------------------------------------------------------------------
+1. PREGLED I NAMJENA MOBILNE VERZIJE (v2.39)
+--------------------------------------------------------------------------------
+Tactical Chat System (TCS) Mobile v2.39 je potpuno odvojena mobilna aplikacija
+usklađena s verzijom desktop sustava (TCS Server v2.39 i TCS Klijent v2.39).
+
+- Svi Android mobiteli, iOS uređaji i Windows/Linux računala spajaju se na ISTI
+  TCS Poslužitelj i dijele iste kanale, privatne poruke (DM), zapovijedi (ACK),
+  svih 5 NATO izvješća (SITREP, MEDEVAC 9-Line, UXO ID, SALUTE, LOGREQ) i
+  Taktičku kartu Republike Hrvatske u stvarnom vremenu.
+- Mobilna verzija koristi isključivo lokalnu LAN autentifikaciju (Samba AD /
+  OpenLDAP opcija prisutna je samo u Linux desktop buildu).
+- Radi 100% u zatvorenoj lokalnoj mreži — bez oblaka, bez API ključeva i bez
+  potrebe za internetom.
+
+--------------------------------------------------------------------------------
+2. MREŽNA TOPOLOGIJA: KAKO SPOJITI MOBITELE S RAČUNALIMA NA SWITCHU
+--------------------------------------------------------------------------------
+Običan mrežni switch ima samo RJ45 (Ethernet) priključke, pa za spajanje
+mobitela u zatvorenu mrežu s računalima odaberite jednu od 3 opcije:
+
+  OPCIJA A (PREPORUKA za 5–30+ mobitela i 10 računala):
+    [Računala + TCS Server] <──(kabel)──> [SWITCH] <──(kabel)──> [Wi-Fi AP / Router] <)) Wi-Fi ((> [Mobiteli]
+    - U slobodan port na switchu ukopčajte bilo koji Wi-Fi Access Point ili
+      obični Wi-Fi router (WAN port ostaje PRAZAN — bez interneta).
+    - Postavite WPA2/WPA3 lozinku i istu podmrežu (npr. 192.168.100.x).
+    - Sva računala na switchu i svi mobiteli na tom Wi-Fi-ju vide TCS Poslužitelj
+      na istoj adresi (npr. 192.168.100.10:3000).
+
+  OPCIJA B (BEZ DODATNE OPREME — do ~8 mobitela):
+    - Na računalu (laptopu/PC-u s Wi-Fi karticom) na kojem radi TCS Poslužitelj
+      uključite Windows "Mobilna pristupna točka" (Mobile Hotspot).
+    - TCS Poslužitelj automatski sluša na 0.0.0.0:3000 (svim karticama odjednom),
+      pa računala sa switcha dolaze preko LAN kabela, a mobiteli preko Wi-Fi
+      hotspota (192.168.137.1:3000) u isti sustav.
+
+  OPCIJA C (ZERO-RF / BEZ WI-FI ZRAČENJA):
+    - Spojite Android ili iPhone 15/16 putem USB-C -> Ethernet (RJ45) adaptera
+      izravno LAN kabelom u switch.
+
+--------------------------------------------------------------------------------
+3. INSTALACIJA NA ANDROID UREĐAJE (TCS-Mobile-v2.39.apk)
+--------------------------------------------------------------------------------
+1. Na računalu pokrenite TCS Poslužitelj i kliknite "POKRENI POSLUŽITELJ"
+   (standardno port 3000, HTTPS/TLS enkripcija).
+2. Kopirajte datoteku "TCS-Mobile-v2.39.apk" s USB sticka na Android telefon
+   (ili preuzmite s GitHub Releases -> mobile-latest).
+3. Na Android telefonu otvorite datoteku "TCS-Mobile-v2.39.apk".
+4. Ako Android zatraži dopuštenje za instalaciju iz ovog izvora (Datoteke /
+   Chrome), uključite dopuštenje i dodirnite "Instaliraj".
+5. Nakon instalacije na ekranu se pojavljuje ikona "Tactical Chat System (TCS)".
+6. Pri prvom pokretanju dopustite pristup lokaciji (GPS) ako želite koristiti
+   automatsko MGRS pozicioniranje na Taktičkoj karti RH.
+
+NAPOMENA: Android APK spaja se IZRAVNO na TCS Poslužitelj (port 3000) preko
+Wi-Fi-ja — za Android APK NIJE potrebno pokretati nikakav dodatni pokretač na
+računalu!
+
+--------------------------------------------------------------------------------
+4. KORIŠTENJE NA iPHONE / iPAD (iOS) UREĐAJIMA (SAFARI PWA)
+--------------------------------------------------------------------------------
+Apple ne dopušta izravnu offline instalaciju .ipa datoteka bez Mac računala i
+Apple Developer/Enterprise licence, stoga iOS uređaji koriste puni Standalone
+PWA način rada:
+
+1. Na računalu uz pokrenuti TCS Poslužitelj (port 3000) otvorite podmapu
+   "iOS-i-WiFi-PWA" unutar "tcs-mobile-v2.39" i pokrenite:
+     Pokreni-TCS-Mobile.bat
+   (Zahtijeva instaliran Node.js LTS na računalu poslužitelja.)
+2. Prozor će prikazati točnu Wi-Fi adresu računala, npr.:
+     http://192.168.100.24:3005   (najbrži pristup bez certifikata)
+     https://192.168.100.24:3006  (PWA instalacija + GPS -> MGRS)
+3. Spojite iPhone / iPad na ISTI Wi-Fi i u Safariju otvorite adresu.
+4. Dodirnite ikonu Dijeli (□↑) -> "Dodaj na početni zaslon" (Add to Home Screen).
+5. Aplikacija dobiva TCS ikonu i otvara se preko cijelog ekrana s podrškom za
+   iPhone notch / Dynamic Island i tamnu/svijetlu temu.
+
+WINDOWS FIREWALL (ako mobitel ne može otvoriti :3000 / :3005 / :3006):
+  U PowerShellu kao Administrator jednokratno dopustite portove:
+    New-NetFirewallRule -DisplayName "TCS LAN & Mobile" -Direction Inbound -Protocol TCP -LocalPort 3000,3005,3006 -Action Allow
+
+--------------------------------------------------------------------------------
+5. PRIJAVA, AUTOMATSKO WI-FI PRONALAŽENJE POSLUŽITELJA I IZBOR ČINA
+--------------------------------------------------------------------------------
+- Na početnom zaslonu gore desno nalaze se gumbi za:
+    * Tamnu / Svijetlu temu (🌙 / ☀) — trenutno mijenja izgled logina i chata
+    * Jezik sučelja (HR / EN)
+- AUTOMATSKO WI-FI PRONALAŽENJE POSLUŽITELJA (Android APK):
+    * Aplikacija automatski skenira Wi-Fi podmrežu na koju je telefon spojen,
+      pronalazi aktivni TCS Poslužitelj (port 3000), čita njegovu adresu i
+      automatski popunjava polje "Poslužitelj".
+    * U traci statusa prikazuje se npr.: "● S5G0102ZONE • TLS • 8 ms • 5 online".
+    * Ako promijenite Wi-Fi mrežu ili pokrenete poslužitelj naknadno, dodirnite
+      gumb "🔍 Traži" za trenutno skeniranje (traje ~1–2 sekunde).
+    * Po potrebi možete i ručno upisati IP:Port (npr. 192.168.100.10:3000).
+- Podaci prijave:
+    1. Ime i prezime
+    2. Čin ili dužnost — otvara pretraživi Tactical Rank Picker s NATO kodovima
+       (OR-1 do OR-9, OF-1 do OF-9, CIV)
+    3. Postrojba / Ustrojstvena jedinica
+    4. Pristupna lozinka (zadano: tcs2026 za operatere, zapovjednik2026 za ZAP,
+       admin2026 za ADM — mijenja se na poslužitelju)
+    5. Kvačica "Zapamti podatke" čuva vaše podatke i adresu poslužitelja.
+
+--------------------------------------------------------------------------------
+6. NAVIGACIJA, KANALI, PRIVATNI RAZGOVORI (DM) I KORISNICI U MREŽI
+--------------------------------------------------------------------------------
+- Donja 4-tab navigacija omogućuje brzo prebacivanje palcem:
+    [Kanali]  |  [Zapovijedi]  |  [Ploča]  |  [Karta RH]
+- Lijevi izbornik (tipka ☰ gore lijevo ili povlačenje prstom s lijevog ruba):
+    * Vertikalna traka ikona (Kanali, Zapovijedi, Ploča, Karta, Datoteke,
+      Zapisnik, Mreža, Status dostupnosti, Zvuk, Tema, Postavke, Odjava).
+    * Popis svih kanala, grupa i sudionika — na mobitelu JEDAN DODIR ulazi u
+      kanal (za PIN-zaključane kanale traži PIN), a dodir na operatera pokreće
+      privatni DM razgovor.
+- Desni izbornik korisnika (tipka 👥 gore desno ili povlačenje s desnog ruba):
+    * Prikazuje sve online korisnike poredane po činu.
+    * Jedan dodir na drugog korisnika otvara privatni DM; dodir na sebe (ili na
+      vlastiti avatar gore lijevo) otvara uređivanje profila.
+
+--------------------------------------------------------------------------------
+7. CHAT, ZAPOVIJEDI (ACK), SMAJLIĆI / TAKTIČKI PICKER I PRIVICI
+--------------------------------------------------------------------------------
+- Unos poruke sadrži brze gumbe:
+    * ⚡ — umeće oznaku [HITNO]
+    * 📋 — otvara brzi unos taktičkog izvješća
+    * ☺ — otvara 5-kategorija Emoji i Taktički Picker (Često, Taktički, Status,
+           Oprema, Znakovi)
+    * 📎 — slanje datoteka, fotografija iz galerije ili izravno s kamere (do 50 MB)
+- Kartica "Zapovijedi" prikazuje službene zapovijedi s gumbom za potvrdu
+  primitka (ACK) i živim brojačem tko je potvrdio.
+
+--------------------------------------------------------------------------------
+8. OPERATIVNA PLOČA I 5 NATO TAKTIČKIH IZVJEŠĆA
+--------------------------------------------------------------------------------
+Na kartici "Ploča" dostupna su dva taba: "Zadaće" i "Taktička izvješća":
+  1. SITREP — opće situacijsko izvješće (zeleno)
+  2. MEDEVAC (9-Line / STANAG 2087) — hitna medicinska evakuacija (crveno)
+  3. UXO / EOD ID (9-Line) — prijava neeksplodiranih ubojnih sredstava (narančasto)
+  4. SALUTE / KONTAKT — izvidničko izvješće o kontaktu (ljubičasto)
+  5. LOGREQ — logistički zahtjev opskrbe (plavo)
+
+Svako izvješće je zaštićeno po primatelju (vidi ga samo pošiljatelj, ciljani
+kanal/osoba i zapovjedni lanac ZAP/ADM) i može se jednim dodirom kopirati ili
+poslati i u chat.
+
+--------------------------------------------------------------------------------
+9. TAKTIČKA KARTA RH, SKLOPIVI ALATI (🛠 ALATI) I GPS -> MGRS LOKATOR
+--------------------------------------------------------------------------------
+- Karta se po defaultu otvara čisto preko ~85% ekrana (bez pretrpanih traka).
+- Dodirnite gumb "🛠 Alati" gore desno za otvaranje urednog sklopivog panela:
+    * Podloge: Hibrid / Satelit / Karta / Teren + Cache regiju + Poništi + U chat + PNG
+    * Alati crtanja: Odabir, Jedinica (12 NATO simbola), Smjer, Linija, Zona,
+      Domet, Bilješka, Mjerenje udaljenosti i azimuta
+    * MGRS / Lat,Lon skok + skok na gradove/vojne lokacije + pripadnost
+      (Plavi / Crveni / Zeleni / Žuti) + slojevi (MGRS Grid, Vojne lok., Županije)
+    * Sve trake u alatima podržavaju glatki horizontalni scroll prstom.
+- Gumb 🎯 (GPS) ispod +/−/MAX/RH gumba očitava stvarni GPS položaj mobitela,
+  pretvara ga u NATO MGRS koordinatu (zone 33T/34T) i postavlja pin na kartu.
+- Pin s karte uklanja se klikom na "✕ Ukloni pin" u oblačiću pina ili na ✕.
+
+--------------------------------------------------------------------------------
+10. AŽURIRANJE IZ SAME APLIKACIJE (1-TAP IN-APP UPDATE)
+--------------------------------------------------------------------------------
+Nakon prve instalacije APK-a v2.39, buduća ažuriranja možete preuzimati izravno
+iz aplikacije bez ručnog kopiranja:
+1. Otvorite ☰ -> ⚙ Postavke -> "TCS Mobile Ažuriranje".
+2. Dodirnite "↻ Provjeri" (aplikacija automatski provjerava i 4 s nakon pokretanja).
+3. Ako postoji novija verzija (na GitHubu ili preko lokalnog LAN pokretača),
+   pojavljuje se gumb "⬇ Ažuriraj".
+4. Jednim dodirom Android preuzima novi APK i odmah otvara sustavni prozor
+   "Želite li instalirati ažuriranje?".
+
+--------------------------------------------------------------------------------
+11. SIGURNOST I ZAŠTITA U MOBILNOJ VERZIJI
+--------------------------------------------------------------------------------
+- Privatna LAN TLS izolacija (MainActivity.java): samopotpisani certifikat
+  prihvaća se ISKLJUČIVO za privatne RFC1918 LAN i lokalne adrese (10.x.x.x,
+  172.16–31.x.x, 192.168.x.x, localhost, *.local). Za sve javne adrese ostaje
+  stroga provjera Android sistemskih certifikata.
+- Zabrana cloud backupa (android:allowBackup="false"): Android nikada ne šalje
+  lokalne podatke ili poruke aplikacije na Google Drive.
+- Minimalne dozvole: samo mreža/Wi-Fi, GPS lokacija (za MGRS kartu), vibracija
+  i instalacija ažuriranja na zahtjev korisnika.
+- Privatne DM poruke i PIN-zaključani kanali izolirani su na razini poslužitelja.
+
+--------------------------------------------------------------------------------
+12. RJEŠAVANJE NAJČEŠĆIH PROBLEMA
+--------------------------------------------------------------------------------
+- "Poslužitelj nije pronađen na Wi-Fi":
+    1. Provjerite je li na računalu kliknut gumb "POKRENI POSLUŽITELJ".
+    2. Provjerite jesu li mobitel i računalo na ISTOJ Wi-Fi mreži (isključite
+       mobilne podatke ako telefon prebacuje promet na 4G/5G kad Wi-Fi nema internet).
+    3. Provjerite Windows Firewall za TCP port 3000 (naredba iz poglavlja 4).
+    4. Isključite opciju "AP Isolation / Client Isolation" na Wi-Fi routeru ako
+       je uključena (ona sprječava komunikaciju između Wi-Fi i LAN uređaja).
+- GPS ne radi u web pregledniku (PWA):
+    * Preglednici zahtijevaju HTTPS adresu (https://<IP>:3006) za pristup GPS-u.
+      U nativnom Android APK-u GPS radi izravno bez obzira na Wi-Fi.
+
+================================================================================
+Tactical Chat System (TCS) v2.39 • Dokumentacija mobilne verzije
+================================================================================
