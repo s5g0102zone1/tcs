@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,28 +27,60 @@ jobs:
           node-version: '20'
 
       - name: Install Linux packaging tools (rpm, libarchive, fuse)
-        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools libfuse2t64 || sudo apt-get install -y rpm libarchive-tools libfuse2 || true
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools libfuse2 fakeroot dpkg
 
       - name: Ensure LF endings and +x on Linux helper scripts
         run: |
           sed -i 's/\r$//' tcs-client/linux/*.sh tcs-server/linux/*.sh || true
           chmod +x tcs-client/linux/*.sh tcs-server/linux/*.sh || true
 
-      - name: Build TCS Client (Linux AppImage, DEB, RPM, TAR.GZ)
+      - name: Install TCS Client dependencies & unpack Linux dir
+        working-directory: tcs-client
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --linux dir --x64 -c.compression=normal
+
+      - name: Package TCS Client (AppImage)
         working-directory: tcs-client
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: npx electron-builder --linux AppImage --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Client (TAR.GZ)
+        working-directory: tcs-client
+        run: npx electron-builder --linux tar.gz --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Client (DEB)
+        working-directory: tcs-client
+        run: npx electron-builder --linux deb --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Client (RPM)
+        working-directory: tcs-client
+        run: npx electron-builder --linux rpm --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Install TCS Server dependencies & unpack Linux dir
+        working-directory: tcs-server
         run: |
           npm install --no-audit --no-fund
-          npx electron-builder --linux AppImage deb rpm tar.gz --x64
+          npx electron-builder --linux dir --x64 -c.compression=normal
 
-      - name: Build TCS Server (Linux AppImage, DEB, RPM, TAR.GZ)
+      - name: Package TCS Server (AppImage)
         working-directory: tcs-server
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-        run: |
-          npm install --no-audit --no-fund
-          npx electron-builder --linux AppImage deb rpm tar.gz --x64
+        run: npx electron-builder --linux AppImage --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Server (TAR.GZ)
+        working-directory: tcs-server
+        run: npx electron-builder --linux tar.gz --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Server (DEB)
+        working-directory: tcs-server
+        run: npx electron-builder --linux deb --x64 --prepackaged dist/linux-unpacked -c.compression=normal
+
+      - name: Package TCS Server (RPM)
+        working-directory: tcs-server
+        run: npx electron-builder --linux rpm --x64 --prepackaged dist/linux-unpacked -c.compression=normal
 
       - name: Upload Linux Client Artifacts
         uses: actions/upload-artifact@v4
