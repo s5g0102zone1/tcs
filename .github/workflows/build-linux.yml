@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 jobs:
-  build-linux:
+  build-client:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
@@ -21,24 +21,24 @@ jobs:
         with:
           lfs: false
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Linux packaging tools (rpm, libarchive, fuse)
         run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools libfuse2 fakeroot dpkg
 
       - name: Ensure LF endings and +x on Linux helper scripts
         run: |
-          sed -i 's/\r$//' tcs-client/linux/*.sh tcs-server/linux/*.sh || true
-          chmod +x tcs-client/linux/*.sh tcs-server/linux/*.sh || true
+          sed -i 's/\r$//' tcs-client/linux/*.sh || true
+          chmod +x tcs-client/linux/*.sh || true
 
       - name: Install TCS Client dependencies & unpack Linux dir
         working-directory: tcs-client
         run: |
           npm install --no-audit --no-fund
-          npx electron-builder --linux dir --x64 -c.compression=normal
+          npx electron-builder --linux dir --x64 -c.compression=normal -c.npmRebuild=false
 
       - name: Package TCS Client (AppImage)
         working-directory: tcs-client
@@ -58,11 +58,39 @@ jobs:
         working-directory: tcs-client
         run: npx electron-builder --linux rpm --x64 --prepackaged dist/linux-unpacked -c.compression=normal
 
+      - name: Upload Linux Client Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tcs-client-linux
+          path: |
+            tcs-client/dist/TCS-Klijent-Linux-*
+
+  build-server:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Linux packaging tools (rpm, libarchive, fuse)
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools libfuse2 fakeroot dpkg
+
+      - name: Ensure LF endings and +x on Linux helper scripts
+        run: |
+          sed -i 's/\r$//' tcs-server/linux/*.sh || true
+          chmod +x tcs-server/linux/*.sh || true
+
       - name: Install TCS Server dependencies & unpack Linux dir
         working-directory: tcs-server
         run: |
           npm install --no-audit --no-fund
-          npx electron-builder --linux dir --x64 -c.compression=normal
+          npx electron-builder --linux dir --x64 -c.compression=normal -c.npmRebuild=false
 
       - name: Package TCS Server (AppImage)
         working-directory: tcs-server
@@ -82,13 +110,6 @@ jobs:
         working-directory: tcs-server
         run: npx electron-builder --linux rpm --x64 --prepackaged dist/linux-unpacked -c.compression=normal
 
-      - name: Upload Linux Client Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: tcs-client-linux
-          path: |
-            tcs-client/dist/TCS-Klijent-Linux-*
-
       - name: Upload Linux Server Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -96,16 +117,37 @@ jobs:
           path: |
             tcs-server/dist/TCS-Server-Linux-*
 
+  publish-release:
+    needs: [build-client, build-server]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Download Linux Client Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: tcs-client-linux
+          path: release-files
+
+      - name: Download Linux Server Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: tcs-server-linux
+          path: release-files
+
       - name: Publish Linux Release (linux-latest)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER=$(node -p "require('./tcs-server/package.json').version")
-          FILES=$(ls tcs-client/dist/TCS-Klijent-Linux-* tcs-server/dist/TCS-Server-Linux-* 2>/dev/null)
+          ls -lh release-files/
           NOTES="TCS v${VER} — Native Linux paketi (AppImage 1-klik, RPM za Rocky/Fedora, DEB za Ubuntu/Debian, TAR.GZ s pokreni-*.sh skriptama i ugradenim --no-sandbox)."
           if gh release view linux-latest >/dev/null 2>&1; then
             gh release edit linux-latest --title "TCS Linux v${VER} (AppImage / RPM / DEB / TAR.GZ)" --notes "${NOTES}"
-            gh release upload linux-latest $FILES --clobber
+            gh release upload linux-latest release-files/TCS-* --clobber
           else
-            gh release create linux-latest $FILES --title "TCS Linux v${VER} (AppImage / RPM / DEB / TAR.GZ)" --notes "${NOTES}"
+            gh release create linux-latest release-files/TCS-* --title "TCS Linux v${VER} (AppImage / RPM / DEB / TAR.GZ)" --notes "${NOTES}"
           fi
