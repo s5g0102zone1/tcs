@@ -5,8 +5,8 @@
   "use strict";
 
   const MOBILE_BP = 920;
-  const TCS_MOBILE_VERSION = "2.41";
-  const TCS_MOBILE_VERSION_CODE = 241;
+  const TCS_MOBILE_VERSION = "2.42";
+  const TCS_MOBILE_VERSION_CODE = 242;
   const GITHUB_VERSION_JSON_URL = "https://raw.githubusercontent.com/s5g0102zone1/tcs/main/mobile/builds/android/version.json";
   const isMobileViewport = () => window.innerWidth <= MOBILE_BP;
 

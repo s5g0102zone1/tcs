@@ -1,10 +1,10 @@
 ================================================================================
-TACTICAL CHAT SYSTEM (TCS) v2.41 — KORISNIČKE UPUTE ZA WINDOWS BUILD
+TACTICAL CHAT SYSTEM (TCS) v2.42 — KORISNIČKE UPUTE ZA WINDOWS BUILD
 ================================================================================
-Verzija dokumenta: 2.41.0
+Verzija dokumenta: 2.42.0
 Platforma:         Windows 10 / Windows 11 (64-bit, x64)
 Način rada:        Zatvorena LAN mreža • HTTPS / WSS (TLS) • Lokalna prijava
-Paketi:            TCS-Server-Setup-2.41.0.exe  |  TCS-Klijent-Setup-2.41.0.exe
+Paketi:            TCS-Server-Setup-2.42.0.exe  |  TCS-Klijent-Setup-2.42.0.exe
 ================================================================================
 
 SADRŽAJ
@@ -28,9 +28,9 @@ sustav dizajniran za siguran rad u lokalnoj mreži bez ovisnosti o internetu i
 bez ikakvih vanjskih API ključeva (uključujući 100% lokalno ugrađene fontove
 Inter i Plus Jakarta Sans bez ijednog vanjskog mrežnog zahtjeva).
 
-Windows izdanje v2.41 uključuje dva digitalno potpisana instalacijska paketa:
-  1) TCS-Server-Setup-2.41.0.exe  — Centralni LAN poslužitelj
-  2) TCS-Klijent-Setup-2.41.0.exe — Klijentska aplikacija za operatere
+Windows izdanje v2.42 uključuje dva digitalno potpisana instalacijska paketa:
+  1) TCS-Server-Setup-2.42.0.exe  — Centralni LAN poslužitelj
+  2) TCS-Klijent-Setup-2.42.0.exe — Klijentska aplikacija za operatere
 
 Korisničke upute (.txt i .pdf) automatski se instaliraju izravno u mapu
 instalacije svake aplikacije (C:\Program Files\Tactical Chat System - Server\
@@ -61,7 +61,7 @@ u mreži od 10 računala) na koje će se spajati svi klijenti. Preporučeno je d
 računalo poslužitelja ima statičku LAN IP adresu (npr. 192.168.100.10).
 
 Korak 1.1 — Pokretanje instalera:
-  1. Kopirajte datoteku TCS-Server-Setup-2.41.0.exe na ciljno računalo.
+  1. Kopirajte datoteku TCS-Server-Setup-2.42.0.exe na ciljno računalo.
   2. Dvokliknite datoteku i potvrdite UAC upit ("Da / Yes").
 
 Korak 1.2 — Odabir jezika instalacije (zadano: Hrvatski):
@@ -146,7 +146,7 @@ Korak 2.5 — Lokacija podataka poslužitelja na disku:
 TCS Klijent instalira se na svako računalo operatera, zapovjednika ili
 administratora (može se instalirati i na isto računalo na kojem radi poslužitelj).
 
-  1. Kopirajte TCS-Klijent-Setup-2.41.0.exe na radnu stanicu i pokrenite ga.
+  1. Kopirajte TCS-Klijent-Setup-2.42.0.exe na radnu stanicu i pokrenite ga.
   2. Odaberite jezik instalacije (zadano: Hrvatski; dostupan i Engleski).
   3. Kliknite "Dalje / Next", potvrdite mapu instalacije
      (zadano: C:\Program Files\Tactical Chat System - Klijent) i "Instaliraj".
