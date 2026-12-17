@@ -14,6 +14,10 @@ let serverModule = null;
 const logBuffer = [];
 
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-server"));
+if (process.platform === "linux") {
+    app.commandLine.appendSwitch("no-sandbox");
+    app.commandLine.appendSwitch("disable-dev-shm-usage");
+}
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -277,7 +281,7 @@ function createWindow() {
             preload: path.join(__dirname, "preload.js"),
             nodeIntegration: false,
             contextIsolation: true,
-            sandbox: true,
+            sandbox: process.platform !== "linux",
             backgroundThrottling: false
         }
     };

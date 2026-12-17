@@ -11,6 +11,10 @@ const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "
 
 app.setPath("userData", path.join(app.getPath("appData"), "tactical-chat-system-client"));
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
+if (process.platform === "linux") {
+    app.commandLine.appendSwitch("no-sandbox");
+    app.commandLine.appendSwitch("disable-dev-shm-usage");
+}
 
 function isPrivateLanHostname(rawHost) {
     const host = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
@@ -120,7 +124,7 @@ function createWindow() {
             preload: path.join(__dirname, "preload.js"),
             nodeIntegration: false,
             contextIsolation: true,
-            sandbox: true,
+            sandbox: process.platform !== "linux",
             backgroundThrottling: false
         }
     };
@@ -235,7 +239,7 @@ function openMapPopoutWindow(initPayload = null) {
             preload: path.join(__dirname, "preload.js"),
             nodeIntegration: false,
             contextIsolation: true,
-            sandbox: true,
+            sandbox: process.platform !== "linux",
             backgroundThrottling: false
         }
     };

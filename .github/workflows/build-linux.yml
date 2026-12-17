@@ -9,6 +9,9 @@ on:
       - 'tcs-server/**'
       - '.github/workflows/build-linux.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-linux:
     runs-on: ubuntu-latest
@@ -23,20 +26,25 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install RPM packaging tools
-        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Install Linux packaging tools (rpm, libarchive)
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
+
+      - name: Ensure LF endings and +x on Linux helper scripts
+        run: |
+          sed -i 's/\r$//' tcs-client/linux/*.sh tcs-server/linux/*.sh || true
+          chmod +x tcs-client/linux/*.sh tcs-server/linux/*.sh || true
 
       - name: Build TCS Client (Linux AppImage, DEB, RPM, TAR.GZ)
         working-directory: tcs-client
         run: |
-          npm ci
-          npm run build:linux:all
+          npm install --no-audit --no-fund
+          npx electron-builder --linux AppImage deb rpm tar.gz --x64
 
       - name: Build TCS Server (Linux AppImage, DEB, RPM, TAR.GZ)
         working-directory: tcs-server
         run: |
-          npm ci
-          npm run build:linux:all
+          npm install --no-audit --no-fund
+          npx electron-builder --linux AppImage deb rpm tar.gz --x64
 
       - name: Upload Linux Client Artifacts
         uses: actions/upload-artifact@v4
@@ -51,3 +59,17 @@ jobs:
           name: tcs-server-linux
           path: |
             tcs-server/dist/TCS-Server-Linux-*
+
+      - name: Publish Linux Release (linux-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./tcs-server/package.json').version")
+          FILES=$(ls tcs-client/dist/TCS-Klijent-Linux-* tcs-server/dist/TCS-Server-Linux-* 2>/dev/null)
+          NOTES="TCS v${VER} — Native Linux paketi (AppImage 1-klik, RPM za Rocky/Fedora, DEB za Ubuntu/Debian, TAR.GZ s pokreni-*.sh skriptama i ugradenim --no-sandbox)."
+          if gh release view linux-latest >/dev/null 2>&1; then
+            gh release edit linux-latest --title "TCS Linux v${VER} (AppImage / RPM / DEB / TAR.GZ)" --notes "${NOTES}"
+            gh release upload linux-latest $FILES --clobber
+          else
+            gh release create linux-latest $FILES --title "TCS Linux v${VER} (AppImage / RPM / DEB / TAR.GZ)" --notes "${NOTES}"
+          fi

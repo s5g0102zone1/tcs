@@ -5,8 +5,8 @@
   "use strict";
 
   const MOBILE_BP = 920;
-  const TCS_MOBILE_VERSION = "2.40";
-  const TCS_MOBILE_VERSION_CODE = 240;
+  const TCS_MOBILE_VERSION = "2.41";
+  const TCS_MOBILE_VERSION_CODE = 241;
   const GITHUB_VERSION_JSON_URL = "https://raw.githubusercontent.com/s5g0102zone1/tcs/main/mobile/builds/android/version.json";
   const isMobileViewport = () => window.innerWidth <= MOBILE_BP;
 
@@ -161,6 +161,11 @@
       const hName = info.hostname ? `${info.hostname} • ` : "";
       const onlineStr = typeof info.onlineCount === "number" ? ` • ${info.onlineCount} online` : "";
       if (txt) txt.textContent = `● ${hName}${hostPort}${onlineStr}`;
+      try {
+        if (window.__tcsMapCtrl && typeof window.__tcsMapCtrl.setTileBaseUrl === "function") {
+          window.__tcsMapCtrl.setTileBaseUrl(fullUrl);
+        }
+      } catch (_) {}
       showToast(`Pronađen TCS poslužitelj: ${hostPort}`);
     }
 
@@ -490,8 +495,13 @@
         if (railBtn) railBtn.click();
         syncNavState();
         if (t.key === "map") {
-          setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
-          setTimeout(() => window.dispatchEvent(new Event("resize")), 380);
+          const triggerMapFix = () => {
+            window.dispatchEvent(new Event("resize"));
+            try { window.__tcsMapCtrl && window.__tcsMapCtrl.resize(); } catch (_) {}
+          };
+          setTimeout(triggerMapFix, 60);
+          setTimeout(triggerMapFix, 240);
+          setTimeout(triggerMapFix, 520);
         }
       });
       nav.appendChild(btn);
@@ -605,8 +615,12 @@
     const setOpen = (open) => {
       viewMap.classList.toggle("tcs-map-tools-open", Boolean(open));
       btn.innerHTML = open ? "✕ Zatvori" : "🛠 Alati";
-      setTimeout(() => window.dispatchEvent(new Event("resize")), 80);
-      setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+      const triggerMapFix = () => {
+        window.dispatchEvent(new Event("resize"));
+        try { window.__tcsMapCtrl && window.__tcsMapCtrl.resize(); } catch (_) {}
+      };
+      setTimeout(triggerMapFix, 60);
+      setTimeout(triggerMapFix, 260);
     };
 
     btn.addEventListener("click", () => {

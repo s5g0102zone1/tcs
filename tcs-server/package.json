@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.40.0",
+  "version": "2.41.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "author": "Tactical Chat System",
   "main": "main.js",
@@ -139,6 +139,13 @@
             "TCS-Korisnicke-Upute-Linux-*.txt",
             "TCS-Korisnicke-Upute-Linux-*.pdf"
           ]
+        },
+        {
+          "from": "linux",
+          "to": ".",
+          "filter": [
+            "*.sh"
+          ]
         }
       ],
       "category": "Network",
@@ -153,7 +160,7 @@
     }
   },
   "devDependencies": {
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
+    "electron": "^39.8.10",
+    "electron-builder": "^24.13.3"
   }
 }

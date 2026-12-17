@@ -286,31 +286,54 @@
 
         L.control.scale({ position: "bottomleft", metric: true, imperial: false, maxWidth: 140 }).addTo(map);
 
-        // Dual-source TileLayer: tries local TCS Server disk cache first; seamlessly falls back to direct Google tiles if needed!
+        // Dual-source TileLayer: tries local TCS Server disk cache first; cleanly falls back to direct Google tiles (without CORS block) and offline Croatia vector basemap!
+        let tileFailCount = 0;
+        let tileOkCount = 0;
         const TcsDualTileLayer = L.TileLayer.extend({
             createTile(coords, done) {
                 const tile = document.createElement("img");
                 tile.alt = "";
                 tile.setAttribute("role", "presentation");
-                tile.crossOrigin = "anonymous";
 
                 const styleKey = this.options.tcsStyle;
                 const styleMeta = MAP_STYLES[styleKey] || MAP_STYLES["g-hybrid"];
                 const sub = (coords.x + coords.y) & 3;
                 const directUrl = `https://mt${sub}.google.com/vt/lyrs=${styleMeta.lyrs}${styleMeta.hl ? `&hl=${styleMeta.hl}` : ""}&x=${coords.x}&y=${coords.y}&z=${coords.z}`;
-                const serverUrl = `${tileBaseUrl}/api/map-tiles/${styleKey}/${coords.z}/${coords.x}/${coords.y}`;
+                const hasServer = Boolean(tileBaseUrl && /^https?:\/\//i.test(tileBaseUrl));
+                const serverUrl = hasServer ? `${tileBaseUrl}/api/map-tiles/${styleKey}/${coords.z}/${coords.x}/${coords.y}` : "";
 
-                let triedDirect = false;
-                tile.onload = () => done(null, tile);
+                let triedDirect = !hasServer;
+                tile.onload = () => {
+                    tileOkCount += 1;
+                    tile.style.opacity = "1";
+                    done(null, tile);
+                };
                 tile.onerror = () => {
                     if (!triedDirect) {
                         triedDirect = true;
+                        // IMPORTANT: Google mt*.google.com does NOT send CORS headers — remove crossOrigin before direct fallback!
+                        tile.removeAttribute("crossorigin");
+                        tile.crossOrigin = null;
                         tile.src = directUrl;
                     } else {
+                        tileFailCount += 1;
+                        // Hide broken image icon so the built-in offline Croatia vector map underneath shines cleanly
+                        tile.style.opacity = "0";
+                        if (tileFailCount >= 4 && tileOkCount === 0 && !mapState.layers.counties) {
+                            // Auto-reveal crisp offline county boundaries when running 100% offline without cached tiles
+                            try {
+                                countiesGroup.addTo(map);
+                            } catch (_) {}
+                        }
                         done(null, tile);
                     }
                 };
-                tile.src = serverUrl;
+                if (hasServer) {
+                    tile.crossOrigin = "anonymous";
+                    tile.src = serverUrl;
+                } else {
+                    tile.src = directUrl;
+                }
                 return tile;
             }
         });
@@ -318,6 +341,38 @@
         let activeTileLayer = null;
         const mgrsGridLayer = MGRS.createLeafletMgrsGridLayer(L);
         mgrsGridLayer.addTo(map);
+
+        // Built-in 100% OFFLINE vector silhouette of Croatia + cities (sits subtly behind raster tiles so the map is NEVER blank!)
+        const offlineBaseGroup = L.layerGroup().addTo(map);
+        if (data && Array.isArray(data.counties)) {
+            data.counties.forEach((county) => {
+                county.polygons.forEach((poly) => {
+                    const rings = poly.map((ring) => ring.map((pt) => [pt[1], pt[0]]));
+                    L.polygon(rings, {
+                        color: "#2f6b48",
+                        weight: 1.0,
+                        opacity: 0.65,
+                        fillColor: "#14261c",
+                        fillOpacity: 0.72,
+                        interactive: false
+                    }).addTo(offlineBaseGroup);
+                });
+            });
+        }
+        if (data && Array.isArray(data.cities)) {
+            data.cities.slice(0, 18).forEach((city) => {
+                L.circleMarker([city.lat, city.lon], {
+                    radius: city.capital ? 4.5 : 3,
+                    color: "#86efac",
+                    weight: 1.2,
+                    fillColor: city.capital ? "#22c55e" : "#16a34a",
+                    fillOpacity: 0.85,
+                    interactive: false
+                })
+                    .bindTooltip(city.name, { permanent: Boolean(city.capital), direction: "right", offset: [6, 0], className: "tcs-offline-city-lbl" })
+                    .addTo(offlineBaseGroup);
+            });
+        }
 
         // Optional Croatia 21 counties vector overlay
         const countiesGroup = L.layerGroup();
@@ -1791,7 +1846,17 @@
             },
             setTileBaseUrl(nextUrl) {
                 if (nextUrl && /^https?:\/\//i.test(String(nextUrl))) {
-                    tileBaseUrl = String(nextUrl).replace(/\/+$/, "");
+                    const normalized = String(nextUrl).replace(/\/+$/, "");
+                    const changed = normalized !== tileBaseUrl;
+                    tileBaseUrl = normalized;
+                    tileFailCount = 0;
+                    tileOkCount = 0;
+                    if (changed || !activeTileLayer) {
+                        setBaseStyle(mapState.baseStyle);
+                    } else if (activeTileLayer && typeof activeTileLayer.redraw === "function") {
+                        activeTileLayer.redraw();
+                    }
+                    scheduleMapResize();
                 }
             },
             getViewState() {

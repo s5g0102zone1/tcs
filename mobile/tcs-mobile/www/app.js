@@ -1314,6 +1314,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const rawServer = (serverUrlEl?.value || "").trim();
             if (!new URLSearchParams(window.location.search).get("server")) {
                 SOCKET_URL = normalizeServerUrl(rawServer);
+                if (!SOCKET_URL) {
+                    if (errorEl) errorEl.textContent = "Unesite IP adresu poslužitelja ili kliknite 🔍 Traži.";
+                    triggerLoginShake(serverUrlEl);
+                    serverUrlEl?.focus();
+                    return;
+                }
                 try {
                     if (IS_NATIVE_MOBILE && SOCKET_URL) {
                         localStorage.setItem(MOBILE_SERVER_KEY, SOCKET_URL);
@@ -1409,6 +1415,9 @@ document.addEventListener("DOMContentLoaded", () => {
         attachActiveSocketListeners();
 
         socket.on("connect", () => {
+            if (tacticalMapCtrl && typeof tacticalMapCtrl.setTileBaseUrl === "function") {
+                tacticalMapCtrl.setTileBaseUrl(SOCKET_URL);
+            }
             if (!authenticated) {
                 socket.emit("register", {
                     id: op.id,
@@ -5557,6 +5566,7 @@ document.addEventListener("DOMContentLoaded", () => {
             onAlert: showAppAlert
         })
         : null;
+    window.__tcsMapCtrl = tacticalMapCtrl;
 
     function openTacticalMapPopout() {
         if (!isAdmin()) return;

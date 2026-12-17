@@ -1274,7 +1274,13 @@ function startServer(onLog, port = 3000) {
         return new Promise((resolve, reject) => {
             const req = https.get(
                 url,
-                { headers: { "User-Agent": "TCS-Tactical-Map/2.40" } },
+                {
+                    headers: {
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                        "Accept": "image/avif,image/webp,image/apng,image/png,image/jpeg,*/*;q=0.8",
+                        "Accept-Language": "hr-HR,hr;q=0.9,en;q=0.8"
+                    }
+                },
                 (resp) => {
                     if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                         resp.resume();
@@ -1407,6 +1413,8 @@ function startServer(onLog, port = 3000) {
 
         try {
             const buf = await loadOrFetchTile(style, z, x, y);
+            res.setHeader("Access-Control-Allow-Origin", "*");
+            res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
             res.setHeader("Content-Type", detectTileMime(buf));
             res.setHeader("Cache-Control", "public, max-age=604800");
             return res.send(buf);

@@ -1474,6 +1474,9 @@ document.addEventListener("DOMContentLoaded", () => {
         attachActiveSocketListeners();
 
         socket.on("connect", () => {
+            if (tacticalMapCtrl && typeof tacticalMapCtrl.setTileBaseUrl === "function") {
+                tacticalMapCtrl.setTileBaseUrl(SOCKET_URL);
+            }
             if (!authenticated) {
                 socket.emit("register", {
                     id: op.id,
@@ -5602,6 +5605,7 @@ document.addEventListener("DOMContentLoaded", () => {
             onAlert: showAppAlert
         })
         : null;
+    window.__tcsMapCtrl = tacticalMapCtrl;
 
     function openTacticalMapPopout() {
         if (!isAdmin()) return;

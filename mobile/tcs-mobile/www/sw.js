@@ -1,15 +1,11 @@
-const CACHE_NAME = "tcs-mobile-v2.40";
+const CACHE_NAME = "tcs-mobile-v2.41";
 const STATIC_ASSETS = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./mobile.css",
-  "./mobile.js",
-  "./manifest.json",
   "./assets/icon.png",
   "./assets/tcs-logo-white.png",
   "./assets/soldier-bg.jpg",
-  "./vendor/fonts/fonts.css"
+  "./vendor/fonts/fonts.css",
+  "./vendor/leaflet/leaflet.css",
+  "./vendor/leaflet/leaflet.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,18 +26,19 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  // Never intercept Socket.IO, API, uploads, or live map tile proxy calls
   if (
     event.request.method !== "GET" ||
     url.pathname === "/socket.io" ||
     url.pathname.startsWith("/socket.io/") ||
     url.pathname.startsWith("/api/") ||
-    url.pathname.startsWith("/uploads/")
+    url.pathname.startsWith("/uploads/") ||
+    url.pathname.startsWith("/mobile-update/")
   ) {
     return;
   }
+  // Network-first with no-store for HTML/CSS/JS so phones NEVER serve stale UI after updates
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((resp) => {
         if (resp && resp.ok && url.origin === self.location.origin) {
           const clone = resp.clone();
