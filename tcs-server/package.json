@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "express": "^4.21.0",
-    "ldapts": "^6.3.4",
+    "ldapts": "^9.3.6",
     "socket.io": "^4.8.0"
   },
   "build": {
