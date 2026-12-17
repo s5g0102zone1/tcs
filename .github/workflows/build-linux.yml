@@ -26,8 +26,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Linux packaging tools (rpm, libarchive)
-        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
+      - name: Install Linux packaging tools (rpm, libarchive, fuse)
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools libfuse2t64 || sudo apt-get install -y rpm libarchive-tools libfuse2 || true
 
       - name: Ensure LF endings and +x on Linux helper scripts
         run: |
@@ -36,12 +36,16 @@ jobs:
 
       - name: Build TCS Client (Linux AppImage, DEB, RPM, TAR.GZ)
         working-directory: tcs-client
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           npm install --no-audit --no-fund
           npx electron-builder --linux AppImage deb rpm tar.gz --x64
 
       - name: Build TCS Server (Linux AppImage, DEB, RPM, TAR.GZ)
         working-directory: tcs-server
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           npm install --no-audit --no-fund
           npx electron-builder --linux AppImage deb rpm tar.gz --x64

@@ -3,7 +3,8 @@
   "productName": "Tactical Chat System - Klijent",
   "version": "2.41.0",
   "description": "Klijentska aplikacija za Tactical Chat System (TCS) — sigurna LAN komunikacija, operativni kanali, privatne poruke i razmjena datoteka",
-  "author": "Tactical Chat System",
+  "homepage": "https://github.com/s5g0102zone1/tcs",
+  "author": "Tactical Chat System <tcs@local.lan>",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -125,7 +126,7 @@
         }
       ],
       "category": "Network",
-      "maintainer": "Tactical Chat System",
+      "maintainer": "Tactical Chat System <tcs@local.lan>",
       "synopsis": "Tactical Chat System (TCS) LAN Client",
       "artifactName": "TCS-Klijent-Linux-${version}-${arch}.${ext}",
       "desktop": {

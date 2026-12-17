@@ -3,7 +3,8 @@
   "productName": "Tactical Chat System - Server",
   "version": "2.41.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
-  "author": "Tactical Chat System",
+  "homepage": "https://github.com/s5g0102zone1/tcs",
+  "author": "Tactical Chat System <tcs@local.lan>",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -149,7 +150,7 @@
         }
       ],
       "category": "Network",
-      "maintainer": "Tactical Chat System",
+      "maintainer": "Tactical Chat System <tcs@local.lan>",
       "synopsis": "Tactical Chat System (TCS) LAN Server with Samba AD & OpenLDAP",
       "artifactName": "TCS-Server-Linux-${version}-${arch}.${ext}",
       "desktop": {
