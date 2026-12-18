@@ -971,6 +971,23 @@
             font-family: Consolas, "Segoe UI", monospace;
         }
 
+        .srv-field input::placeholder {
+            color: rgba(100, 116, 139, 0.56);
+            font-style: italic;
+        }
+        body.srv-dark .srv-field input::placeholder {
+            color: rgba(148, 163, 184, 0.44);
+        }
+        .srv-field-hint {
+            margin-top: 3px;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            color: rgba(100, 116, 139, 0.82);
+        }
+        body.srv-dark .srv-field-hint {
+            color: rgba(148, 163, 184, 0.72);
+        }
+
         .srv-field-check {
             display: flex;
             align-items: center;
@@ -1097,7 +1114,7 @@
                         <span id="sidebarPulseDot" class="pulse-dot standby"></span>
                         <span id="lanPillText" data-i18n="srv.lanPillStandby">PRIPRAVNOST • ČEKA POKRETANJE</span>
                     </div>
-                    <div class="srv-version">TCS Poslužitelj v2.43</div>
+                    <div class="srv-version">TCS Poslužitelj v2.44</div>
                 </div>
             </div>
         </aside>
@@ -1268,19 +1285,19 @@
                     <div class="srv-form-grid" style="margin-top:10px;">
                         <div class="srv-field full">
                             <label for="cfgAdUrl">LDAP / LDAPS URL</label>
-                            <input type="text" id="cfgAdUrl" placeholder="ldaps://192.168.100.10:636" />
+                            <input type="text" id="cfgAdUrl" placeholder="npr. ldap://192.168.100.10:389 ili ldaps://192.168.100.10:636" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdBaseDN">Base DN</label>
-                            <input type="text" id="cfgAdBaseDN" placeholder="DC=tcs,DC=lan" />
+                            <input type="text" id="cfgAdBaseDN" placeholder="npr. dc=tcs,dc=lan" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdDomain">Domena (DNS)</label>
-                            <input type="text" id="cfgAdDomain" placeholder="tcs.lan" />
+                            <input type="text" id="cfgAdDomain" placeholder="npr. tcs.lan" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdNetbios">NetBIOS domena</label>
-                            <input type="text" id="cfgAdNetbios" placeholder="TCS" />
+                            <input type="text" id="cfgAdNetbios" placeholder="npr. TCS" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdUserFilter">OpenLDAP korisnički filter</label>
@@ -1288,30 +1305,30 @@
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdBindDN">Bind DN</label>
-                            <input type="text" id="cfgAdBindDN" placeholder="CN=tcs-bind,CN=Users,DC=tcs,DC=lan" />
+                            <input type="text" id="cfgAdBindDN" placeholder="npr. cn=admin,dc=tcs,dc=lan" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdBindPassword">Bind lozinka</label>
-                            <input type="password" id="cfgAdBindPassword" placeholder="••••••••" />
+                            <input type="password" id="cfgAdBindPassword" placeholder="Unesite bind lozinku..." />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdGroupAdmin">Admin grupa (DN / CN)</label>
-                            <input type="text" id="cfgAdGroupAdmin" placeholder="CN=TCS-Admins" />
+                            <input type="text" id="cfgAdGroupAdmin" placeholder="npr. cn=TCS-Admins" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdGroupCommander">Zapovjednik grupa (DN / CN)</label>
-                            <input type="text" id="cfgAdGroupCommander" placeholder="CN=TCS-Commanders" />
+                            <input type="text" id="cfgAdGroupCommander" placeholder="npr. cn=TCS-Commanders" />
                         </div>
                         <div class="srv-field">
                             <label for="cfgAdGroupOperator">Operater grupa (DN / CN)</label>
-                            <input type="text" id="cfgAdGroupOperator" placeholder="CN=TCS-Operators" />
+                            <input type="text" id="cfgAdGroupOperator" placeholder="npr. cn=TCS-Operators" />
                         </div>
-                        <div class="srv-field">
-                            <label>&nbsp;</label>
+                        <div class="srv-field full">
                             <label class="srv-field-check">
                                 <input type="checkbox" id="cfgAdTlsStrict" />
                                 <span data-i18n="srv.cfgTlsStrict">Strogo provjeri TLS/LDAPS certifikat</span>
                             </label>
+                            <div class="srv-field-hint" data-i18n="srv.cfgTlsStrictHint">Vrijedi samo za šifrirani ldaps:// (port 636). Isključite za samopotpisani (self-signed) certifikat ili obični ldap:// (port 389).</div>
                         </div>
                     </div>
                 </div>
@@ -1445,6 +1462,7 @@
                     "srv.secLdap": "Samba AD / LDAP postavke",
                     "srv.secLocal": "Lokalne pristupne lozinke i PIN",
                     "srv.cfgTlsStrict": "Strogo provjeri TLS/LDAPS certifikat",
+                    "srv.cfgTlsStrictHint": "Vrijedi samo za šifrirani ldaps:// (port 636). Isključite za samopotpisani (self-signed) certifikat ili obični ldap:// (port 389).",
                     "srv.testLdap": "Testiraj LDAP / Samba vezu",
                     "srv.saveAuth": "Spremi i primijeni",
                     "srv.lanPill": "ZATVORENA LAN MREŽA • AES-256",
@@ -1499,6 +1517,7 @@
                     "srv.secLdap": "Samba AD / LDAP settings",
                     "srv.secLocal": "Local access passwords & PIN",
                     "srv.cfgTlsStrict": "Strictly verify TLS/LDAPS certificate",
+                    "srv.cfgTlsStrictHint": "Applies only to encrypted ldaps:// (port 636). Uncheck for self-signed certificates or plain ldap:// (port 389).",
                     "srv.testLdap": "Test LDAP / Samba connection",
                     "srv.saveAuth": "Save & apply",
                     "srv.lanPill": "CLOSED LAN NETWORK • AES-256",
@@ -2022,6 +2041,30 @@
                 };
             }
 
+            function syncAuthModalSections() {
+                const isLdap = cfgAuthMode.value === "ldap";
+                const isOpenLdap = cfgDirectoryType.value === "openldap";
+                const ldapSec = document.getElementById("ldapConfigSection");
+                const localSec = document.getElementById("localConfigSection");
+                if (ldapSec) ldapSec.style.display = isLdap ? "" : "none";
+                if (localSec) localSec.style.display = isLdap ? "none" : "";
+                const urlEl = document.getElementById("cfgAdUrl");
+                const bindEl = document.getElementById("cfgAdBindDN");
+                if (urlEl) {
+                    urlEl.placeholder = isOpenLdap
+                        ? "npr. ldap://192.168.100.10:389 ili ldaps://192.168.100.10:636"
+                        : "npr. ldaps://192.168.100.10:636";
+                }
+                if (bindEl) {
+                    bindEl.placeholder = isOpenLdap
+                        ? "npr. cn=admin,dc=tcs,dc=lan"
+                        : "npr. cn=tcs-bind,cn=users,dc=tcs,dc=lan";
+                }
+            }
+
+            cfgAuthMode?.addEventListener("change", syncAuthModalSections);
+            cfgDirectoryType?.addEventListener("change", syncAuthModalSections);
+
             function populateAuthForm(cfg) {
                 if (!cfg) return;
                 cfgAuthMode.value = cfg.authMode === "ldap" ? "ldap" : "local";
@@ -2044,6 +2087,7 @@
                 if (authConfigPathLabel) {
                     authConfigPathLabel.textContent = cfg.writableConfigPath || cfg.configPath || "login.env";
                 }
+                syncAuthModalSections();
                 updateAuthBadge(cfg.authMode, cfg.directoryType);
             }
 

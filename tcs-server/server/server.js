@@ -158,18 +158,18 @@ function readAuthConfigFromEnv() {
             [localOperatorPassword, "operator"]
         ].filter(([pwd]) => pwd.length > 0),
         ad: {
-            url: String(process.env.AD_LDAP_URL || "ldaps://192.168.100.10:636").trim(),
-            baseDN: String(process.env.AD_BASE_DN || "DC=tcs,DC=lan").trim(),
-            domainSuffix: String(process.env.AD_DOMAIN || "tcs.lan").trim(),
-            netbiosDomain: String(process.env.AD_NETBIOS || "TCS").trim(),
-            bindDN: String(process.env.AD_BIND_DN !== undefined ? process.env.AD_BIND_DN : "CN=tcs-bind,CN=Users,DC=tcs,DC=lan").trim(),
+            url: String(process.env.AD_LDAP_URL || "").trim(),
+            baseDN: String(process.env.AD_BASE_DN || "").trim(),
+            domainSuffix: String(process.env.AD_DOMAIN || "").trim(),
+            netbiosDomain: String(process.env.AD_NETBIOS || "").trim(),
+            bindDN: String(process.env.AD_BIND_DN || "").trim(),
             bindPassword: String(process.env.AD_BIND_PASSWORD || ""),
-            userFilter: String(process.env.AD_USER_FILTER || "(|(uid={{username}})(cn={{username}})(mail={{username}}))").trim(),
+            userFilter: String(process.env.AD_USER_FILTER || "").trim(),
             tlsRejectUnauthorized: String(process.env.AD_TLS_REJECT_UNAUTHORIZED || "false").trim().toLowerCase() === "true",
             groups: {
-                admin: String(process.env.AD_GROUP_ADMIN || "CN=TCS-Admins").trim(),
-                commander: String(process.env.AD_GROUP_COMMANDER || "CN=TCS-Commanders").trim(),
-                operator: String(process.env.AD_GROUP_OPERATOR || "CN=TCS-Operators").trim()
+                admin: String(process.env.AD_GROUP_ADMIN || "").trim(),
+                commander: String(process.env.AD_GROUP_COMMANDER || "").trim(),
+                operator: String(process.env.AD_GROUP_OPERATOR || "").trim()
             }
         }
     };
@@ -633,7 +633,7 @@ function serializeLoginEnv(cfg) {
         `AD_NETBIOS=${cleanLine(cfg.adNetbios)}`,
         `AD_BIND_DN=${cleanLine(cfg.adBindDN)}`,
         `AD_BIND_PASSWORD=${String(cfg.adBindPassword ?? "").replace(/[\r\n]+/g, "")}`,
-        `AD_USER_FILTER=${cleanLine(cfg.adUserFilter) || "(|(uid={{username}})(cn={{username}})(mail={{username}}))"}`,
+        `AD_USER_FILTER=${cleanLine(cfg.adUserFilter)}`,
         `AD_TLS_REJECT_UNAUTHORIZED=${cfg.adTlsRejectUnauthorized ? "true" : "false"}`,
         `AD_GROUP_ADMIN=${cleanLine(cfg.adGroupAdmin)}`,
         `AD_GROUP_COMMANDER=${cleanLine(cfg.adGroupCommander)}`,

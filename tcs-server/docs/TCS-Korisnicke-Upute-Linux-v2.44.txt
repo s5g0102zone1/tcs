@@ -1,20 +1,20 @@
 ================================================================================
-TACTICAL CHAT SYSTEM (TCS) v2.43 — KORISNIČKE UPUTE ZA LINUX BUILD
+TACTICAL CHAT SYSTEM (TCS) v2.44 — KORISNIČKE UPUTE ZA LINUX BUILD
 (Desktop GUI + Headless systemd + Samba AD DC + OpenLDAP)
 ================================================================================
-Verzija dokumenta: 2.43.0
+Verzija dokumenta: 2.44.0
 Platforma:         Linux 64-bit (x64 / amd64 / x86_64, glibc >= 2.28)
 Distribucije:      Kali Linux, Ubuntu, Debian, Mint, Rocky Linux 8/9, RHEL, Fedora
 Autentikacija:     ZADANO Samba AD DC / OpenLDAP (AUTH_MODE=ldap) | opcija Lokalno
 Paketi (Releases): https://github.com/s5g0102zone1/tcs/releases/tag/linux-latest
-                   - TCS-Server-Linux-2.43.0-amd64.deb      (Kali / Ubuntu / Debian)
-                   - TCS-Server-Linux-2.43.0-x86_64.rpm     (Rocky / RHEL / Fedora)
-                   - TCS-Server-Linux-2.43.0-x86_64.AppImage (1-klik za svaki Linux)
-                   - TCS-Server-Linux-2.43.0-x64.tar.gz     (Prijenosni + pokreni-server.sh)
-                   - TCS-Klijent-Linux-2.43.0-amd64.deb     (Kali / Ubuntu / Debian)
-                   - TCS-Klijent-Linux-2.43.0-x86_64.rpm    (Rocky / RHEL / Fedora)
-                   - TCS-Klijent-Linux-2.43.0-x86_64.AppImage (1-klik za svaki Linux)
-                   - TCS-Klijent-Linux-2.43.0-x64.tar.gz    (Prijenosni + pokreni-klijent.sh)
+                   - TCS-Server-Linux-2.44.0-amd64.deb      (Kali / Ubuntu / Debian)
+                   - TCS-Server-Linux-2.44.0-x86_64.rpm     (Rocky / RHEL / Fedora)
+                   - TCS-Server-Linux-2.44.0-x86_64.AppImage (1-klik za svaki Linux)
+                   - TCS-Server-Linux-2.44.0-x64.tar.gz     (Prijenosni + pokreni-server.sh)
+                   - TCS-Klijent-Linux-2.44.0-amd64.deb     (Kali / Ubuntu / Debian)
+                   - TCS-Klijent-Linux-2.44.0-x86_64.rpm    (Rocky / RHEL / Fedora)
+                   - TCS-Klijent-Linux-2.44.0-x86_64.AppImage (1-klik za svaki Linux)
+                   - TCS-Klijent-Linux-2.44.0-x64.tar.gz    (Prijenosni + pokreni-klijent.sh)
 ================================================================================
 
 SADRŽAJ
@@ -32,7 +32,7 @@ SADRŽAJ
 1. PREGLED SUSTAVA, PREUZIMANJE PAKETA I SISTEMSKI ZAHTJEVI
 ================================================================================
 
-Linux izdanje TCS v2.43 donosi kompletnu grafičku (Desktop) i poslužiteljsku
+Linux izdanje TCS v2.44 donosi kompletnu grafičku (Desktop) i poslužiteljsku
 (Headless systemd) podršku za zatvorene LAN mreže sa 100% lokalno ugrađenim
 fontovima (Inter i Plus Jakarta Sans — nula vanjskih internet zahtjeva),
 automatskom HTTPS / WSS (TLS) enkripcijom, ugrađenim --no-sandbox pokretanjem
@@ -43,8 +43,8 @@ automatskom HTTPS / WSS (TLS) enkripcijom, ugrađenim --no-sandbox pokretanjem
 
 VAŽNO — ODAKLE PREUZETI LINUX PAKETE (IZBJEGAVAJTE GIT LFS POINTER):
   - Prave instalacijske pakete (70–100 MB) uvijek preuzimajte s:
-      1) USB paketa: F:\TCS-USB-Paket-v2.43\tcs-server-v2.43\Linux-x64\
-                     F:\TCS-USB-Paket-v2.43\tcs-client-v2.43\Linux-x64\
+      1) USB paketa: F:\TCS-USB-Paket-v2.44\tcs-server-v2.44\Linux-x64\
+                     F:\TCS-USB-Paket-v2.44\tcs-client-v2.44\Linux-x64\
       2) GitHub Releases (direktno skidanje bez Git LFS-a):
          https://github.com/s5g0102zone1/tcs/releases/tag/linux-latest
   - NE skidajte .tar.gz datoteke putem "git clone" (bez git-lfs) niti putem
@@ -75,27 +75,27 @@ Sistemski zahtjevi:
 
 Opcija A — Kali Linux / Ubuntu / Debian / Mint (.deb — NAJJEDNOSTAVNIJE):
   Preuzimanje i instalacija u jednoj naredbi (ili kopirajte .deb s USB-a):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.43.0-amd64.deb
-    sudo apt install -y ./TCS-Server-Linux-2.43.0-amd64.deb
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.44.0-amd64.deb
+    sudo apt install -y ./TCS-Server-Linux-2.44.0-amd64.deb
   Pokretanje:
     - Kliknite "Tactical Chat System - Server" u izborniku aplikacija, ILI:
     - Terminal: "/opt/Tactical Chat System - Server/tactical-chat-system-server"
 
 Opcija B — Rocky Linux / RHEL / AlmaLinux / Fedora (.rpm — NAJJEDNOSTAVNIJE):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.43.0-x86_64.rpm
-    sudo dnf install -y ./TCS-Server-Linux-2.43.0-x86_64.rpm
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.44.0-x86_64.rpm
+    sudo dnf install -y ./TCS-Server-Linux-2.44.0-x86_64.rpm
   Pokretanje:
     - Kliknite "Tactical Chat System - Server" u izborniku aplikacija, ILI:
     - Terminal: "/opt/Tactical Chat System - Server/tactical-chat-system-server"
 
 Opcija C — 1-klik AppImage (radi na SVAKOM Linuxu bez instalacije i bez sudo):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.43.0-x86_64.AppImage
-    chmod +x TCS-Server-Linux-2.43.0-x86_64.AppImage
-    ./TCS-Server-Linux-2.43.0-x86_64.AppImage
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Server-Linux-2.44.0-x86_64.AppImage
+    chmod +x TCS-Server-Linux-2.44.0-x86_64.AppImage
+    ./TCS-Server-Linux-2.44.0-x86_64.AppImage
 
 Opcija D — Prijenosni .tar.gz (ne zahtijeva sudo niti vanjsku install skriptu):
-    tar -xzf TCS-Server-Linux-2.43.0-x64.tar.gz
-    cd TCS-Server-Linux-2.43.0-x64
+    tar -xzf TCS-Server-Linux-2.44.0-x64.tar.gz
+    cd TCS-Server-Linux-2.44.0-x64
     chmod +x pokreni-server.sh instaliraj-precac.sh
     ./pokreni-server.sh                (pokreće Desktop GUI s --no-sandbox)
     ./pokreni-server.sh --headless     (pokreće samo server u terminalu bez GUI-a)
@@ -144,13 +144,17 @@ Za Linux servere bez monitora/GUI-a (npr. Rocky Linux Minimal Server preko SSH-a
 ================================================================================
 
 4.1 Podešavanje kroz Linux GUI poslužitelja (ZADANO AUTH_MODE=ldap, bez restarta!):
-  Od v2.43 Linux TCS Poslužitelj automatski kreće u LDAP / Samba AD načinu rada
+  Od v2.44 Linux TCS Poslužitelj automatski kreće u LDAP / Samba AD načinu rada
   (AUTH_MODE=ldap u login.env). Za unos adrese vašeg LDAP/Samba poslužitelja:
   1. Kliknite gumb "LDAP / Samba" u gornjoj traci poslužitelja.
   2. Odaberite Način autentikacije (Lokalno ili LDAP / Samba AD / AD) i Tip
      direktorija (Samba AD DC ili OpenLDAP / FreeIPA / POSIX LDAP).
   3. Unesite LDAP/LDAPS URL, Base DN, Domenu, NetBIOS, Bind DN/lozinku i nazive
-     grupa za uloge (TCS-Admins, TCS-Commanders, TCS-Operators).
+     grupa za uloge (polja su prazna sa zatamnjenim primjerima malim slovima:
+     npr. dc=tcs,dc=lan, cn=admin,dc=tcs,dc=lan, cn=TCS-Admins).
+     Opcija "Strogo provjeri TLS/LDAPS certifikat" vrijedi samo za šifrirani
+     ldaps:// (port 636): uključeno zahtijeva pouzdani CA certifikat, a
+     isključeno dopušta samopotpisani (self-signed) certifikat ili ldap:// (389).
   4. Kliknite "Testiraj LDAP / Samba vezu" za trenutnu dijagnostiku i latenciju.
   5. Kliknite "Spremi i primijeni" — zapisuje se u login.env i aktivira ODMAH.
 
@@ -192,27 +196,27 @@ Za Linux servere bez monitora/GUI-a (npr. Rocky Linux Minimal Server preko SSH-a
 ================================================================================
 
   Opcija A — Kali / Ubuntu / Debian (.deb — PREPORUČENO):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.43.0-amd64.deb
-    sudo apt install -y ./TCS-Klijent-Linux-2.43.0-amd64.deb
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.44.0-amd64.deb
+    sudo apt install -y ./TCS-Klijent-Linux-2.44.0-amd64.deb
 
   Opcija B — Rocky / RHEL / Fedora (.rpm — PREPORUČENO):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.43.0-x86_64.rpm
-    sudo dnf install -y ./TCS-Klijent-Linux-2.43.0-x86_64.rpm
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.44.0-x86_64.rpm
+    sudo dnf install -y ./TCS-Klijent-Linux-2.44.0-x86_64.rpm
 
   Opcija C — 1-klik AppImage (bez instalacije):
-    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.43.0-x86_64.AppImage
-    chmod +x TCS-Klijent-Linux-2.43.0-x86_64.AppImage
-    ./TCS-Klijent-Linux-2.43.0-x86_64.AppImage
+    curl -LO https://github.com/s5g0102zone1/tcs/releases/download/linux-latest/TCS-Klijent-Linux-2.44.0-x86_64.AppImage
+    chmod +x TCS-Klijent-Linux-2.44.0-x86_64.AppImage
+    ./TCS-Klijent-Linux-2.44.0-x86_64.AppImage
 
   Opcija D — Prijenosni .tar.gz:
-    tar -xzf TCS-Klijent-Linux-2.43.0-x64.tar.gz
-    cd TCS-Klijent-Linux-2.43.0-x64
+    tar -xzf TCS-Klijent-Linux-2.44.0-x64.tar.gz
+    cd TCS-Klijent-Linux-2.44.0-x64
     chmod +x pokreni-klijent.sh instaliraj-precac.sh
     ./pokreni-klijent.sh
     ./instaliraj-precac.sh
 
 Direktna LDAP / Samba AD prijava u Linux TCS Klijent (4 polja):
-  Linux klijent od v2.43 odmah otvara direktnu domensku prijavu (polja "Ime i
+  Linux klijent od v2.44 odmah otvara direktnu domensku prijavu (polja "Ime i
   prezime" i "Postrojba" su uklonjena jer se automatski učitavaju iz direktorija):
   1. Pokrenite "Tactical Chat System - Klijent" iz izbornika aplikacija (ili iz
      terminala: tactical-chat-system-client).
@@ -220,9 +224,11 @@ Direktna LDAP / Samba AD prijava u Linux TCS Klijent (4 polja):
      ihorvat@tcs.lan).
   3. Odaberite čin putem taktičkog izbornika činova (pretraga po nazivu ili
      NATO kodu OR-1–OF-9, grupirano po kategorijama).
-  4. Unesite domensku (LDAP / Samba) lozinku i adresu poslužitelja (npr.
-     192.168.100.10:3000). Ime (displayName/cn) i postrojba (department/ou)
-     automatski se povlače iz Samba AD / OpenLDAP poslužitelja.
+  4. Unesite lozinku i OBAVEZNO točnu IP adresu poslužitelja (npr.
+     192.168.100.10:3000 — prijava nije dopuštena ako je polje prazno).
+     Cijeli Login ekran (oznaka statusa, podnaslov i polja) automatski se
+     prilagođava postavkama poslužitelja (OpenLDAP / FreeIPA ili Samba AD).
+     Ime (displayName/cn) i postrojba (department/ou) povlače se automatski.
 
 ================================================================================
 6. KORAK 5: OPERATIVNE FUNKCIJE (NATO IZVJEŠĆA, SMAJLIĆI, MGRS / OFFLINE KARTA)
@@ -283,13 +289,13 @@ Najčešći problemi na Linuxu:
   1. "gzip: stdin: not in gzip format" kod tar -xzf:
      -> Skinut je 134-bajtni Git LFS pointer umjesto prave arhive. Provjerite
         veličinu s "ls -lh" i preuzmite paket iz GitHub Releases (linux-latest)
-        ili iz USB foldera F:\TCS-USB-Paket-v2.43\.
+        ili iz USB foldera F:\TCS-USB-Paket-v2.44\.
   2. "cannot execute binary file" kod pokretanja skripte:
      -> Nemojte koristiti staru install-tcs-server.sh skriptu. Za Kali/Ubuntu
-        instalirajte .deb ("sudo apt install ./TCS-Server-Linux-2.43.0-amd64.deb"),
+        instalirajte .deb ("sudo apt install ./TCS-Server-Linux-2.44.0-amd64.deb"),
         za Rocky/Fedoru .rpm, za bilo koji Linux .AppImage, a iz .tar.gz
         pokrenite "./pokreni-server.sh".
-  3. Electron "SUID sandbox" greška -> od v2.43 automatski je ugrađen --no-sandbox
+  3. Electron "SUID sandbox" greška -> od v2.44 automatski je ugrađen --no-sandbox
      unutar aplikacije; kod starijih distribucija može se dodati ručno --no-sandbox.
   4. Self-signed LDAPS certifikat -> postavite AD_TLS_REJECT_UNAUTHORIZED=false
      ili uvezite CA u /etc/pki/ca-trust/source/anchors/ + sudo update-ca-trust.

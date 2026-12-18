@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function normalizeServerUrl(raw) {
         const cleaned = String(raw || "").trim().replace(/\/+$/, "");
-        if (!cleaned) return "https://localhost:3000";
+        if (!cleaned) return "";
         if (/^https?:\/\//i.test(cleaned)) return cleaned;
         if (/:\d+$/.test(cleaned)) return `https://${cleaned}`;
         return `https://${cleaned}:3000`;
@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
             if (saved && saved.serverUrl) return normalizeServerUrl(saved.serverUrl);
         } catch (_) {}
-        return "https://localhost:3000";
+        return "";
     })();
 
     function resolveFileUrl(rawUrl) {
@@ -815,7 +815,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
         const serverUrlEl = document.getElementById("serverUrlInput");
         if (serverUrlEl) {
-            serverUrlEl.value = SOCKET_URL.replace(/^https?:\/\//i, "");
+            serverUrlEl.value = SOCKET_URL ? SOCKET_URL.replace(/^https?:\/\//i, "") : "";
         }
         const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
         if (saved) {
@@ -1267,61 +1267,95 @@ document.addEventListener("DOMContentLoaded", () => {
     let detectedServerAuthMode = isLinuxClient ? "ldap" : "local";
     let detectedServerDirType = "samba";
     let detectedServerOnline = false;
+    let detectedServerState = "empty"; // empty | online | offline
     let authProbeTimer = null;
 
     function isDirectLdapLogin() {
         return isLinuxClient || detectedServerAuthMode === "ldap";
     }
 
-    function updateLoginAuthModeUI(mode, dirType, serverOnline) {
+    function updateLoginAuthModeUI(mode, dirType, serverState) {
         const badgeEl = document.getElementById("loginAuthModeBadge");
         const adGroupEl = document.getElementById("adUsernameGroup");
+        const adInputEl = document.getElementById("adUsernameInput");
         const nameGroupEl = document.getElementById("nameFieldGroup");
         const unitGroupEl = document.getElementById("unitFieldGroup");
         const subtitleEl = document.getElementById("loginSubtitle");
         const passEl = document.getElementById("passwordInput");
         const isEn = window.TCS_I18N && window.TCS_I18N.getLang && window.TCS_I18N.getLang() === "en";
 
-        detectedServerOnline = Boolean(serverOnline);
-        if (serverOnline) {
-            detectedServerAuthMode = mode === "ldap" ? "ldap" : (isLinuxClient ? "ldap" : "local");
+        const normalizedState = serverState === true ? "online" : (serverState === false ? "offline" : (serverState || "empty"));
+        detectedServerState = normalizedState;
+        detectedServerOnline = normalizedState === "online";
+
+        if (detectedServerOnline) {
+            detectedServerAuthMode = mode === "ldap" ? "ldap" : "local";
             detectedServerDirType = dirType === "openldap" ? "openldap" : "samba";
         } else {
             detectedServerAuthMode = isLinuxClient ? "ldap" : "local";
         }
 
         const directLdap = isDirectLdapLogin();
+        const isOpenLdap = detectedServerOnline && detectedServerAuthMode === "ldap" && detectedServerDirType === "openldap";
+        const isSambaAd = detectedServerOnline && detectedServerAuthMode === "ldap" && detectedServerDirType === "samba";
+
         if (adGroupEl) adGroupEl.style.display = directLdap ? "" : "none";
         if (nameGroupEl) nameGroupEl.style.display = directLdap ? "none" : "";
         if (unitGroupEl) unitGroupEl.style.display = directLdap ? "none" : "";
 
+        if (adInputEl) {
+            const userKey = isOpenLdap
+                ? "login.adUserOpenLdapPh"
+                : (isSambaAd ? "login.adUserSambaPh" : "login.adUserPh");
+            adInputEl.setAttribute("data-i18n-placeholder", userKey);
+            adInputEl.placeholder = window.TCS_I18N
+                ? window.TCS_I18N.t(userKey)
+                : (isOpenLdap
+                    ? "OpenLDAP / FreeIPA korisničko ime (npr. ihorvat)"
+                    : "LDAP / Samba korisničko ime (npr. ihorvat ili TCS\\ihorvat)");
+        }
+
         if (subtitleEl) {
-            const subKey = directLdap ? "login.subtitleLdap" : "login.subtitle";
+            const subKey = !directLdap
+                ? "login.subtitle"
+                : (isOpenLdap ? "login.subtitleOpenLdap" : (isSambaAd ? "login.subtitleSamba" : "login.subtitleLdap"));
             subtitleEl.setAttribute("data-i18n", subKey);
             subtitleEl.textContent = window.TCS_I18N
                 ? window.TCS_I18N.t(subKey)
-                : (directLdap
-                    ? "Prijava putem LDAP / Samba AD domenskog računa (ime i postrojba učitavaju se automatski)."
-                    : "Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj.");
+                : (!directLdap
+                    ? "Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj."
+                    : (isOpenLdap
+                        ? "Prijava putem OpenLDAP / FreeIPA računa (ime i postrojba učitavaju se automatski)."
+                        : "Prijava putem LDAP / Samba AD domenskog računa (ime i postrojba učitavaju se automatski)."));
         }
 
         if (passEl) {
-            const passKey = directLdap ? "login.passLdapPh" : "login.passPh";
+            const passKey = (!directLdap || (detectedServerOnline && detectedServerAuthMode === "local"))
+                ? "login.passPh"
+                : (isOpenLdap ? "login.passOpenLdapPh" : (isSambaAd ? "login.passSambaPh" : "login.passLdapPh"));
             passEl.setAttribute("data-i18n-placeholder", passKey);
             passEl.placeholder = window.TCS_I18N
                 ? window.TCS_I18N.t(passKey)
-                : (directLdap ? "Domenska (LDAP / Samba) lozinka" : "Pristupna lozinka");
+                : (passKey === "login.passPh"
+                    ? "Pristupna lozinka"
+                    : (isOpenLdap ? "OpenLDAP / FreeIPA lozinka" : "Domenska (LDAP / Samba) lozinka"));
         }
 
         if (badgeEl) {
-            if (!directLdap && !serverOnline) {
-                badgeEl.style.display = "none";
-            } else if (directLdap) {
-                const dirLabel = detectedServerDirType === "openldap" ? "OPENLDAP" : "SAMBA AD / LDAP";
+            if (detectedServerOnline) {
+                const modeLabel = detectedServerAuthMode === "ldap"
+                    ? (detectedServerDirType === "openldap" ? "OPENLDAP" : "SAMBA AD")
+                    : (isEn ? "LOCAL AUTH" : "LOKALNA PRIJAVA");
+                badgeEl.className = `login-auth-mode-badge ${detectedServerAuthMode === "ldap" ? "is-ldap" : "is-local"}`;
+                badgeEl.textContent = `● ${isEn ? "Server online" : "Poslužitelj aktivan"} • ${modeLabel}`;
+                badgeEl.style.display = "inline-flex";
+            } else if (normalizedState === "offline") {
+                badgeEl.className = "login-auth-mode-badge is-offline";
+                badgeEl.textContent = `● ${isEn ? "Server unreachable" : "Poslužitelj nedostupan"}`;
+                badgeEl.style.display = "inline-flex";
+            } else if (isLinuxClient) {
                 badgeEl.className = "login-auth-mode-badge is-ldap";
-                badgeEl.textContent = serverOnline
-                    ? `● ${isEn ? "Server online" : "Poslužitelj aktivan"} • ${dirLabel}`
-                    : `● ${dirLabel} ${isEn ? "DIRECT SIGN-IN" : "PRIJAVA"}`;
+                badgeEl.textContent = `● ${isEn ? "Enter server IP • LDAP / Samba" : "Unesite IP poslužitelja • LDAP / Samba"}`;
                 badgeEl.style.display = "inline-flex";
             } else {
                 badgeEl.style.display = "none";
@@ -1329,13 +1363,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, false);
+    updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, "empty");
     document.getElementById("loginLangToggleBtn")?.addEventListener("click", () => {
-        setTimeout(() => updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, detectedServerOnline), 20);
+        setTimeout(() => updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, detectedServerState), 20);
     });
 
     async function probeServerAuthMode(rawUrl) {
-        const target = normalizeServerUrl(rawUrl || document.getElementById("serverUrlInput")?.value || SOCKET_URL);
+        const typed = String(rawUrl !== undefined ? rawUrl : (document.getElementById("serverUrlInput")?.value || "")).trim();
+        if (!typed) {
+            updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "empty");
+            return;
+        }
+        const target = normalizeServerUrl(typed);
+        if (!target) {
+            updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "empty");
+            return;
+        }
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const tid = setTimeout(() => { try { controller?.abort(); } catch (_) {} }, 1800);
         try {
@@ -1346,14 +1389,14 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             clearTimeout(tid);
             if (!resp.ok) {
-                updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", false);
+                updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "offline");
                 return;
             }
             const data = await resp.json();
-            updateLoginAuthModeUI(data?.authMode || (isLinuxClient ? "ldap" : "local"), data?.directoryType || "samba", true);
+            updateLoginAuthModeUI(data?.authMode || "local", data?.directoryType || "samba", "online");
         } catch (_) {
             clearTimeout(tid);
-            updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", false);
+            updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "offline");
         }
     }
 
@@ -1366,7 +1409,7 @@ document.addEventListener("DOMContentLoaded", () => {
         loginServerUrlEl.addEventListener("input", scheduleProbe);
         loginServerUrlEl.addEventListener("blur", () => probeServerAuthMode(loginServerUrlEl.value));
     }
-    setTimeout(() => probeServerAuthMode(SOCKET_URL), 250);
+    setTimeout(() => probeServerAuthMode(loginServerUrlEl?.value || SOCKET_URL), 250);
 
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
@@ -1378,6 +1421,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const rankEl = document.getElementById("rankSelect");
             const unitEl = document.getElementById("unitInput");
             const passEl = document.getElementById("passwordInput");
+            const serverUrlEl = document.getElementById("serverUrlInput");
             const errorEl = document.getElementById("loginErrorMsg");
 
             const directLdap = isDirectLdapLogin();
@@ -1387,11 +1431,19 @@ document.addEventListener("DOMContentLoaded", () => {
             const rank = rankEl?.value || "";
             const unit = directLdap ? "" : (unitEl?.value || "").trim();
             const password = passEl?.value || "";
+            const rawServer = (serverUrlEl?.value || "").trim();
+            const queryServer = new URLSearchParams(window.location.search).get("server");
 
             const rankFocusEl = document.getElementById("rankPickerBtn") || rankEl;
+            if (!rawServer && !queryServer) {
+                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingServer") : "Unesite točnu IP adresu ili naziv poslužitelja (npr. 192.168.100.10:3000).";
+                triggerLoginShake(serverUrlEl);
+                serverUrlEl?.focus();
+                return;
+            }
             if (directLdap) {
                 if (!adUsername || !rank || !password.trim()) {
-                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingLdap") : "Unesite LDAP / Samba korisničko ime, čin i domensku lozinku.";
+                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingLdap") : "Unesite LDAP / Samba korisničko ime, čin, lozinku i adresu poslužitelja.";
                     const missingEl = !adUsername ? adUserEl : (!rank ? rankFocusEl : passEl);
                     triggerLoginShake(missingEl);
                     missingEl?.focus();
@@ -1399,7 +1451,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             } else {
                 if (!name || !rank || !unit || !password.trim()) {
-                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu i lozinku.";
+                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu, lozinku i adresu poslužitelja.";
                     const missingEl = !name ? nameEl : (!rank ? rankFocusEl : (!unit ? unitEl : passEl));
                     triggerLoginShake(missingEl);
                     missingEl?.focus();
@@ -1409,9 +1461,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (errorEl) errorEl.textContent = "";
 
-            const serverUrlEl = document.getElementById("serverUrlInput");
-            const rawServer = (serverUrlEl?.value || "").trim();
-            if (!new URLSearchParams(window.location.search).get("server")) {
+            if (!queryServer) {
                 SOCKET_URL = normalizeServerUrl(rawServer);
                 if (tacticalMapCtrl && typeof tacticalMapCtrl.setTileBaseUrl === "function") {
                     tacticalMapCtrl.setTileBaseUrl(SOCKET_URL);

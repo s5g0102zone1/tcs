@@ -5028,6 +5028,17 @@ body.tcc-dark .login-auth-mode-badge.is-ldap,
     color: #f3cc7a;
 }
 
+.login-auth-mode-badge.is-offline {
+    border-color: rgba(220, 38, 38, 0.42);
+    background: rgba(220, 38, 38, 0.10);
+    color: #b91c1c;
+}
+
+body.tcc-dark .login-auth-mode-badge.is-offline,
+.dark-theme .login-auth-mode-badge.is-offline {
+    color: #fca5a5;
+}
+
 .login-ad-toggle {
     background: transparent;
     border: none;
