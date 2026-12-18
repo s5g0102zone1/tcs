@@ -134,7 +134,8 @@ let activeEmitLogFn = null;
 
 function readAuthConfigFromEnv() {
     const ldapSupported = isLdapSupportedPlatform();
-    const modeRaw = String(process.env.AUTH_MODE || "local").trim().toLowerCase();
+    const defaultMode = ldapSupported ? "ldap" : "local";
+    const modeRaw = String(process.env.AUTH_MODE || defaultMode).trim().toLowerCase();
     const authMode = (ldapSupported && modeRaw === "ldap") ? "ldap" : "local";
     const dirRaw = String(process.env.AD_DIRECTORY_TYPE || "samba").trim().toLowerCase();
     const directoryType = dirRaw === "openldap" ? "openldap" : "samba";
@@ -505,6 +506,7 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
             samAccountName: shortUser,
             adDisplayName: firstLdapAttr(entry, "displayName", "cn"),
             adDepartment: firstLdapAttr(entry, "department", "ou"),
+            adTitle: firstLdapAttr(entry, "title"),
             role,
             roleLabel: ROLE_LABELS[role]
         };
@@ -547,6 +549,7 @@ async function authenticateAgainstSambaAd(usernameInput, password) {
         samAccountName,
         adDisplayName: firstLdapAttr(entry, "displayName", "cn"),
         adDepartment: firstLdapAttr(entry, "department", "ou"),
+        adTitle: firstLdapAttr(entry, "title"),
         role,
         roleLabel: ROLE_LABELS[role]
     };
@@ -575,6 +578,7 @@ function authenticateLocal(password) {
         samAccountName: null,
         adDisplayName: null,
         adDepartment: null,
+        adTitle: null,
         role,
         roleLabel: ROLE_LABELS[role]
     };
@@ -1565,12 +1569,17 @@ function startServer(onLog, port = 3000) {
                     : authenticateLocal(userData.password);
 
                 const sessionToken = crypto.randomBytes(24).toString("hex");
+                const isLdapAuth = authConfig.authMode === "ldap";
                 const user = {
                     id: userData.id,
-                    username: userData.username || authResult.samAccountName || String(userData.name || "").toLowerCase().replace(/\s+/g, "."),
-                    name: userData.name || authResult.adDisplayName || authResult.samAccountName || "Operater",
-                    rank: userData.rank || "Vojnik",
-                    unit: userData.unit || authResult.adDepartment || "TCS",
+                    username: authResult.samAccountName || userData.username || String(userData.name || "").toLowerCase().replace(/\s+/g, "."),
+                    name: isLdapAuth
+                        ? (authResult.adDisplayName || authResult.samAccountName || userData.name || "Operater")
+                        : (userData.name || authResult.adDisplayName || userData.username || "Operater"),
+                    rank: userData.rank || authResult.adTitle || "Vojnik",
+                    unit: isLdapAuth
+                        ? (authResult.adDepartment || userData.unit || "TCS")
+                        : (userData.unit || authResult.adDepartment || "TCS"),
                     adAccount: authResult.upn,
                     role: authResult.role,
                     roleLabel: authResult.roleLabel,
