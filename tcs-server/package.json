@@ -1,7 +1,7 @@
 {
   "name": "tactical-chat-system-server",
   "productName": "Tactical Chat System - Server",
-  "version": "2.44.0",
+  "version": "2.45.0",
   "description": "Centralni LAN poslužitelj za Tactical Chat System (TCS) — sigurna razmjena poruka, operativni kanali i nadzor spojenih klijenata",
   "homepage": "https://github.com/s5g0102zone1/tcs",
   "author": "Tactical Chat System <tcs@local.lan>",

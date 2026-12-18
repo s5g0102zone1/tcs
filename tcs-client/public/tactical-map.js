@@ -306,6 +306,12 @@
                 tile.onload = () => {
                     tileOkCount += 1;
                     tile.style.opacity = "1";
+                    if (offlineBaseGroup && map.hasLayer(offlineBaseGroup)) {
+                        try { map.removeLayer(offlineBaseGroup); } catch (_) {}
+                    }
+                    if (!mapState.layers.counties && countiesGroup && map.hasLayer(countiesGroup)) {
+                        try { map.removeLayer(countiesGroup); } catch (_) {}
+                    }
                     done(null, tile);
                 };
                 tile.onerror = () => {
@@ -319,10 +325,11 @@
                         tileFailCount += 1;
                         // Hide broken image icon so the built-in offline Croatia vector map underneath shines cleanly
                         tile.style.opacity = "0";
-                        if (tileFailCount >= 4 && tileOkCount === 0 && !mapState.layers.counties) {
-                            // Auto-reveal crisp offline county boundaries when running 100% offline without cached tiles
+                        if (tileFailCount >= 4 && tileOkCount === 0) {
+                            // Auto-reveal built-in offline Croatia vector map ONLY when running 100% offline with 0 loaded tiles
                             try {
-                                countiesGroup.addTo(map);
+                                if (offlineBaseGroup && !map.hasLayer(offlineBaseGroup)) offlineBaseGroup.addTo(map);
+                                if (!mapState.layers.counties && countiesGroup && !map.hasLayer(countiesGroup)) countiesGroup.addTo(map);
                             } catch (_) {}
                         }
                         done(null, tile);
@@ -342,13 +349,20 @@
         const mgrsGridLayer = MGRS.createLeafletMgrsGridLayer(L);
         mgrsGridLayer.addTo(map);
 
-        // Built-in 100% OFFLINE vector silhouette of Croatia + cities (sits subtly behind raster tiles so the map is NEVER blank!)
-        const offlineBaseGroup = L.layerGroup().addTo(map);
+        // Built-in 100% OFFLINE vector silhouette of Croatia + cities
+        // Placed strictly BELOW tilePane (z-index 150 < 200) and ONLY shown when 0 raster tiles load (true offline mode)!
+        const offlineBasePane = map.createPane("tcsOfflineBasePane");
+        if (offlineBasePane) {
+            offlineBasePane.style.zIndex = "150";
+            offlineBasePane.style.pointerEvents = "none";
+        }
+        const offlineBaseGroup = L.layerGroup();
         if (data && Array.isArray(data.counties)) {
             data.counties.forEach((county) => {
                 county.polygons.forEach((poly) => {
                     const rings = poly.map((ring) => ring.map((pt) => [pt[1], pt[0]]));
                     L.polygon(rings, {
+                        pane: "tcsOfflineBasePane",
                         color: "#2f6b48",
                         weight: 1.0,
                         opacity: 0.65,
@@ -362,15 +376,14 @@
         if (data && Array.isArray(data.cities)) {
             data.cities.slice(0, 18).forEach((city) => {
                 L.circleMarker([city.lat, city.lon], {
+                    pane: "tcsOfflineBasePane",
                     radius: city.capital ? 4.5 : 3,
                     color: "#86efac",
                     weight: 1.2,
                     fillColor: city.capital ? "#22c55e" : "#16a34a",
                     fillOpacity: 0.85,
                     interactive: false
-                })
-                    .bindTooltip(city.name, { permanent: Boolean(city.capital), direction: "right", offset: [6, 0], className: "tcs-offline-city-lbl" })
-                    .addTo(offlineBaseGroup);
+                }).addTo(offlineBaseGroup);
             });
         }
 
