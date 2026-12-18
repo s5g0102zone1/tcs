@@ -8,8 +8,10 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client",
+    "prepare:sidebar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client -SkipClean",
     "prebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prebuild.ps1 -Mode client",
+    "prebuild:x64": "npm run prepare:sidebar",
+    "prebuild:x32": "npm run prepare:sidebar",
     "build": "npm run build:x64 && npm run build:x32",
     "build:x64": "electron-builder --win nsis --x64 -c.win.artifactName=TCS-Klijent-Setup-${version}-x64.${ext}",
     "build:x32": "electron-builder --win nsis --ia32 -c.win.artifactName=TCS-Klijent-Setup-${version}-x32.${ext}",
