@@ -1,9 +1,9 @@
 {
-  "version": "2.45",
-  "versionCode": 245,
-  "apkFile": "TCS-Mobile-v2.45.apk",
+  "version": "2.46",
+  "versionCode": 246,
+  "apkFile": "TCS-Mobile-v2.46.apk",
   "apkUrl": "https://github.com/s5g0102zone1/tcs/releases/download/mobile-latest/TCS-Mobile-latest.apk",
   "rawApkUrl": "https://raw.githubusercontent.com/s5g0102zone1/tcs/main/mobile/builds/android/TCS-Mobile-latest.apk",
-  "notes": "TCS Mobile v2.45: sklopiva traka Taktičke karte, full-soldier kompaktni login i 1-tap In-App ažuriranje.",
-  "updatedAt": "2026-12-18T21:30:07Z"
+  "notes": "TCS Mobile v2.46: sklopiva traka Taktičke karte, full-soldier kompaktni login i 1-tap In-App ažuriranje.",
+  "updatedAt": "2026-12-18T22:00:18Z"
 }
