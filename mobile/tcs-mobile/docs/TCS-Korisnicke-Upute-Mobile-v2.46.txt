@@ -1,12 +1,12 @@
 ================================================================================
-TACTICAL CHAT SYSTEM (TCS) v2.45 — KORISNIČKE UPUTE ZA MOBILNE UREĐAJE
+TACTICAL CHAT SYSTEM (TCS) v2.46 — KORISNIČKE UPUTE ZA MOBILNE UREĐAJE
 Android APK (Tactical Chat System (TCS)) & iOS (iPhone / iPad PWA)
 ================================================================================
 
 SADRŽAJ:
-  1. Pregled i namjena mobilne verzije (v2.45)
+  1. Pregled i namjena mobilne verzije (v2.46)
   2. Mrežna topologija: Kako spojiti mobitele s računalima u zatvorenom LAN-u
-  3. Instalacija na Android uređaje (TCS-Mobile-v2.45.apk)
+  3. Instalacija na Android uređaje (TCS-Mobile-v2.46.apk)
   4. Korištenje na iPhone / iPad (iOS) uređajima (Safari Standalone PWA)
   5. Prijava, automatsko Wi-Fi pronalaženje poslužitelja i izbor čina
   6. Navigacija, kanali, privatni razgovori (DM) i korisnici u mreži
@@ -18,10 +18,10 @@ SADRŽAJ:
  12. Rješavanje najčešćih problema (Troubleshooting)
 
 --------------------------------------------------------------------------------
-1. PREGLED I NAMJENA MOBILNE VERZIJE (v2.45)
+1. PREGLED I NAMJENA MOBILNE VERZIJE (v2.46)
 --------------------------------------------------------------------------------
-Tactical Chat System (TCS) Mobile v2.45 je potpuno odvojena mobilna aplikacija
-usklađena s verzijom desktop sustava (TCS Server v2.45 i TCS Klijent v2.45).
+Tactical Chat System (TCS) Mobile v2.46 je potpuno odvojena mobilna aplikacija
+usklađena s verzijom desktop sustava (TCS Server v2.46 i TCS Klijent v2.46).
 
 - Svi Android mobiteli, iOS uređaji i Windows/Linux računala spajaju se na ISTI
   TCS Poslužitelj i dijele iste kanale, privatne poruke (DM), zapovijedi (ACK),
@@ -58,13 +58,13 @@ mobitela u zatvorenu mrežu s računalima odaberite jednu od 3 opcije:
       izravno LAN kabelom u switch.
 
 --------------------------------------------------------------------------------
-3. INSTALACIJA NA ANDROID UREĐAJE (TCS-Mobile-v2.45.apk)
+3. INSTALACIJA NA ANDROID UREĐAJE (TCS-Mobile-v2.46.apk)
 --------------------------------------------------------------------------------
 1. Na računalu pokrenite TCS Poslužitelj i kliknite "POKRENI POSLUŽITELJ"
    (standardno port 3000, HTTPS/TLS enkripcija).
-2. Kopirajte datoteku "TCS-Mobile-v2.45.apk" s USB sticka na Android telefon
+2. Kopirajte datoteku "TCS-Mobile-v2.46.apk" s USB sticka na Android telefon
    (ili preuzmite s GitHub Releases -> mobile-latest).
-3. Na Android telefonu otvorite datoteku "TCS-Mobile-v2.45.apk".
+3. Na Android telefonu otvorite datoteku "TCS-Mobile-v2.46.apk".
 4. Ako Android zatraži dopuštenje za instalaciju iz ovog izvora (Datoteke /
    Chrome), uključite dopuštenje i dodirnite "Instaliraj".
 5. Nakon instalacije na ekranu se pojavljuje ikona "Tactical Chat System (TCS)".
@@ -83,7 +83,7 @@ Apple Developer/Enterprise licence, stoga iOS uređaji koriste puni Standalone
 PWA način rada:
 
 1. Na računalu uz pokrenuti TCS Poslužitelj (port 3000) otvorite podmapu
-   "iOS-i-WiFi-PWA" unutar "tcs-mobile-v2.45" i pokrenite:
+   "iOS-i-WiFi-PWA" unutar "tcs-mobile-v2.46" i pokrenite:
      Pokreni-TCS-Mobile.bat
    (Zahtijeva instaliran Node.js LTS na računalu poslužitelja.)
 2. Prozor će prikazati točnu Wi-Fi adresu računala, npr.:
@@ -181,7 +181,7 @@ poslati i u chat.
 --------------------------------------------------------------------------------
 10. AŽURIRANJE IZ SAME APLIKACIJE (1-TAP IN-APP UPDATE)
 --------------------------------------------------------------------------------
-Nakon prve instalacije APK-a v2.45, buduća ažuriranja možete preuzimati izravno
+Nakon prve instalacije APK-a v2.46, buduća ažuriranja možete preuzimati izravno
 iz aplikacije bez ručnog kopiranja:
 1. Otvorite ☰ -> ⚙ Postavke -> "TCS Mobile Ažuriranje".
 2. Dodirnite "↻ Provjeri" (aplikacija automatski provjerava i 4 s nakon pokretanja).
@@ -218,5 +218,10 @@ iz aplikacije bez ručnog kopiranja:
       U nativnom Android APK-u GPS radi izravno bez obzira na Wi-Fi.
 
 ================================================================================
-Tactical Chat System (TCS) v2.45 • Dokumentacija mobilne verzije
+Tactical Chat System (TCS) v2.46 • Dokumentacija mobilne verzije
 ================================================================================
+
+NAPOMENA ZA v2.46 (POJEDNOSTAVLJENA PRIJAVA I AUTO-OTKRIVANJE):
+- Uklonjeni su odabir čina i polje Postrojba iz prijave i chat sučelja — za prijavu unosite samo ime i prezime te pristupnu lozinku.
+- Adresa i port poslužitelja automatski se povlače s aktivnog TCS poslužitelja na LAN mreži (UDP 41234).
+- Dvoklikom na bilo kojeg korisnika na desnoj strani chata odmah otvarate privatni razgovor.

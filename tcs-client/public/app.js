@@ -73,11 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function sortUsersByRankDesc(users) {
-        return [...users].sort((a, b) => {
-            const diff = getRankScore(a.rank) - getRankScore(b.rank);
-            if (diff !== 0) return diff;
-            return String(a.name || "").localeCompare(String(b.name || ""), "hr");
-        });
+        return [...users].sort((a, b) =>
+            String(a.name || "").localeCompare(String(b.name || ""), "hr")
+        );
     }
 
     let ipcRenderer = null;
@@ -1096,12 +1094,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const roleTag = window.TCS_I18N
             ? window.TCS_I18N.t(`role.${state.operator.role}`)
             : (ROLE_LABELS[state.operator.role] || "OPERATER");
-        const dispRank = window.TCS_I18N
-            ? window.TCS_I18N.translateRank(state.operator.rank)
-            : state.operator.rank;
         if (avatarEl) avatarEl.textContent = state.operator.initials;
         if (titleEl) {
-            titleEl.textContent = `${dispRank.toUpperCase()} ${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
+            titleEl.textContent = `${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
         }
     }
 
@@ -1267,10 +1262,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let detectedServerAuthMode = isLinuxClient ? "ldap" : "local";
     let detectedServerDirType = "samba";
     let detectedServerOnline = false;
-    let detectedServerState = "empty"; // empty | online | offline
+    let detectedServerState = "scanning"; // scanning | empty | online | offline
     let authProbeTimer = null;
+    let userEditedServerInput = false;
+    let autoDiscoverInterval = null;
 
-    function isDirectLdapLogin() {
+    function isUsernameMode() {
         return isLinuxClient || detectedServerAuthMode === "ldap";
     }
 
@@ -1279,7 +1276,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const adGroupEl = document.getElementById("adUsernameGroup");
         const adInputEl = document.getElementById("adUsernameInput");
         const nameGroupEl = document.getElementById("nameFieldGroup");
-        const unitGroupEl = document.getElementById("unitFieldGroup");
+        const nameInputEl = document.getElementById("nameInput");
         const subtitleEl = document.getElementById("loginSubtitle");
         const passEl = document.getElementById("passwordInput");
         const isEn = window.TCS_I18N && window.TCS_I18N.getLang && window.TCS_I18N.getLang() === "en";
@@ -1295,67 +1292,53 @@ document.addEventListener("DOMContentLoaded", () => {
             detectedServerAuthMode = isLinuxClient ? "ldap" : "local";
         }
 
-        const directLdap = isDirectLdapLogin();
-        const isOpenLdap = detectedServerOnline && detectedServerAuthMode === "ldap" && detectedServerDirType === "openldap";
-        const isSambaAd = detectedServerOnline && detectedServerAuthMode === "ldap" && detectedServerDirType === "samba";
-
-        if (adGroupEl) adGroupEl.style.display = directLdap ? "" : "none";
-        if (nameGroupEl) nameGroupEl.style.display = directLdap ? "none" : "";
-        if (unitGroupEl) unitGroupEl.style.display = directLdap ? "none" : "";
+        const useUsername = isUsernameMode();
+        if (adGroupEl) adGroupEl.style.display = useUsername ? "" : "none";
+        if (nameGroupEl) nameGroupEl.style.display = useUsername ? "none" : "";
 
         if (adInputEl) {
-            const userKey = isOpenLdap
-                ? "login.adUserOpenLdapPh"
-                : (isSambaAd ? "login.adUserSambaPh" : "login.adUserPh");
-            adInputEl.setAttribute("data-i18n-placeholder", userKey);
+            adInputEl.setAttribute("data-i18n-placeholder", "login.userPh");
             adInputEl.placeholder = window.TCS_I18N
-                ? window.TCS_I18N.t(userKey)
-                : (isOpenLdap
-                    ? "OpenLDAP / FreeIPA korisničko ime (npr. ihorvat)"
-                    : "LDAP / Samba korisničko ime (npr. ihorvat ili TCS\\ihorvat)");
+                ? window.TCS_I18N.t("login.userPh")
+                : "Unesite svoje korisničko ime (npr. ihorvat)";
+        }
+        if (nameInputEl) {
+            nameInputEl.setAttribute("data-i18n-placeholder", "login.namePh");
+            nameInputEl.placeholder = window.TCS_I18N
+                ? window.TCS_I18N.t("login.namePh")
+                : "Unesite svoje ime i prezime (npr. Ivan Horvat)";
         }
 
         if (subtitleEl) {
-            const subKey = !directLdap
-                ? "login.subtitle"
-                : (isOpenLdap ? "login.subtitleOpenLdap" : (isSambaAd ? "login.subtitleSamba" : "login.subtitleLdap"));
+            const subKey = useUsername ? "login.subtitleLinux" : "login.subtitle";
             subtitleEl.setAttribute("data-i18n", subKey);
             subtitleEl.textContent = window.TCS_I18N
                 ? window.TCS_I18N.t(subKey)
-                : (!directLdap
-                    ? "Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj."
-                    : (isOpenLdap
-                        ? "Prijava putem OpenLDAP / FreeIPA računa (ime i postrojba učitavaju se automatski)."
-                        : "Prijava putem LDAP / Samba AD domenskog računa (ime i postrojba učitavaju se automatski)."));
+                : (useUsername
+                    ? "Unesite svoje korisničko ime i lozinku za prijavu u sustav."
+                    : "Unesite svoje ime i prezime te pristupnu lozinku za prijavu u sustav.");
         }
 
         if (passEl) {
-            const passKey = (!directLdap || (detectedServerOnline && detectedServerAuthMode === "local"))
-                ? "login.passPh"
-                : (isOpenLdap ? "login.passOpenLdapPh" : (isSambaAd ? "login.passSambaPh" : "login.passLdapPh"));
+            const passKey = useUsername ? "login.passLinuxPh" : "login.passPh";
             passEl.setAttribute("data-i18n-placeholder", passKey);
             passEl.placeholder = window.TCS_I18N
                 ? window.TCS_I18N.t(passKey)
-                : (passKey === "login.passPh"
-                    ? "Pristupna lozinka"
-                    : (isOpenLdap ? "OpenLDAP / FreeIPA lozinka" : "Domenska (LDAP / Samba) lozinka"));
+                : (useUsername ? "Unesite lozinku" : "Unesite pristupnu lozinku");
         }
 
         if (badgeEl) {
             if (detectedServerOnline) {
-                const modeLabel = detectedServerAuthMode === "ldap"
-                    ? (detectedServerDirType === "openldap" ? "OPENLDAP" : "SAMBA AD")
-                    : (isEn ? "LOCAL AUTH" : "LOKALNA PRIJAVA");
-                badgeEl.className = `login-auth-mode-badge ${detectedServerAuthMode === "ldap" ? "is-ldap" : "is-local"}`;
-                badgeEl.textContent = `● ${isEn ? "Server online" : "Poslužitelj aktivan"} • ${modeLabel}`;
+                badgeEl.className = "login-auth-mode-badge is-local";
+                badgeEl.textContent = `● ${isEn ? "Server online" : "Poslužitelj aktivan"}`;
+                badgeEl.style.display = "inline-flex";
+            } else if (normalizedState === "scanning") {
+                badgeEl.className = "login-auth-mode-badge is-ldap";
+                badgeEl.textContent = `● ${isEn ? "Searching for server..." : "Tražim poslužitelj u mreži..."}`;
                 badgeEl.style.display = "inline-flex";
             } else if (normalizedState === "offline") {
                 badgeEl.className = "login-auth-mode-badge is-offline";
                 badgeEl.textContent = `● ${isEn ? "Server unreachable" : "Poslužitelj nedostupan"}`;
-                badgeEl.style.display = "inline-flex";
-            } else if (isLinuxClient) {
-                badgeEl.className = "login-auth-mode-badge is-ldap";
-                badgeEl.textContent = `● ${isEn ? "Enter server IP • LDAP / Samba" : "Unesite IP poslužitelja • LDAP / Samba"}`;
                 badgeEl.style.display = "inline-flex";
             } else {
                 badgeEl.style.display = "none";
@@ -1363,7 +1346,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, "empty");
+    updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, "scanning");
     document.getElementById("loginLangToggleBtn")?.addEventListener("click", () => {
         setTimeout(() => updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, detectedServerState), 20);
     });
@@ -1372,12 +1355,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const typed = String(rawUrl !== undefined ? rawUrl : (document.getElementById("serverUrlInput")?.value || "")).trim();
         if (!typed) {
             updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "empty");
-            return;
+            return false;
         }
         const target = normalizeServerUrl(typed);
         if (!target) {
             updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "empty");
-            return;
+            return false;
         }
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const tid = setTimeout(() => { try { controller?.abort(); } catch (_) {} }, 1800);
@@ -1390,26 +1373,76 @@ document.addEventListener("DOMContentLoaded", () => {
             clearTimeout(tid);
             if (!resp.ok) {
                 updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "offline");
-                return;
+                return false;
             }
             const data = await resp.json();
             updateLoginAuthModeUI(data?.authMode || "local", data?.directoryType || "samba", "online");
+            return true;
         } catch (_) {
             clearTimeout(tid);
             updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "offline");
+            return false;
         }
+    }
+
+    async function autoDiscoverLanServer(forceFill = false) {
+        const serverEl = document.getElementById("serverUrlInput");
+        if (!serverEl) return false;
+        const queryServer = new URLSearchParams(window.location.search).get("server");
+        if (queryServer) return probeServerAuthMode(queryServer);
+
+        const currentTyped = (serverEl.value || "").trim();
+        if (currentTyped && !forceFill) {
+            const ok = await probeServerAuthMode(currentTyped);
+            if (ok) return true;
+        }
+
+        if (ipcRenderer && typeof ipcRenderer.invoke === "function") {
+            if (!currentTyped) {
+                updateLoginAuthModeUI(detectedServerAuthMode, detectedServerDirType, "scanning");
+            }
+            try {
+                const res = await ipcRenderer.invoke("discover-lan-server");
+                if (res && res.found && res.display) {
+                    if (!userEditedServerInput || !currentTyped || forceFill) {
+                        serverEl.value = res.display;
+                        SOCKET_URL = normalizeServerUrl(res.url || res.display);
+                        if (tacticalMapCtrl && typeof tacticalMapCtrl.setTileBaseUrl === "function") {
+                            tacticalMapCtrl.setTileBaseUrl(SOCKET_URL);
+                        }
+                    }
+                    return await probeServerAuthMode(serverEl.value);
+                }
+            } catch (_) {}
+        }
+
+        if (currentTyped) {
+            return await probeServerAuthMode(currentTyped);
+        }
+        updateLoginAuthModeUI(isLinuxClient ? "ldap" : "local", "samba", "offline");
+        return false;
     }
 
     const loginServerUrlEl = document.getElementById("serverUrlInput");
     if (loginServerUrlEl) {
         const scheduleProbe = () => {
+            userEditedServerInput = true;
             clearTimeout(authProbeTimer);
             authProbeTimer = setTimeout(() => probeServerAuthMode(loginServerUrlEl.value), 350);
         };
         loginServerUrlEl.addEventListener("input", scheduleProbe);
         loginServerUrlEl.addEventListener("blur", () => probeServerAuthMode(loginServerUrlEl.value));
     }
-    setTimeout(() => probeServerAuthMode(loginServerUrlEl?.value || SOCKET_URL), 250);
+
+    setTimeout(() => autoDiscoverLanServer(false), 180);
+    autoDiscoverInterval = setInterval(() => {
+        const loginScreenEl = document.getElementById("loginScreen");
+        const onLogin = loginScreenEl && getComputedStyle(loginScreenEl).display !== "none";
+        if (!onLogin) return;
+        if (!detectedServerOnline && !userEditedServerInput) {
+            autoDiscoverLanServer(false);
+        }
+    }, 3500);
 
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
@@ -1418,41 +1451,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const nameEl = document.getElementById("nameInput");
             const adUserEl = document.getElementById("adUsernameInput");
-            const rankEl = document.getElementById("rankSelect");
-            const unitEl = document.getElementById("unitInput");
             const passEl = document.getElementById("passwordInput");
             const serverUrlEl = document.getElementById("serverUrlInput");
             const errorEl = document.getElementById("loginErrorMsg");
 
-            const directLdap = isDirectLdapLogin();
-            const name = directLdap ? "" : (nameEl?.value || "").trim();
-            const adUsername = (adUserEl?.value || "").trim();
+            const useUsername = isUsernameMode();
+            const name = useUsername ? "" : (nameEl?.value || "").trim();
+            const adUsername = useUsername ? (adUserEl?.value || "").trim() : "";
             const username = adUsername || name.toLowerCase().replace(/\s+/g, ".");
-            const rank = rankEl?.value || "";
-            const unit = directLdap ? "" : (unitEl?.value || "").trim();
+            const rank = "";
+            const unit = "";
             const password = passEl?.value || "";
             const rawServer = (serverUrlEl?.value || "").trim();
             const queryServer = new URLSearchParams(window.location.search).get("server");
 
-            const rankFocusEl = document.getElementById("rankPickerBtn") || rankEl;
             if (!rawServer && !queryServer) {
-                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingServer") : "Unesite točnu IP adresu ili naziv poslužitelja (npr. 192.168.100.10:3000).";
+                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingServer") : "Poslužitelj nije pronađen — unesite točnu IP adresu poslužitelja (npr. 192.168.100.10:3000).";
                 triggerLoginShake(serverUrlEl);
                 serverUrlEl?.focus();
                 return;
             }
-            if (directLdap) {
-                if (!adUsername || !rank || !password.trim()) {
-                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingLdap") : "Unesite LDAP / Samba korisničko ime, čin, lozinku i adresu poslužitelja.";
-                    const missingEl = !adUsername ? adUserEl : (!rank ? rankFocusEl : passEl);
+            if (useUsername) {
+                if (!adUsername || !password.trim()) {
+                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissingLinux") : "Unesite korisničko ime, lozinku i adresu poslužitelja.";
+                    const missingEl = !adUsername ? adUserEl : passEl;
                     triggerLoginShake(missingEl);
                     missingEl?.focus();
                     return;
                 }
             } else {
-                if (!name || !rank || !unit || !password.trim()) {
-                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu, lozinku i adresu poslužitelja.";
-                    const missingEl = !name ? nameEl : (!rank ? rankFocusEl : (!unit ? unitEl : passEl));
+                if (!name || !password.trim()) {
+                    if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, pristupnu lozinku i adresu poslužitelja.";
+                    const missingEl = !name ? nameEl : passEl;
                     triggerLoginShake(missingEl);
                     missingEl?.focus();
                     return;
@@ -1762,7 +1792,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 username: u.username || prev?.username || "",
                 adAccount: u.adAccount || prev?.adAccount || "",
                 name: u.name || "Operater",
-                rank: u.rank || "Vojnik",
+                rank: u.rank || "",
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
@@ -2062,7 +2092,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ipcRenderer.send("win-enter-chat");
         }
 
-        addSystemLog(`[TCS] Operater ${op.rank} ${op.name} (${op.unit}) prijavljen [${op.roleLabel}].`);
+        addSystemLog(`[TCS] Korisnik ${op.name}${op.unit && op.unit !== "TCS" ? ` (${op.unit})` : ""} prijavljen [${op.roleLabel}].`);
         renderAll();
 
         if (socket && socket.connected) {
@@ -2331,7 +2361,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const normalized = {
                 id: u.id,
                 name: u.name || "Operater",
-                rank: u.rank || "Vojnik",
+                rank: u.rank || "",
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
@@ -2753,14 +2783,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     item.className = `tcc-channel-member-item ${isSelf ? "" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
                     item.title = isSelf
                         ? "Vaš profil"
-                        : `Dvoklik za privatni razgovor (${m.rank} ${m.name})`;
+                        : `Dvoklik za privatni razgovor (${m.name})`;
 
                     item.innerHTML = `
                         <span class="tcc-member-dot"></span>
                         <span class="tcc-member-name">${escapeHtml(m.name)}${isSelf ? " (vi)" : ""}</span>
                         ${unreadDm > 0
                             ? `<span class="tcc-dm-unread-pill">${unreadDm}</span>`
-                            : `<span class="tcc-member-rank">${escapeHtml(m.rank)}</span>`
+                            : ``
                         }
                         ${isSelf ? `<button type="button" class="tcc-leave-ch-x-btn" title="Izađi iz kanala" aria-label="Izađi iz kanala">✕</button>` : ""}
                     `;
@@ -2957,14 +2987,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const mainTitleDisp = isEn ? "MAIN OPERATIONAL CHANNEL" : "GLAVNI OPERATIVNI KANAL";
 
         if (isDmMode && dmUser) {
-            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(dmUser.rank) : dmUser.rank;
-            document.getElementById("channelHeading").textContent = `${isEn ? "PRIVATE" : "PRIVATNO"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+            const unitPart = dmUser.unit && dmUser.unit !== "TCS" ? ` • ${dmUser.unit}` : "";
+            document.getElementById("channelHeading").textContent = `${isEn ? "PRIVATE" : "PRIVATNO"}: ${dmUser.name.toUpperCase()}`;
             document.getElementById("channelSubheading").textContent = isEn
-                ? `TACTICAL CHAT SYSTEM • Direct message • ${dmUser.unit} • AES-256-GCM`
-                : `TACTICAL CHAT SYSTEM • Izravna poruka • ${dmUser.unit} • AES-256-GCM`;
+                ? `TACTICAL CHAT SYSTEM • Direct message${unitPart} • AES-256-GCM`
+                : `TACTICAL CHAT SYSTEM • Izravna poruka${unitPart} • AES-256-GCM`;
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill dm-target";
-                targetBadge.textContent = `${isEn ? "TCS • PRIVATE MESSAGE" : "TCS • PRIVATNA PORUKA"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+                targetBadge.textContent = `${isEn ? "TCS • PRIVATE MESSAGE" : "TCS • PRIVATNA PORUKA"}: ${dmUser.name.toUpperCase()}`;
             }
             messagesSource = state.directMessages[dmUser.id] || [];
         } else if (isPeekingMain && ch) {
@@ -3047,8 +3077,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             : `Nema rezultata pretrage za "<strong>${escapeHtml(filterQ)}</strong>".`)
                         : (isDmMode && dmUser
                             ? (isEn
-                                ? `Start a private conversation with <strong>${escapeHtml(dmDispRank)} ${escapeHtml(dmUser.name)}</strong>.`
-                                : `Započnite privatni razgovor s operaterom <strong>${escapeHtml(dmUser.rank)} ${escapeHtml(dmUser.name)}</strong>.`)
+                                ? `Start a private conversation with <strong>${escapeHtml(dmUser.name)}</strong>.`
+                                : `Započnite privatni razgovor s korisnikom <strong>${escapeHtml(dmUser.name)}</strong>.`)
                             : (isEn
                                 ? `No messages in channel <strong>${escapeHtml(dispChName)}</strong>.`
                                 : `Nema poruka u kanalu <strong>${escapeHtml(dispChName)}</strong>.`))
@@ -3147,7 +3177,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const availLabelEn = availKey === "active" ? "Active" : (availKey === "duty" ? "On duty" : (availKey === "busy" ? "Busy" : "Away"));
             const availLabelDisp = isEn ? availLabelEn : availInfo.label;
             const availSuffix = availKey !== "active" ? ` • ${availLabelDisp}` : "";
-            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(u.rank) : u.rank;
+            const unitDisplay = u.unit && u.unit !== "TCS" ? `${u.unit} • ` : "";
             const youTag = isSelf ? (isEn ? " (you)" : " (vi)") : "";
 
             const row = document.createElement("div");
@@ -3155,14 +3185,14 @@ document.addEventListener("DOMContentLoaded", () => {
             row.title = isSelf
                 ? `${isEn ? "Right-click to edit your profile" : "Desni klik za uređivanje vlastitog profila"} • ${availLabelDisp} • ${statusLabel}`
                 : (isAdmin()
-                    ? `${isEn ? "Double-click for private chat • Right-click to kick" : "Dvoklik za privatni razgovor • Desni klik za izbacivanje"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`
-                    : `${isEn ? "Double-click for private chat" : "Dvoklik za privatni razgovor"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`);
+                    ? `${isEn ? "Double-click to message • Right-click to kick" : "Dvoklik za slanje poruke • Desni klik za izbacivanje"} (${u.name}) • ${availLabelDisp} • ${statusLabel}`
+                    : `${isEn ? "Double-click to send a private message" : "Dvoklik za slanje privatne poruke"} (${u.name}) • ${availLabelDisp} • ${statusLabel}`);
 
             row.innerHTML = `
                 <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availLabelDisp)}"></i>
                 <div class="tcc-roster-info">
                     <span class="tcc-roster-name">${escapeHtml(u.name)}${youTag}${roleShort ? ` [${roleShort}]` : ""}</span>
-                    <span class="tcc-roster-rank">${escapeHtml(dispRank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
+                    <span class="tcc-roster-rank">${escapeHtml(unitDisplay)}${escapeHtml(availLabelDisp)}</span>
                 </div>
                 ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
             `;
@@ -3173,14 +3203,29 @@ document.addEventListener("DOMContentLoaded", () => {
                     openEditProfileModal();
                 });
             } else {
-                row.addEventListener("dblclick", () => {
+                let lastTapAt = 0;
+                const triggerDm = () => {
                     openDirectMessage(u.id);
+                    document.querySelector(".tcs-mobile-drawer-backdrop.open")?.click();
+                };
+                row.addEventListener("dblclick", (e) => {
+                    e.preventDefault();
+                    triggerDm();
                 });
+                row.addEventListener("touchend", () => {
+                    const now = Date.now();
+                    if (now - lastTapAt < 380) {
+                        lastTapAt = 0;
+                        triggerDm();
+                    } else {
+                        lastTapAt = now;
+                    }
+                }, { passive: true });
 
                 if (isAdmin()) {
                     row.addEventListener("contextmenu", async (e) => {
                         e.preventDefault();
-                        const ok = await showAppConfirm(`Želite li izbaciti korisnika ${u.rank} ${u.name} iz mreže?`, "Izbacivanje korisnika");
+                        const ok = await showAppConfirm(`Želite li izbaciti korisnika ${u.name} iz mreže?`, "Izbacivanje korisnika");
                         if (ok) {
                             if (socket && socket.connected) {
                                 socket.emit("kick-user", { targetUserId: u.id });
@@ -4535,9 +4580,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openEditProfileModal() {
         if (!state.operator) return;
-        document.getElementById("editProfileName").value = state.operator.name;
-        document.getElementById("editProfileRank").value = state.operator.rank;
-        document.getElementById("editProfileUnit").value = state.operator.unit;
+        const nameEl = document.getElementById("editProfileName");
+        if (nameEl) nameEl.value = state.operator.name;
         editProfileModal?.classList.add("active");
     }
 
@@ -4553,14 +4597,11 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         if (!state.operator) return;
 
-        const name = document.getElementById("editProfileName").value.trim();
-        const rank = document.getElementById("editProfileRank").value;
-        const unit = document.getElementById("editProfileUnit").value.trim();
-        if (!name || !rank || !unit) return;
+        const name = (document.getElementById("editProfileName")?.value || "").trim();
+        if (!name) return;
 
         state.operator.name = name;
-        state.operator.rank = rank;
-        state.operator.unit = unit;
+        state.operator.rank = "";
         state.operator.initials = computeInitials(name);
         state.operator.email = `${name.toLowerCase().replace(/\s+/g, ".")}@tcs.local`;
 
@@ -4569,12 +4610,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (socket && socket.connected) {
-            socket.emit("update-profile", { name, rank, unit });
+            socket.emit("update-profile", { name, rank: "", unit: state.operator.unit || "" });
         }
 
         syncHeaderUserBadge();
         editProfileModal?.classList.remove("active");
-        addSystemLog(`[TCS] Ažuriran profil operatera: ${rank} ${name} (${unit}).`);
+        addSystemLog(`[TCS] Ažuriran profil korisnika: ${name}.`);
         renderAll();
     });
 

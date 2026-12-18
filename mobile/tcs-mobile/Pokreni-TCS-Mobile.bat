@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title TCS Mobile v2.45 - LAN Mobilni Pokretac
+title TCS Mobile v2.46 - LAN Mobilni Pokretac
 cd /d "%~dp0"
 echo.
 echo Pokrecem TCS Mobile (odvojeni projekt u F:\tcs-mobile)...

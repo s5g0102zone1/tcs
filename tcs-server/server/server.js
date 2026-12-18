@@ -4,6 +4,7 @@ const https = require("https");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
+const dgram = require("dgram");
 const crypto = require("crypto");
 const { Server } = require("socket.io");
 const { ensureTlsCredentials } = require("./tls-cert");
@@ -1576,7 +1577,7 @@ function startServer(onLog, port = 3000) {
                     name: isLdapAuth
                         ? (authResult.adDisplayName || authResult.samAccountName || userData.name || "Operater")
                         : (userData.name || authResult.adDisplayName || userData.username || "Operater"),
-                    rank: userData.rank || authResult.adTitle || "Vojnik",
+                    rank: userData.rank ? String(userData.rank).trim() : "",
                     unit: isLdapAuth
                         ? (authResult.adDepartment || userData.unit || "TCS")
                         : (userData.unit || authResult.adDepartment || "TCS"),
@@ -1621,7 +1622,7 @@ function startServer(onLog, port = 3000) {
 
                 emitLog(
                     "PRIJAVA",
-                    `${user.rank} ${user.name} (${user.unit}) [${user.roleLabel}] prijavljen (${authConfig.authMode === "ldap" ? authConfig.directoryType.toUpperCase() : "LOCAL"}, IP: ${clientIp}).`,
+                    `${user.name}${user.unit && user.unit !== "TCS" ? ` (${user.unit})` : ""} [${user.roleLabel}] prijavljen (${authConfig.authMode === "ldap" ? authConfig.directoryType.toUpperCase() : "LOCAL"}, IP: ${clientIp}).`,
                     "success",
                     "user-join"
                 );
@@ -2795,10 +2796,59 @@ function startServer(onLog, port = 3000) {
         return { ok: true };
     };
 
+    let udpDiscoverySocket = null;
+    let udpBeaconTimer = null;
+
+    function startUdpDiscoveryBeacon() {
+        try {
+            const sock = dgram.createSocket({ type: "udp4", reuseAddr: true });
+            const buildPayload = () => Buffer.from(JSON.stringify({
+                app: "TCS-SERVER",
+                ip: lanIp,
+                port,
+                protocol,
+                hostname,
+                tls: tlsActive,
+                version: "2.46.0"
+            }), "utf8");
+
+            sock.on("error", () => {
+                try { sock.close(); } catch (_) {}
+            });
+            sock.on("message", (msg, rinfo) => {
+                const txt = String(msg || "").trim();
+                if (txt === "TCS-DISCOVER" || txt.startsWith("TCS-DISCOVER")) {
+                    const reply = buildPayload();
+                    sock.send(reply, 0, reply.length, rinfo.port, rinfo.address, () => {});
+                }
+            });
+            sock.bind(41234, "0.0.0.0", () => {
+                try { sock.setBroadcast(true); } catch (_) {}
+                const broadcastBeacon = () => {
+                    try {
+                        const buf = buildPayload();
+                        sock.send(buf, 0, buf.length, 41234, "255.255.255.255", () => {});
+                    } catch (_) {}
+                };
+                broadcastBeacon();
+                udpBeaconTimer = setInterval(broadcastBeacon, 2500);
+            });
+            udpDiscoverySocket = sock;
+        } catch (_) {}
+    }
+
     activeShutdownFn = () => {
         if (isShuttingDown) return;
         isShuttingDown = true;
         clearInterval(backupInterval);
+        if (udpBeaconTimer) {
+            clearInterval(udpBeaconTimer);
+            udpBeaconTimer = null;
+        }
+        if (udpDiscoverySocket) {
+            try { udpDiscoverySocket.close(); } catch (_) {}
+            udpDiscoverySocket = null;
+        }
         try {
             saveStateSnapshot(true);
             saveSessions();
@@ -2850,6 +2900,7 @@ function startServer(onLog, port = 3000) {
             emitLog("OPORAVAK", notice, "warn");
         });
         saveStateSnapshot(false);
+        startUdpDiscoveryBeacon();
     });
 
     activeServerInfo = {

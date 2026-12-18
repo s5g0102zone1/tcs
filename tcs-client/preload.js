@@ -27,11 +27,19 @@ const ALLOWED_RECEIVE_CHANNELS = new Set([
     "map-sync-from-main"
 ]);
 
+const ALLOWED_INVOKE_CHANNELS = new Set([
+    "discover-lan-server"
+]);
+
 contextBridge.exposeInMainWorld("tcsDesktop", {
     platform: process.platform,
     send(channel, ...args) {
         if (!ALLOWED_SEND_CHANNELS.has(channel)) return;
         ipcRenderer.send(channel, ...args);
+    },
+    invoke(channel, ...args) {
+        if (!ALLOWED_INVOKE_CHANNELS.has(channel)) return Promise.resolve(null);
+        return ipcRenderer.invoke(channel, ...args);
     },
     on(channel, listener) {
         if (!ALLOWED_RECEIVE_CHANNELS.has(channel) || typeof listener !== "function") {

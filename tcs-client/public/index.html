@@ -47,7 +47,7 @@
                             <span data-i18n="login.lanBadge">ZATVORENA LAN MREŽA • AES-256</span>
                         </div>
                         <div class="login-contact-meta">
-                            Tactical Chat System v2.45
+                            Tactical Chat System v2.46
                         </div>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
                 <div class="login-form-header">
                     <span class="login-step-badge" data-i18n="login.stepBadge">TCS • AUTORIZACIJA PRISTUPA</span>
                     <h2 data-i18n="login.heading">Prijava u TACTICAL CHAT SYSTEM</h2>
-                    <p id="loginSubtitle" data-i18n="login.subtitle">Unesite službene podatke i pristupnu šifru za spajanje na poslužitelj.</p>
+                    <p id="loginSubtitle" data-i18n="login.subtitle">Unesite svoje podatke i pristupnu lozinku za prijavu u sustav.</p>
                     <div id="loginAuthModeBadge" class="login-auth-mode-badge" style="display:none;"></div>
                 </div>
 
@@ -113,11 +113,11 @@
                     <div class="pill-field-group" id="adUsernameGroup" style="display:none;">
                         <span class="pill-icon" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                <path d="M7 15h0M2 9.5h20"></path>
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </span>
-                        <input type="text" id="adUsernameInput" placeholder="LDAP / Samba korisničko ime (npr. ihorvat ili TCS\ihorvat)" data-i18n-placeholder="login.adUserPh" autocomplete="username">
+                        <input type="text" id="adUsernameInput" placeholder="Unesite svoje korisničko ime (npr. ihorvat)" data-i18n-placeholder="login.userPh" autocomplete="username">
                     </div>
 
                     <div class="pill-field-group" id="nameFieldGroup">
@@ -127,62 +127,7 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </span>
-                        <input type="text" id="nameInput" placeholder="Ime i prezime (npr. Ivan Horvat)" data-i18n-placeholder="login.namePh" autocomplete="name" required>
-                    </div>
-
-                    <div class="pill-field-group tcs-rank-picker-group" id="rankPickerGroup">
-                        <span class="pill-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                        </span>
-                        <button type="button" id="rankPickerBtn" class="tcs-rank-trigger" aria-haspopup="listbox" aria-expanded="false">
-                            <span id="rankPickerLabel" class="tcs-rank-trigger-label is-placeholder">Odaberi čin ili dužnost...</span>
-                            <span id="rankPickerCode" class="tcs-rank-code-pill" style="display:none;"></span>
-                        </button>
-                        <select id="rankSelect" class="tcs-rank-native-hidden" tabindex="-1" aria-hidden="true" required>
-                            <option value="" disabled selected>Odaberi čin ili dužnost...</option>
-                            <option value="Vojnik">Vojnik</option>
-                            <option value="Pozornik">Pozornik</option>
-                            <option value="Razvodnik">Razvodnik</option>
-                            <option value="Desetnik">Desetnik</option>
-                            <option value="Narednik">Narednik</option>
-                            <option value="Nadnarednik">Nadnarednik</option>
-                            <option value="Stožerni narednik">Stožerni narednik</option>
-                            <option value="Časnički namjesnik">Časnički namjesnik</option>
-                            <option value="Poručnik">Poručnik</option>
-                            <option value="Natporučnik">Natporučnik</option>
-                            <option value="Satnik">Satnik</option>
-                            <option value="Bojnik">Bojnik</option>
-                            <option value="Pukovnik">Pukovnik</option>
-                            <option value="Brigadir">Brigadir</option>
-                            <option value="Brigadni general">Brigadni general</option>
-                            <option value="General bojnik">General bojnik</option>
-                            <option value="General pukovnik">General pukovnik</option>
-                            <option value="General zbora">General zbora</option>
-                            <option value="Službenik">Državni službenik / Namještenik</option>
-                        </select>
-                        <span class="select-chevron" aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9"/>
-                            </svg>
-                        </span>
-                        <div id="rankPickerMenu" class="tcs-rank-menu" role="listbox" aria-label="Odabir čina">
-                            <div class="tcs-rank-search-wrap">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                                <input type="search" id="rankPickerSearch" class="tcs-rank-search-input" placeholder="Pretraži čin ili NATO kod (npr. satnik, OF-2)..." autocomplete="off">
-                            </div>
-                            <div id="rankPickerList" class="tcs-rank-list"></div>
-                        </div>
-                    </div>
-
-                    <div class="pill-field-group" id="unitFieldGroup">
-                        <span class="pill-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                        </span>
-                        <input type="text" id="unitInput" placeholder="Postrojba / Ustrojstvena jedinica" data-i18n-placeholder="login.unitPh" required>
+                        <input type="text" id="nameInput" placeholder="Unesite svoje ime i prezime (npr. Ivan Horvat)" data-i18n-placeholder="login.namePh" autocomplete="name" required>
                     </div>
 
                     <div class="pill-field-group">
@@ -192,7 +137,7 @@
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                             </svg>
                         </span>
-                        <input type="password" id="passwordInput" placeholder="Pristupna lozinka" data-i18n-placeholder="login.passPh" autocomplete="current-password" required>
+                        <input type="password" id="passwordInput" placeholder="Unesite pristupnu lozinku" data-i18n-placeholder="login.passPh" autocomplete="current-password" required>
                         <button type="button" id="togglePasswordBtn" class="pill-eye-btn" title="Prikaži / sakrij lozinku" tabindex="-1">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -210,7 +155,7 @@
                                 <line x1="6" y1="17" x2="6.01" y2="17"/>
                             </svg>
                         </span>
-                        <input type="text" id="serverUrlInput" placeholder="Poslužitelj — obavezno (npr. 192.168.100.10:3000)" data-i18n-placeholder="login.serverPh" autocomplete="off" required>
+                        <input type="text" id="serverUrlInput" placeholder="Poslužitelj (automatski ili npr. 192.168.100.10:3000)" data-i18n-placeholder="login.serverPh" autocomplete="off" required>
                     </div>
 
                     <div id="loginErrorMsg" class="login-error-msg"></div>
@@ -831,7 +776,7 @@
                     <aside class="tcc-inspector">
                         <div class="tcc-insp-header">
                             <span><span data-i18n="roster.title">KORISNICI U MREŽI</span> (<strong id="inspRosterCount">0</strong>)</span>
-                            <small data-i18n="roster.rankSort">Čin ↓</small>
+                            <small data-i18n="roster.dmHint">Dvoklik za poruku</small>
                         </div>
                         <div class="tcc-insp-hint" data-i18n="roster.hint">Dvoklik na korisnika za privatni razgovor • Desni klik na sebe za profil</div>
                         <div id="inspRosterList" class="tcc-insp-roster"></div>
@@ -929,32 +874,6 @@
             <form id="editProfileForm" class="modal-body-form">
                 <label class="modal-field-label">Ime i prezime</label>
                 <input type="text" id="editProfileName" required>
-
-                <label class="modal-field-label">Čin ili dužnost</label>
-                <select id="editProfileRank" required>
-                    <option value="General zbora">General zbora</option>
-                    <option value="General pukovnik">General pukovnik</option>
-                    <option value="General bojnik">General bojnik</option>
-                    <option value="Brigadni general">Brigadni general</option>
-                    <option value="Brigadir">Brigadir</option>
-                    <option value="Pukovnik">Pukovnik</option>
-                    <option value="Bojnik">Bojnik</option>
-                    <option value="Satnik">Satnik</option>
-                    <option value="Natporučnik">Natporučnik</option>
-                    <option value="Poručnik">Poručnik</option>
-                    <option value="Časnički namjesnik">Časnički namjesnik</option>
-                    <option value="Stožerni narednik">Stožerni narednik</option>
-                    <option value="Nadnarednik">Nadnarednik</option>
-                    <option value="Narednik">Narednik</option>
-                    <option value="Desetnik">Desetnik</option>
-                    <option value="Razvodnik">Razvodnik</option>
-                    <option value="Pozornik">Pozornik</option>
-                    <option value="Vojnik">Vojnik</option>
-                    <option value="Službenik">Državni službenik / Namještenik</option>
-                </select>
-
-                <label class="modal-field-label">Postrojba / Ustrojstvena jedinica</label>
-                <input type="text" id="editProfileUnit" required>
 
                 <div class="modal-actions-row">
                     <button type="button" id="cancelEditProfileBtn" class="modal-btn-secondary">Odustani</button>

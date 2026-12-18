@@ -73,11 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function sortUsersByRankDesc(users) {
-        return [...users].sort((a, b) => {
-            const diff = getRankScore(a.rank) - getRankScore(b.rank);
-            if (diff !== 0) return diff;
-            return String(a.name || "").localeCompare(String(b.name || ""), "hr");
-        });
+        return [...users].sort((a, b) =>
+            String(a.name || "").localeCompare(String(b.name || ""), "hr")
+        );
     }
 
     let ipcRenderer = null;
@@ -1122,12 +1120,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const roleTag = window.TCS_I18N
             ? window.TCS_I18N.t(`role.${state.operator.role}`)
             : (ROLE_LABELS[state.operator.role] || "OPERATER");
-        const dispRank = window.TCS_I18N
-            ? window.TCS_I18N.translateRank(state.operator.rank)
-            : state.operator.rank;
         if (avatarEl) avatarEl.textContent = state.operator.initials;
         if (titleEl) {
-            titleEl.textContent = `${dispRank.toUpperCase()} ${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
+            titleEl.textContent = `${state.operator.name.toUpperCase()} • ${roleTag} • TCS`;
         }
     }
 
@@ -1288,21 +1283,18 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault();
 
             const nameEl = document.getElementById("nameInput");
-            const rankEl = document.getElementById("rankSelect");
-            const unitEl = document.getElementById("unitInput");
             const passEl = document.getElementById("passwordInput");
             const errorEl = document.getElementById("loginErrorMsg");
 
             const name = (nameEl?.value || "").trim();
             const username = name.toLowerCase().replace(/\s+/g, ".");
-            const rank = rankEl?.value || "";
-            const unit = (unitEl?.value || "").trim();
+            const rank = "";
+            const unit = "";
             const password = passEl?.value || "";
 
-            if (!name || !rank || !unit || !password.trim()) {
-                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, čin, postrojbu i lozinku.";
-                const rankFocusEl = document.getElementById("rankPickerBtn") || rankEl;
-                const missingEl = !name ? nameEl : (!rank ? rankFocusEl : (!unit ? unitEl : passEl));
+            if (!name || !password.trim()) {
+                if (errorEl) errorEl.textContent = window.TCS_I18N ? window.TCS_I18N.t("login.errMissing") : "Unesite ime i prezime, pristupnu lozinku i adresu poslužitelja.";
+                const missingEl = !name ? nameEl : passEl;
                 triggerLoginShake(missingEl);
                 missingEl?.focus();
                 return;
@@ -1624,7 +1616,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 username: u.username || prev?.username || "",
                 adAccount: u.adAccount || prev?.adAccount || "",
                 name: u.name || "Operater",
-                rank: u.rank || "Vojnik",
+                rank: u.rank || "",
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
@@ -2193,7 +2185,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const normalized = {
                 id: u.id,
                 name: u.name || "Operater",
-                rank: u.rank || "Vojnik",
+                rank: u.rank || "",
                 unit: u.unit || "TCS",
                 role,
                 roleLabel: u.roleLabel || ROLE_LABELS[role],
@@ -2619,14 +2611,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     item.className = `tcc-channel-member-item ${isSelf ? "" : "clickable"} ${isDmActive ? "active-dm" : ""}`;
                     item.title = isSelf
                         ? "Vaš profil"
-                        : `Dvoklik za privatni razgovor (${m.rank} ${m.name})`;
+                        : `Dvoklik za privatni razgovor (${m.name})`;
 
                     item.innerHTML = `
                         <span class="tcc-member-dot"></span>
                         <span class="tcc-member-name">${escapeHtml(m.name)}${isSelf ? " (vi)" : ""}</span>
                         ${unreadDm > 0
                             ? `<span class="tcc-dm-unread-pill">${unreadDm}</span>`
-                            : `<span class="tcc-member-rank">${escapeHtml(m.rank)}</span>`
+                            : ``
                         }
                         ${isSelf ? `<button type="button" class="tcc-leave-ch-x-btn" title="Izađi iz kanala" aria-label="Izađi iz kanala">✕</button>` : ""}
                     `;
@@ -2829,14 +2821,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const mainTitleDisp = isEn ? "MAIN OPERATIONAL CHANNEL" : "GLAVNI OPERATIVNI KANAL";
 
         if (isDmMode && dmUser) {
-            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(dmUser.rank) : dmUser.rank;
-            document.getElementById("channelHeading").textContent = `${isEn ? "PRIVATE" : "PRIVATNO"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+            const unitPart = dmUser.unit && dmUser.unit !== "TCS" ? ` • ${dmUser.unit}` : "";
+            document.getElementById("channelHeading").textContent = `${isEn ? "PRIVATE" : "PRIVATNO"}: ${dmUser.name.toUpperCase()}`;
             document.getElementById("channelSubheading").textContent = isEn
-                ? `TACTICAL CHAT SYSTEM • Direct message • ${dmUser.unit} • AES-256-GCM`
-                : `TACTICAL CHAT SYSTEM • Izravna poruka • ${dmUser.unit} • AES-256-GCM`;
+                ? `TACTICAL CHAT SYSTEM • Direct message${unitPart} • AES-256-GCM`
+                : `TACTICAL CHAT SYSTEM • Izravna poruka${unitPart} • AES-256-GCM`;
             if (targetBadge) {
                 targetBadge.className = "tcc-target-pill dm-target";
-                targetBadge.textContent = `${isEn ? "TCS • PRIVATE MESSAGE" : "TCS • PRIVATNA PORUKA"}: ${dispRank.toUpperCase()} ${dmUser.name.toUpperCase()}`;
+                targetBadge.textContent = `${isEn ? "TCS • PRIVATE MESSAGE" : "TCS • PRIVATNA PORUKA"}: ${dmUser.name.toUpperCase()}`;
             }
             messagesSource = state.directMessages[dmUser.id] || [];
         } else if (isPeekingMain && ch) {
@@ -2919,8 +2911,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             : `Nema rezultata pretrage za "<strong>${escapeHtml(filterQ)}</strong>".`)
                         : (isDmMode && dmUser
                             ? (isEn
-                                ? `Start a private conversation with <strong>${escapeHtml(dmDispRank)} ${escapeHtml(dmUser.name)}</strong>.`
-                                : `Započnite privatni razgovor s operaterom <strong>${escapeHtml(dmUser.rank)} ${escapeHtml(dmUser.name)}</strong>.`)
+                                ? `Start a private conversation with <strong>${escapeHtml(dmUser.name)}</strong>.`
+                                : `Započnite privatni razgovor s korisnikom <strong>${escapeHtml(dmUser.name)}</strong>.`)
                             : (isEn
                                 ? `No messages in channel <strong>${escapeHtml(dispChName)}</strong>.`
                                 : `Nema poruka u kanalu <strong>${escapeHtml(dispChName)}</strong>.`))
@@ -3019,7 +3011,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const availLabelEn = availKey === "active" ? "Active" : (availKey === "duty" ? "On duty" : (availKey === "busy" ? "Busy" : "Away"));
             const availLabelDisp = isEn ? availLabelEn : availInfo.label;
             const availSuffix = availKey !== "active" ? ` • ${availLabelDisp}` : "";
-            const dispRank = window.TCS_I18N ? window.TCS_I18N.translateRank(u.rank) : u.rank;
+            const unitDisplay = u.unit && u.unit !== "TCS" ? `${u.unit} • ` : "";
             const youTag = isSelf ? (isEn ? " (you)" : " (vi)") : "";
 
             const row = document.createElement("div");
@@ -3027,14 +3019,14 @@ document.addEventListener("DOMContentLoaded", () => {
             row.title = isSelf
                 ? `${isEn ? "Right-click to edit your profile" : "Desni klik za uređivanje vlastitog profila"} • ${availLabelDisp} • ${statusLabel}`
                 : (isAdmin()
-                    ? `${isEn ? "Double-click for private chat • Right-click to kick" : "Dvoklik za privatni razgovor • Desni klik za izbacivanje"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`
-                    : `${isEn ? "Double-click for private chat" : "Dvoklik za privatni razgovor"} (${dispRank} ${u.name}) • ${availLabelDisp} • ${statusLabel}`);
+                    ? `${isEn ? "Double-click to message • Right-click to kick" : "Dvoklik za slanje poruke • Desni klik za izbacivanje"} (${u.name}) • ${availLabelDisp} • ${statusLabel}`
+                    : `${isEn ? "Double-click to send a private message" : "Dvoklik za slanje privatne poruke"} (${u.name}) • ${availLabelDisp} • ${statusLabel}`);
 
             row.innerHTML = `
                 <i class="tcc-online-dot status-${availInfo.dotClass}" title="${escapeHtml(availLabelDisp)}"></i>
                 <div class="tcc-roster-info">
                     <span class="tcc-roster-name">${escapeHtml(u.name)}${youTag}${roleShort ? ` [${roleShort}]` : ""}</span>
-                    <span class="tcc-roster-rank">${escapeHtml(dispRank)} • ${escapeHtml(u.unit)}${escapeHtml(availSuffix)}</span>
+                    <span class="tcc-roster-rank">${escapeHtml(unitDisplay)}${escapeHtml(availLabelDisp)}</span>
                 </div>
                 ${unreadDmCount > 0 ? `<span class="tcc-dm-unread-pill">${unreadDmCount}</span>` : `<span class="${statusClass}" title="${escapeHtml(statusLabel)}">${escapeHtml(statusLabel)}</span>`}
             `;
@@ -3050,19 +3042,24 @@ document.addEventListener("DOMContentLoaded", () => {
                     openEditProfileModal();
                 });
             } else {
+                const triggerDm = () => {
+                    openDirectMessage(u.id);
+                    document.getElementById("tcsMobileDrawerBackdrop")?.click();
+                };
                 row.addEventListener("click", () => {
                     if (window.innerWidth <= 920) {
-                        openDirectMessage(u.id);
+                        triggerDm();
                     }
                 });
-                row.addEventListener("dblclick", () => {
-                    openDirectMessage(u.id);
+                row.addEventListener("dblclick", (e) => {
+                    e.preventDefault();
+                    triggerDm();
                 });
 
                 if (isAdmin()) {
                     row.addEventListener("contextmenu", async (e) => {
                         e.preventDefault();
-                        const ok = await showAppConfirm(`Želite li izbaciti korisnika ${u.rank} ${u.name} iz mreže?`, "Izbacivanje korisnika");
+                        const ok = await showAppConfirm(`Želite li izbaciti korisnika ${u.name} iz mreže?`, "Izbacivanje korisnika");
                         if (ok) {
                             if (socket && socket.connected) {
                                 socket.emit("kick-user", { targetUserId: u.id });
@@ -4417,9 +4414,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openEditProfileModal() {
         if (!state.operator) return;
-        document.getElementById("editProfileName").value = state.operator.name;
-        document.getElementById("editProfileRank").value = state.operator.rank;
-        document.getElementById("editProfileUnit").value = state.operator.unit;
+        const nameEl = document.getElementById("editProfileName");
+        if (nameEl) nameEl.value = state.operator.name;
         editProfileModal?.classList.add("active");
     }
 
@@ -4435,14 +4431,11 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         if (!state.operator) return;
 
-        const name = document.getElementById("editProfileName").value.trim();
-        const rank = document.getElementById("editProfileRank").value;
-        const unit = document.getElementById("editProfileUnit").value.trim();
-        if (!name || !rank || !unit) return;
+        const name = (document.getElementById("editProfileName")?.value || "").trim();
+        if (!name) return;
 
         state.operator.name = name;
-        state.operator.rank = rank;
-        state.operator.unit = unit;
+        state.operator.rank = "";
         state.operator.initials = computeInitials(name);
         state.operator.email = `${name.toLowerCase().replace(/\s+/g, ".")}@tcs.local`;
 
@@ -4451,12 +4444,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (socket && socket.connected) {
-            socket.emit("update-profile", { name, rank, unit });
+            socket.emit("update-profile", { name, rank: "", unit: state.operator.unit || "" });
         }
 
         syncHeaderUserBadge();
         editProfileModal?.classList.remove("active");
-        addSystemLog(`[TCS] Ažuriran profil operatera: ${rank} ${name} (${unit}).`);
+        addSystemLog(`[TCS] Ažuriran profil korisnika: ${name}.`);
         renderAll();
     });
 

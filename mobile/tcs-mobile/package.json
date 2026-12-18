@@ -1,6 +1,6 @@
 {
   "name": "tcs-mobile",
-  "version": "2.45.0",
+  "version": "2.46.0",
   "description": "Tactical Chat System (TCS Mobile) — Odvojeni mobilni PWA i Capacitor Android projekt",
   "private": true,
   "scripts": {

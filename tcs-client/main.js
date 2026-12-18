@@ -1,6 +1,10 @@
 const { app, BrowserWindow, ipcMain, Menu, screen, session } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const os = require("os");
+const dgram = require("dgram");
+const http = require("http");
+const https = require("https");
 
 const APP_TITLE = "TACTICAL CHAT SYSTEM";
 const MIN_W = 900;
@@ -495,6 +499,123 @@ ipcMain.on("map-sync-from-popout", (_event, action) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("map-action-from-popout", action);
     }
+});
+
+function probeLocalHealth(port = 3000) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            resolve(val);
+        };
+        const tryProto = (proto) => {
+            const mod = proto === "https" ? https : http;
+            const req = mod.request({
+                hostname: "127.0.0.1",
+                port,
+                path: "/api/health",
+                method: "GET",
+                timeout: 650,
+                rejectUnauthorized: false
+            }, (res) => {
+                if (res.statusCode !== 200) {
+                    res.resume();
+                    if (proto === "https") tryProto("http"); else finish(null);
+                    return;
+                }
+                let raw = "";
+                res.on("data", (chunk) => { raw += chunk; });
+                res.on("end", () => {
+                    try {
+                        const data = JSON.parse(raw);
+                        if (data && data.ok) {
+                            const ip = data.lanIp || "127.0.0.1";
+                            const p = Number(data.port) || port;
+                            const pr = data.protocol || proto;
+                            finish({ found: true, ip, port: p, protocol: pr, hostname: data.hostname || "", display: `${ip}:${p}`, url: `${pr}://${ip}:${p}` });
+                            return;
+                        }
+                    } catch (_) {}
+                    if (proto === "https") tryProto("http"); else finish(null);
+                });
+            });
+            req.on("timeout", () => { try { req.destroy(); } catch (_) {} if (proto === "https") tryProto("http"); else finish(null); });
+            req.on("error", () => { if (proto === "https") tryProto("http"); else finish(null); });
+            req.end();
+        };
+        tryProto("https");
+    });
+}
+
+function discoverLanServerViaUdp(timeoutMs = 1100) {
+    return new Promise((resolve) => {
+        let settled = false;
+        let sock = null;
+        let timer = null;
+        const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            if (sock) { try { sock.close(); } catch (_) {} }
+            resolve(val);
+        };
+
+        try {
+            sock = dgram.createSocket({ type: "udp4", reuseAddr: true });
+            sock.on("error", () => finish(null));
+            sock.on("message", (msg, rinfo) => {
+                try {
+                    const data = JSON.parse(String(msg || ""));
+                    if (data && data.app === "TCS-SERVER" && data.port) {
+                        const ip = data.ip || (rinfo && rinfo.address) || "";
+                        const p = Number(data.port) || 3000;
+                        const pr = data.protocol === "http" ? "http" : "https";
+                        if (ip) {
+                            finish({ found: true, ip, port: p, protocol: pr, hostname: data.hostname || "", display: `${ip}:${p}`, url: `${pr}://${ip}:${p}` });
+                        }
+                    }
+                } catch (_) {}
+            });
+
+            const sendProbes = () => {
+                try { sock.setBroadcast(true); } catch (_) {}
+                const targets = new Set(["127.0.0.1", "255.255.255.255"]);
+                try {
+                    const ifaces = os.networkInterfaces();
+                    Object.values(ifaces).forEach((list) => {
+                        (list || []).forEach((iface) => {
+                            if (iface && iface.family === "IPv4" && !iface.internal && iface.address) {
+                                const parts = iface.address.split(".");
+                                if (parts.length === 4) {
+                                    targets.add(`${parts[0]}.${parts[1]}.${parts[2]}.255`);
+                                }
+                            }
+                        });
+                    });
+                } catch (_) {}
+                const probeBuf = Buffer.from("TCS-DISCOVER", "utf8");
+                targets.forEach((addr) => {
+                    try { sock.send(probeBuf, 0, probeBuf.length, 41234, addr, () => {}); } catch (_) {}
+                });
+            };
+
+            sock.bind(0, "0.0.0.0", sendProbes);
+            timer = setTimeout(() => finish(null), timeoutMs);
+        } catch (_) {
+            finish(null);
+        }
+    });
+}
+
+ipcMain.handle("discover-lan-server", async () => {
+    try {
+        const udpHit = await discoverLanServerViaUdp(1100);
+        if (udpHit && udpHit.found) return udpHit;
+        const localHit = await probeLocalHealth(3000);
+        if (localHit && localHit.found) return localHit;
+    } catch (_) {}
+    return { found: false };
 });
 
 if (gotSingleInstanceLock) {

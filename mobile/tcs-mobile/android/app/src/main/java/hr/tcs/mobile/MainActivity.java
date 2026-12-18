@@ -31,6 +31,8 @@ import com.getcapacitor.BridgeWebViewClient;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -185,9 +187,64 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    private JSONObject discoverViaUdpBeacon(String subnetPrefix) {
+        DatagramSocket sock = null;
+        try {
+            sock = new DatagramSocket();
+            sock.setBroadcast(true);
+            sock.setSoTimeout(700);
+            byte[] probe = "TCS-DISCOVER".getBytes("UTF-8");
+            try {
+                sock.send(new DatagramPacket(probe, probe.length, InetAddress.getByName("255.255.255.255"), 41234));
+            } catch (Exception ignored) {}
+            if (subnetPrefix != null && !subnetPrefix.isEmpty()) {
+                try {
+                    sock.send(new DatagramPacket(probe, probe.length, InetAddress.getByName(subnetPrefix + "255"), 41234));
+                } catch (Exception ignored) {}
+            }
+            byte[] buf = new byte[1024];
+            DatagramPacket pkt = new DatagramPacket(buf, buf.length);
+            sock.receive(pkt);
+            String payload = new String(pkt.getData(), 0, pkt.getLength(), "UTF-8").trim();
+            JSONObject obj = new JSONObject(payload);
+            if ("TCS-SERVER".equals(obj.optString("app"))) {
+                String ip = obj.optString("ip", pkt.getAddress() != null ? pkt.getAddress().getHostAddress() : "");
+                int srvPort = obj.optInt("port", 3000);
+                if (ip != null && !ip.isEmpty() && isPrivateLanHost(ip)) {
+                    JSONObject health = probeTcsHealth(ip, srvPort);
+                    if (health != null) return health;
+                    JSONObject fallback = new JSONObject();
+                    fallback.put("ip", ip);
+                    fallback.put("port", srvPort);
+                    fallback.put("protocol", obj.optString("protocol", "https"));
+                    fallback.put("hostname", obj.optString("hostname", ""));
+                    return fallback;
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (sock != null) {
+                try { sock.close(); } catch (Exception ignored) {}
+            }
+        }
+        return null;
+    }
+
     private JSONObject runLanDiscovery(String preferredHost, int port) throws Exception {
         String localIp = detectLocalWifiIpv4();
         String gatewayIp = detectWifiGatewayIpv4();
+        String udpSubnetPrefix = extractSubnetPrefix(localIp);
+        if (udpSubnetPrefix == null) {
+            udpSubnetPrefix = extractSubnetPrefix(gatewayIp);
+        }
+
+        // 0) Instant UDP beacon discovery (works on ANY server port in <300ms!)
+        JSONObject udpFound = discoverViaUdpBeacon(udpSubnetPrefix);
+        if (udpFound != null) {
+            udpFound.put("found", true);
+            udpFound.put("deviceIp", localIp != null ? localIp : "");
+            return udpFound;
+        }
 
         Set<String> candidates = new LinkedHashSet<>();
 
@@ -389,9 +446,9 @@ public class MainActivity extends BridgeActivity {
         public String getVersionName() {
             try {
                 PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return info.versionName != null ? info.versionName : "2.45";
+                return info.versionName != null ? info.versionName : "2.46";
             } catch (Exception e) {
-                return "2.45";
+                return "2.46";
             }
         }
 
@@ -404,7 +461,7 @@ public class MainActivity extends BridgeActivity {
                 }
                 return info.versionCode;
             } catch (Exception e) {
-                return 245;
+                return 246;
             }
         }
 
